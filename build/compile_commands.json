@@ -1,0 +1,8 @@
+[
+{
+  "directory": "/home/sami/Projects/project-raylib/build",
+  "command": "/usr/bin/cc  -I/home/sami/Projects/project-raylib/include -std=gnu99 -I/usr/include -o CMakeFiles/MyGame.dir/src/main.c.o -c /home/sami/Projects/project-raylib/src/main.c",
+  "file": "/home/sami/Projects/project-raylib/src/main.c",
+  "output": "CMakeFiles/MyGame.dir/src/main.c.o"
+}
+]

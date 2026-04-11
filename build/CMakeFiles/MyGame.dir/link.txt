@@ -1,0 +1,1 @@
+/usr/bin/cc -Wl,--dependency-file=CMakeFiles/MyGame.dir/link.d CMakeFiles/MyGame.dir/src/main.c.o -o MyGame  /usr/lib/libraylib.so -L/usr/lib -lraylib

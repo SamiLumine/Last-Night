@@ -1,0 +1,3 @@
+/home/sami/Projects/project-raylib/build/CMakeFiles/MyGame.dir
+/home/sami/Projects/project-raylib/build/CMakeFiles/edit_cache.dir
+/home/sami/Projects/project-raylib/build/CMakeFiles/rebuild_cache.dir
