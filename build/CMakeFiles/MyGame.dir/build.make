@@ -72,33 +72,49 @@ include CMakeFiles/MyGame.dir/flags.make
 CMakeFiles/MyGame.dir/codegen:
 .PHONY : CMakeFiles/MyGame.dir/codegen
 
-CMakeFiles/MyGame.dir/src/main.c.o: CMakeFiles/MyGame.dir/flags.make
-CMakeFiles/MyGame.dir/src/main.c.o: /home/sami/Projects/project-raylib/src/main.c
-CMakeFiles/MyGame.dir/src/main.c.o: CMakeFiles/MyGame.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/sami/Projects/project-raylib/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object CMakeFiles/MyGame.dir/src/main.c.o"
-	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/MyGame.dir/src/main.c.o -MF CMakeFiles/MyGame.dir/src/main.c.o.d -o CMakeFiles/MyGame.dir/src/main.c.o -c /home/sami/Projects/project-raylib/src/main.c
+CMakeFiles/MyGame.dir/src/background.cpp.o: CMakeFiles/MyGame.dir/flags.make
+CMakeFiles/MyGame.dir/src/background.cpp.o: /home/sami/Projects/project-raylib/src/background.cpp
+CMakeFiles/MyGame.dir/src/background.cpp.o: CMakeFiles/MyGame.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/sami/Projects/project-raylib/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/MyGame.dir/src/background.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/MyGame.dir/src/background.cpp.o -MF CMakeFiles/MyGame.dir/src/background.cpp.o.d -o CMakeFiles/MyGame.dir/src/background.cpp.o -c /home/sami/Projects/project-raylib/src/background.cpp
 
-CMakeFiles/MyGame.dir/src/main.c.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/MyGame.dir/src/main.c.i"
-	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sami/Projects/project-raylib/src/main.c > CMakeFiles/MyGame.dir/src/main.c.i
+CMakeFiles/MyGame.dir/src/background.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/MyGame.dir/src/background.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sami/Projects/project-raylib/src/background.cpp > CMakeFiles/MyGame.dir/src/background.cpp.i
 
-CMakeFiles/MyGame.dir/src/main.c.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/MyGame.dir/src/main.c.s"
-	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sami/Projects/project-raylib/src/main.c -o CMakeFiles/MyGame.dir/src/main.c.s
+CMakeFiles/MyGame.dir/src/background.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/MyGame.dir/src/background.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sami/Projects/project-raylib/src/background.cpp -o CMakeFiles/MyGame.dir/src/background.cpp.s
+
+CMakeFiles/MyGame.dir/src/main.cpp.o: CMakeFiles/MyGame.dir/flags.make
+CMakeFiles/MyGame.dir/src/main.cpp.o: /home/sami/Projects/project-raylib/src/main.cpp
+CMakeFiles/MyGame.dir/src/main.cpp.o: CMakeFiles/MyGame.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/sami/Projects/project-raylib/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/MyGame.dir/src/main.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/MyGame.dir/src/main.cpp.o -MF CMakeFiles/MyGame.dir/src/main.cpp.o.d -o CMakeFiles/MyGame.dir/src/main.cpp.o -c /home/sami/Projects/project-raylib/src/main.cpp
+
+CMakeFiles/MyGame.dir/src/main.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/MyGame.dir/src/main.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sami/Projects/project-raylib/src/main.cpp > CMakeFiles/MyGame.dir/src/main.cpp.i
+
+CMakeFiles/MyGame.dir/src/main.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/MyGame.dir/src/main.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sami/Projects/project-raylib/src/main.cpp -o CMakeFiles/MyGame.dir/src/main.cpp.s
 
 # Object files for target MyGame
 MyGame_OBJECTS = \
-"CMakeFiles/MyGame.dir/src/main.c.o"
+"CMakeFiles/MyGame.dir/src/background.cpp.o" \
+"CMakeFiles/MyGame.dir/src/main.cpp.o"
 
 # External object files for target MyGame
 MyGame_EXTERNAL_OBJECTS =
 
-MyGame: CMakeFiles/MyGame.dir/src/main.c.o
+MyGame: CMakeFiles/MyGame.dir/src/background.cpp.o
+MyGame: CMakeFiles/MyGame.dir/src/main.cpp.o
 MyGame: CMakeFiles/MyGame.dir/build.make
 MyGame: CMakeFiles/MyGame.dir/compiler_depend.ts
 MyGame: /usr/lib/libraylib.so
 MyGame: CMakeFiles/MyGame.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/sami/Projects/project-raylib/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking C executable MyGame"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/sami/Projects/project-raylib/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Linking CXX executable MyGame"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/MyGame.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

@@ -1,1 +1,1 @@
-/usr/bin/cc -Wl,--dependency-file=CMakeFiles/MyGame.dir/link.d CMakeFiles/MyGame.dir/src/main.c.o -o MyGame  /usr/lib/libraylib.so -L/usr/lib -lraylib
+/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/MyGame.dir/link.d CMakeFiles/MyGame.dir/src/background.cpp.o CMakeFiles/MyGame.dir/src/main.cpp.o -o MyGame  /usr/lib/libraylib.so -L/usr/lib -lraylib

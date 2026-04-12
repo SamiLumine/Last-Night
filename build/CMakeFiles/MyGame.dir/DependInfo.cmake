@@ -8,7 +8,8 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "/home/sami/Projects/project-raylib/src/main.c" "CMakeFiles/MyGame.dir/src/main.c.o" "gcc" "CMakeFiles/MyGame.dir/src/main.c.o.d"
+  "/home/sami/Projects/project-raylib/src/background.cpp" "CMakeFiles/MyGame.dir/src/background.cpp.o" "gcc" "CMakeFiles/MyGame.dir/src/background.cpp.o.d"
+  "/home/sami/Projects/project-raylib/src/main.cpp" "CMakeFiles/MyGame.dir/src/main.cpp.o" "gcc" "CMakeFiles/MyGame.dir/src/main.cpp.o.d"
   "" "MyGame" "gcc" "CMakeFiles/MyGame.dir/link.d"
   )
 

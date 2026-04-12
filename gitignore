@@ -1,6 +1,7 @@
 # Build output
 build/
 .cache/
+todo.md
 
 # CMake
 CMakeCache.txt
