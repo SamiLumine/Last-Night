@@ -1,6 +1,6 @@
 # 🎮 MyGame
 
-Small C++ project using **Raylib** and **CMake**, compatible with Windows and Linux.
+Small C++ personal project using **Raylib** and **CMake**, compatible with Windows and Linux.
 
 ---
 
