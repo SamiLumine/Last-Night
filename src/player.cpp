@@ -1,0 +1,166 @@
+#include "../include/player.hpp"
+
+
+std::map<PlayerAnimState, Animation> Player::animations = {
+    { PlayerAnimState::IDLE,        {1, 10} },
+    { PlayerAnimState::WALKING,     {3, 10} },
+    { PlayerAnimState::RUNNING,     {6, 10} },
+    { PlayerAnimState::JUMP_START,  {10, 6} },
+    { PlayerAnimState::JUMP_AIR,    {11, 4} },
+    { PlayerAnimState::FALLING,     {12, 3} },
+    { PlayerAnimState::GRAB,        {15, 7} },
+    { PlayerAnimState::CLIMB,       {16, 11} },
+    { PlayerAnimState::ATTACK1,     {17, 3} },
+    { PlayerAnimState::ATTACK2,     {19, 6} },
+    { PlayerAnimState::ATTACK3,     {21, 12} },
+    { PlayerAnimState::HIT,         {23, 6} },
+    { PlayerAnimState::DEAD,        {24, 23} }
+};
+
+Player::Player(Vector2 pos, Vector2 vel, Texture2D tex, Stats s) 
+    : Entity(pos, vel, tex, s), xp(0), currentFrame(0), frameTime(0.0f), state(PlayerState::IDLE), animState(PlayerAnimState::IDLE){
+        setHitboxShape(HITBOX_OFFSET_X * PLAYER_SCALE, HITBOX_OFFSET_Y * PLAYER_SCALE, HITBOX_WIDTH * PLAYER_SCALE, HITBOX_HEIGHT * PLAYER_SCALE);
+};
+
+void Player::Update(const World& world) {
+    UpdateState(world);
+    UpdateAnimation(world);
+    UpdateMovement(world);
+}
+
+void Player::Draw() {
+    Animation anim = animations[animState];
+
+    Rectangle src = {
+        currentFrame * FRAME_SIZE,
+        anim.row * FRAME_SIZE,
+        FRAME_SIZE,
+        FRAME_SIZE
+    };
+
+    Rectangle dest = {
+        getPosition().x,
+        getPosition().y,
+        FRAME_SIZE * PLAYER_SCALE,
+        FRAME_SIZE * PLAYER_SCALE
+    };
+
+    DrawTexturePro(
+        getTexture(),
+        src,
+        dest,
+        {0, 0},
+        0.0f,
+        WHITE
+    );
+
+    // DEBUGGING SECTION //
+    DrawRectangleLines(getPosition().x, getPosition().y, FRAME_SIZE * PLAYER_SCALE, FRAME_SIZE * PLAYER_SCALE, GREEN);
+    DrawRectangleLines(getHitbox().x, getHitbox().y, getHitbox().width, getHitbox().height, RED);
+}
+
+void Player::UpdateAnimation(const World& world) {
+    const Animation& anim = animations.at(animState);
+
+    frameTime += GetFrameTime();
+
+    const float frameDuration = 0.1f;
+
+    if (frameTime >= frameDuration) {
+        frameTime = 0.0f;
+        currentFrame++;
+
+        if (currentFrame >= anim.frameCount) {
+            currentFrame = 0;
+        }
+    }
+}
+
+void Player::SetAnimState(PlayerAnimState newAnimState) {
+    if (animState != newAnimState) {
+        animState = newAnimState;
+        currentFrame = 0; // reset to first frame of the new animation
+        frameTime = 0.0f; // reset frame time for consistent animation timing
+    }
+}
+
+void Player::UpdateState(const World& world) {
+    bool moving = IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_LEFT);
+    bool running = IsKeyDown(KEY_LEFT_SHIFT);
+    bool jumping = IsKeyPressed(KEY_SPACE);
+
+    if (!isAlive()) {
+        state = PlayerState::DEAD;
+        SetAnimState(PlayerAnimState::DEAD);
+        return;
+    }
+
+    if (jumping) {
+        state = PlayerState::JUMPING;
+        SetAnimState(PlayerAnimState::JUMP_START);
+        return;
+    }
+
+    if (moving) {
+        if (running) {
+            state = PlayerState::RUNNING;
+            SetAnimState(PlayerAnimState::RUNNING);
+        } else {
+            state = PlayerState::WALKING;
+            SetAnimState(PlayerAnimState::WALKING);
+        }
+        return;
+    }
+
+    state = PlayerState::IDLE;
+    SetAnimState(PlayerAnimState::IDLE);
+}
+
+void Player::UpdateMovement(const World& world) {
+    float dt = GetFrameTime();
+
+    Vector2 vel = getVelocity();
+    vel.x = 0.0f;
+
+    // Collision with ground
+    Rectangle hitbox = getHitbox();
+
+    if (CheckCollisionRecs(hitbox, world.ground)) {
+        isGrounded = true;
+
+        Vector2 pos = getPosition();
+        Rectangle hb = getHitbox();
+
+        pos.y -= (hb.y + hb.height) - world.ground.y;
+
+        setPosition(pos);
+
+        Vector2 vel = getVelocity();
+        vel.y = 0;
+        setVelocity(vel);
+    }
+    else {
+        isGrounded = false;
+    }
+
+    // Find a formula for speed
+    if (IsKeyDown(KEY_RIGHT)) vel.x = getStats().speed;
+    if (IsKeyDown(KEY_LEFT))  vel.x = -getStats().speed;
+
+    // jump
+    if (IsKeyPressed(KEY_SPACE) && isGrounded) {
+        vel.y = -800.0f;
+        isGrounded = false;
+    }
+
+    // gravity
+    if(!isGrounded) vel.y += 2000.0f * dt;
+
+    setVelocity(vel);
+
+    // apply movement
+    setPosition({
+        getPosition().x + vel.x * dt,
+        getPosition().y + vel.y * dt
+    });
+}

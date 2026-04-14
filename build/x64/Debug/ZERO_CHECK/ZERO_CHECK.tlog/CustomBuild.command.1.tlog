@@ -1,0 +1,10 @@
+^C:\USERS\SAMIG\DESKTOP\PROJET\BUILD\CMAKEFILES\D7BF8A17C14BC5E65D5A7E1D1095910B\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/SamiG/Desktop/PROJET -BC:/Users/SamiG/Desktop/PROJET/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/SamiG/Desktop/PROJET/build/MyGame.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
