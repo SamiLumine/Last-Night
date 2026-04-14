@@ -1,0 +1,63 @@
+#pragma once
+
+#include "raylib.h"
+#include "background.hpp"
+#include "world.hpp"
+
+struct Stats {
+    float maxHealth;
+    float currentHealth;
+    float speed;
+    float defense;
+    float attackDamage;
+};
+
+class Entity {
+    private: 
+        Vector2     position;
+        Vector2     velocity;
+        Texture2D   texture;
+        Stats       stats;
+        Rectangle   hitbox;
+
+    public:
+        Entity(Vector2 pos, Vector2 vel, Texture2D tex, Stats s) 
+            : position(pos), velocity(vel), texture(tex), stats(s) {}
+        
+        virtual ~Entity() {UnloadTexture(texture);}
+
+        // Delete copy constructor and assignment operator to prevent copying
+        Entity(const Entity&) = delete;
+        Entity& operator=(const Entity&) = delete;
+
+        virtual void Update(const World& world) = 0;
+        virtual void Draw() = 0;
+
+        // Getters and setters
+        inline Vector2 getPosition() const { return position; }
+        inline void setPosition(Vector2 pos) { position = pos; }
+
+        inline Vector2 getVelocity() const { return velocity; }
+        inline void setVelocity(Vector2 vel) { velocity = vel; }
+
+        inline Texture2D getTexture() const { return texture; }
+        inline void setTexture(Texture2D tex) { texture = tex; }
+
+        inline Stats getStats() const { return stats; }
+        inline void setStats(Stats s) { stats = s; }
+
+        inline bool isAlive() const { return stats.currentHealth > 0; }
+
+        // Hitbox related methods
+        inline Rectangle getHitbox() const {
+            return { position.x + hitbox.x, position.y + hitbox.y, hitbox.width, hitbox.height };
+        }
+
+        inline void setHitboxShape(float offsetX, float offsetY, float w, float h) {
+            hitbox = { offsetX, offsetY, w, h };
+        }
+
+        bool CollidesWith(const Entity& other) const {
+            return CheckCollisionRecs(getHitbox(), other.getHitbox());
+        }
+};
