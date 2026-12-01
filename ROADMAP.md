@@ -8,6 +8,8 @@ Branche `melee`, poussée sur GitHub et **pas encore fusionnée** dans `main`. P
 2. Vraies icônes de compétences, nouvelles compétences (section C).
 3. Pull request `melee` vers `main`, quand elle est demandée.
 
+Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
+
 ## Fait
 - [x] Run, chronomètre, PV, chauves-souris, XP, niveaux
 - [x] Corps à corps de l'épéiste (épée automatique, recul), tir conservé pour la classe distance
@@ -28,13 +30,15 @@ Branche `melee`, poussée sur GitHub et **pas encore fusionnée** dans `main`. P
   - Recherche du 1er décembre 2026 : [2D animated Archer](https://opengameart.org/content/2d-animated-archer-spritesheet) (CC0) est un dessin lissé, pas du pixel art : écarté. [Mage Sprites](https://opengameart.org/content/mage-sprites-idle-and-walking) (CC0) n'a que repos et marche. Continuer à chercher, ou faire redessiner
   - Le code du tir est prêt (`AttackClass::RANGED`). Il manque : le sprite, sa table d'animations, l'écran de sélection
 - [ ] Passif du personnage à distance : à décider
+- [ ] Équilibrer ce personnage : le tir n'a ni recul ni zone, et le robot du simulateur ne sait jouer que l'épéiste
+- [ ] Animations par personnage : `Player::animations` est aujourd'hui une table unique, propre à la spritesheet de l'épéiste
 
 ## C. Mana et compétences actives
 - [x] Mana, 3 emplacements A / Z / E, choix tous les 10 niveaux : apprendre, améliorer, remplacer
 - [x] 4 compétences : Dash, Whirlwind, Flurry, Shockwave (une ligne de tableau chacune dans `src/ability.cpp`)
 - [x] Ressenti et puissance validés en jouant (en simulation, elles ajoutent 6 à 13 % de survie)
 - [ ] Vraies icônes de compétences (cercles colorés pour l'instant)
-- [ ] D'autres compétences, sur le long terme
+- [ ] D'autres compétences, sur le long terme. Les quatre actuelles frappent toutes un cercle : une compétence d'un autre genre (projectile, soin, invocation) demandera du code en plus
 - [ ] Vérifier les 60 FPS avec les compétences au plafond d'ennemis
 
 ## Équilibrage
@@ -43,10 +47,29 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - renoncer à n'importe quelle amélioration ne doit pas rapporter, et tout miser sur une seule doit coûter ;
 - survie médiane simulée avec l'épée : environ 5:20 / 5:10 / 4:05, compétences comprises (bon / moyen / faible).
 
+## Plus tard
+- [ ] Nouveaux mobs : rapide et fragile, lent et résistant, tireur à distance (modèle de fiche dans `GAMEPLAY.md`)
+- [ ] Menus, sons, sauvegarde
+- [ ] Course avec Maj (animation seule aujourd'hui), animation de mort (ligne 24), coup reçu (ligne 23)
+- [ ] Séparer les ennemis entre eux, si leur nombre augmente : grille spatiale (voir les pistes du document technique)
+
 ## À vérifier ou corriger
 - [x] 60 FPS au plafond : remesuré, 59,97 avec 200 ennemis et 48 nombres de dégâts (hors à-coup ci-dessous)
-- [ ] Image isolée de 85 à 185 ms vers 30 s de jeu, cause inconnue
-- [ ] Remesurer l'utilité des six améliorations avec les compétences et le vol de vie
+- [ ] Image isolée de 85 à 185 ms vers 30 s de jeu, cause inconnue : phase de dessin, avec ou sans ennemis, vue dès l'étape 3
+- [ ] Remesurer l'utilité des six améliorations avec les compétences et le vol de vie. Avant elles, Attack Haste était légèrement dispensable (+4 % sans elle)
 - [ ] Ennemis superposés quand le joueur est immobile
-- [ ] Auteurs du personnage et du décor à créditer dans `readme.md`
+- [ ] Pieds enfoncés de quelques pixels pendant une image à l'atterrissage
+- [ ] Gauche et droite ensemble : le joueur va à gauche
+- [ ] Le décor garde son défilement après un redémarrage
+- [ ] Deux sauts manquants sur 23 lors d'un essai de l'étape 1, jamais reproduits ensuite (48 sur 48)
+- [ ] Rectangles de débogage toujours affichés, en Release aussi (gardés volontairement jusqu'ici)
+- [ ] Gravité et saut en dur dans `src/player.cpp`, hors de `config.hpp`
+- [ ] Chronomètre sans heures au-delà de 60:00
+- [ ] Auteurs du personnage et du décor à créditer dans `readme.md` (l'auteur du dépôt s'en charge). Piste non confirmée pour le décor : [Nature Landscapes](https://free-game-assets.itch.io/nature-landscapes-free-pixel-art), mêmes tailles
 - [ ] Build Linux non testé
+
+## Décisions à ne pas rediscuter
+- Vue de côté, sol infini, attaque de base automatique.
+- Meshy abandonné (payant) : sprites CC0, avec licence vérifiée et auteur crédité.
+- Pourcentages réservés au menu de niveau, icônes à l'écran.
+- Les ennemis se renforcent par doublement : une croissance linéaire rendait le joueur immortel.
