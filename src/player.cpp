@@ -22,6 +22,17 @@ Player::Player(Vector2 pos, Vector2 vel, Texture2D tex, Stats s)
         setHitboxShape(HITBOX_OFFSET_X * PLAYER_SCALE, HITBOX_OFFSET_Y * PLAYER_SCALE, HITBOX_WIDTH * PLAYER_SCALE, HITBOX_HEIGHT * PLAYER_SCALE);
 };
 
+void Player::Reset(Vector2 pos, Stats s) {
+    setPosition(pos);
+    setVelocity({0.0f, 0.0f});
+    setStats(s);
+    xp = 0;
+    isGrounded = false;
+    facingLeft = false;
+    state = PlayerState::IDLE;
+    SetAnimState(PlayerAnimState::IDLE);
+}
+
 void Player::Update(const World& world, float dt) {
     UpdateState();
     UpdateAnimation(dt);

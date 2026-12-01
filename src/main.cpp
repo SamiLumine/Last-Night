@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "../include/background.hpp"
 #include "../include/player.hpp"
+#include "../include/run.hpp"
 #include "../include/world.hpp"
 #include <algorithm>
 
@@ -8,6 +9,13 @@ static const int LAYER_COUNT = 7;
 
 // Longest simulated step: a frozen window must not produce a huge jump
 static const float MAX_DT = 0.05f;
+
+static const Vector2 PLAYER_START = { 100.0f, 100.0f };
+
+static void DrawTextCentered(const char* text, int y, int fontSize, Color color)
+{
+    DrawText(text, (GetScreenWidth() - MeasureText(text, fontSize)) / 2, y, fontSize, color);
+}
 
 int main()
 {
@@ -32,15 +40,29 @@ int main()
         20.0f
     };
 
-    Player player({100.0f, 100.0f}, {0.0f, 0.0f}, playerTexture, playerStats);
+    Player player(PLAYER_START, {0.0f, 0.0f}, playerTexture, playerStats);
+
+    Run run;
 
     while (!WindowShouldClose())
     {
         float dt = std::min(GetFrameTime(), MAX_DT);
 
-        player.Update(world, dt);
+        if (run.phase == RunPhase::GAME_OVER && IsKeyPressed(KEY_R)) {
+            run = Run{};
+            player.Reset(PLAYER_START, playerStats);
+        }
 
-        BackgroundUpdate(layers, LAYER_COUNT, player.getVelocity().x, dt);
+        if (run.phase == RunPhase::PLAYING) {
+            run.time += dt;
+
+            player.Update(world, dt);
+
+            BackgroundUpdate(layers, LAYER_COUNT, player.getVelocity().x, dt);
+
+            // DEBUG: temporary, forces the game over until the player can die
+            if (IsKeyPressed(KEY_K)) run.phase = RunPhase::GAME_OVER;
+        }
 
         BeginDrawing();
         ClearBackground(RAYWHITE);
@@ -62,6 +84,16 @@ int main()
         // draw ground collision
         DrawRectangleLinesEx(world.ground, 1.0f, BLUE);
         EndMode2D();
+
+        int seconds = (int)run.time;
+        DrawTextCentered(TextFormat("%02d:%02d", seconds / 60, seconds % 60), 20, 40, WHITE);
+
+        if (run.phase == RunPhase::GAME_OVER) {
+            DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
+            DrawTextCentered("GAME OVER", 260, 80, RED);
+            DrawTextCentered(TextFormat("Survived %02d:%02d", seconds / 60, seconds % 60), 360, 40, WHITE);
+            DrawTextCentered("Press R to restart", 430, 30, WHITE);
+        }
 
         EndDrawing();
     }

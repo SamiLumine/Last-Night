@@ -99,6 +99,7 @@ public:
     ~Player() = default;
 
     void SetAnimState(PlayerAnimState newAnimState);
+    void Reset(Vector2 pos, Stats s);
 
     void Update(const World& world, float dt) override;
     void Draw() override;
