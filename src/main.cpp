@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "../include/background.hpp"
 #include "../include/config.hpp"
+#include "../include/enemy.hpp"
 #include "../include/player.hpp"
 #include "../include/run.hpp"
 #include "../include/world.hpp"
@@ -56,6 +57,7 @@ int main()
     Player player(PLAYER_START, {0.0f, 0.0f}, playerTexture, playerStats);
 
     Run run;
+    EnemyPool enemies;
 
     while (!WindowShouldClose())
     {
@@ -64,6 +66,7 @@ int main()
         if (run.phase == RunPhase::GAME_OVER && IsKeyPressed(KEY_R)) {
             run = Run{};
             player.Reset(PLAYER_START, playerStats);
+            enemies = EnemyPool{};
         }
 
         if (run.phase == RunPhase::PLAYING) {
@@ -73,8 +76,7 @@ int main()
 
             BackgroundUpdate(layers, LAYER_COUNT, player.getVelocity().x, dt);
 
-            // DEBUG: temporary, hurts the player until there are enemies
-            if (IsKeyPressed(KEY_K)) player.TakeDamage(25.0f);
+            EnemiesUpdate(enemies, player, world, run.time, dt);
 
             if (!player.isAlive()) run.phase = RunPhase::GAME_OVER;
         }
@@ -95,6 +97,7 @@ int main()
 
         BeginMode2D(camera);
         player.Draw();
+        EnemiesDraw(enemies);
 
         // draw ground collision
         DrawRectangleLinesEx(world.ground, 1.0f, BLUE);
