@@ -1,5 +1,6 @@
 #include "../include/enemy.hpp"
 #include <algorithm>
+#include <cmath>
 #include "raymath.h"
 
 // Sprite sheet layout: one row of flight frames
@@ -9,7 +10,7 @@ static const float ENEMY_ANIM_FPS    = 12.0f;
 static const float ENEMY_SCALE       = 2.0f;
 
 // Spawns off screen: left, right or above
-static void SpawnEnemy(EnemyPool& pool, float cameraX, float maxY)
+static void SpawnEnemy(EnemyPool& pool, float cameraX, float maxY, float runTime)
 {
     Enemy* slot = std::find_if(std::begin(pool.enemies), std::end(pool.enemies), [](const Enemy& e) { return !e.active; });
     if (slot == std::end(pool.enemies)) return;
@@ -29,7 +30,8 @@ static void SpawnEnemy(EnemyPool& pool, float cameraX, float maxY)
         (float)GetRandomValue(-ENEMY_AIM_SPREAD, ENEMY_AIM_SPREAD)
     };
     slot->speed = ENEMY_SPEED * (1.0f + ENEMY_SPEED_VARIATION * GetRandomValue(-100, 100) / 100.0f);
-    slot->health = ENEMY_HEALTH;
+    slot->knockback = 0.0f;
+    slot->health = ENEMY_HEALTH * exp2f(runTime / ENEMY_HEALTH_DOUBLING) * (1.0f + ENEMY_HEALTH_VARIATION * GetRandomValue(-100, 100) / 100.0f);
     slot->active = true;
 }
 
@@ -42,13 +44,15 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
     pool.spawnTimer -= dt;
     if (pool.spawnTimer <= 0.0f) {
         pool.spawnTimer += 1.0f / (SPAWN_RATE_START + SPAWN_RATE_GROWTH * runTime + SPAWN_RATE_ACCEL * runTime * runTime);
-        SpawnEnemy(pool, center.x, maxY);
+        SpawnEnemy(pool, center.x, maxY, runTime);
     }
 
     for (Enemy& enemy : pool.enemies) {
         if (!enemy.active) continue;
 
         enemy.position = Vector2MoveTowards(enemy.position, Vector2Add(center, enemy.aimOffset), enemy.speed * dt);
+        enemy.position.x += enemy.knockback * dt;
+        enemy.knockback *= std::max(0.0f, 1.0f - KNOCKBACK_DAMPING * dt);
         enemy.position.y = std::min(enemy.position.y, maxY);
 
         if (Vector2Distance(enemy.position, center) > ENEMY_DESPAWN_DISTANCE) {
@@ -56,7 +60,7 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
             continue;
         }
 
-        if (CheckCollisionCircleRec(enemy.position, ENEMY_RADIUS, hitbox)) player.TakeDamage(ENEMY_DAMAGE);
+        if (CheckCollisionCircleRec(enemy.position, ENEMY_RADIUS, hitbox)) player.TakeDamage(ENEMY_DAMAGE * exp2f(runTime / ENEMY_DAMAGE_DOUBLING));
     }
 }
 

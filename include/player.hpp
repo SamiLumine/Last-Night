@@ -77,6 +77,11 @@ enum class PlayerState {
     DEAD
 };
 
+enum class AttackClass {
+    MELEE,
+    RANGED
+};
+
 struct Animation {
     int row;
     int frameCount;
@@ -84,12 +89,15 @@ struct Animation {
 
 class Player : public Entity {
 private:
-    int             xp;
+    float           xp;
     int             level = 1;
     int             currentFrame;
     float           frameTime;  // delta time raylib provides for animation timing
     bool            isGrounded = false;
     bool            facingLeft = false;
+    AttackClass     attackClass = AttackClass::MELEE;
+    float           swingTimer = 0.0f;    // seconds of sword swing left
+    float           swingDuration = 0.0f;
     float           invulnTimer = 0.0f; // seconds of invulnerability left
     PlayerState     state;      // logic state
     PlayerAnimState animState;  // rendering state
@@ -104,8 +112,12 @@ public:
     void Reset(Vector2 pos, Stats s);
     void TakeDamage(float amount);
 
-    inline void AddXp(int amount) { xp += amount; }
-    inline int getXp() const { return xp; }
+    // Plays the sword swing toward the given side
+    void Swing(bool left, float duration);
+    inline AttackClass getAttackClass() const { return attackClass; }
+
+    inline void AddXp(float amount) { xp += amount * getStats().xpGain; }
+    inline float getXp() const { return xp; }
     inline int getLevel() const { return level; }
     int XpForNextLevel() const;
     inline bool CanLevelUp() const { return xp >= XpForNextLevel(); }

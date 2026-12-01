@@ -21,7 +21,7 @@ std::map<PlayerAnimState, Animation> Player::animations = {
 };
 
 Player::Player(Vector2 pos, Vector2 vel, Texture2D tex, Stats s) 
-    : Entity(pos, vel, tex, s), xp(0), currentFrame(0), frameTime(0.0f), state(PlayerState::IDLE), animState(PlayerAnimState::IDLE){
+    : Entity(pos, vel, tex, s), xp(0.0f), currentFrame(0), frameTime(0.0f), state(PlayerState::IDLE), animState(PlayerAnimState::IDLE){
         setHitboxShape(HITBOX_OFFSET_X * PLAYER_SCALE, HITBOX_OFFSET_Y * PLAYER_SCALE, HITBOX_WIDTH * PLAYER_SCALE, HITBOX_HEIGHT * PLAYER_SCALE);
 };
 
@@ -29,7 +29,8 @@ void Player::Reset(Vector2 pos, Stats s) {
     setPosition(pos);
     setVelocity({0.0f, 0.0f});
     setStats(s);
-    xp = 0;
+    xp = 0.0f;
+    swingTimer = 0.0f;
     level = 1;
     isGrounded = false;
     facingLeft = false;
@@ -41,11 +42,23 @@ void Player::Reset(Vector2 pos, Stats s) {
 void Player::TakeDamage(float amount) {
     if (!isAlive() || invulnTimer > 0.0f) return;
 
+    // A dodge also starts the invulnerability, or a lasting contact would hit on the next frame
+    invulnTimer = INVULN_TIME;
+
     Stats s = getStats();
+    if (GetRandomValue(0, 999) < (int)(s.dodge * 1000.0f)) return;
+
     s.currentHealth = std::max(0.0f, s.currentHealth - amount);
     setStats(s);
+}
 
-    invulnTimer = INVULN_TIME;
+void Player::Swing(bool left, float duration) {
+    facingLeft = left;
+    swingTimer = duration;
+    swingDuration = duration;
+    animState = PlayerAnimState::ATTACK1;
+    currentFrame = 0;
+    frameTime = 0.0f;
 }
 
 int Player::XpForNextLevel() const {
@@ -60,6 +73,11 @@ void Player::LevelUp(Stats upgraded) {
 
 void Player::Update(const World& world, float dt) {
     invulnTimer = std::max(0.0f, invulnTimer - dt);
+    swingTimer = std::max(0.0f, swingTimer - dt);
+
+    Stats s = getStats();
+    s.currentHealth = std::min(s.maxHealth, s.currentHealth + s.regen * dt);
+    setStats(s);
 
     UpdateState();
     UpdateAnimation(dt);
@@ -107,7 +125,8 @@ void Player::UpdateAnimation(float dt) {
 
     frameTime += dt;
 
-    const float frameDuration = 0.1f;
+    // The whole swing fits in its duration
+    const float frameDuration = swingTimer > 0.0f ? swingDuration / anim.frameCount : 0.1f;
 
     if (frameTime >= frameDuration) {
         frameTime -= frameDuration;
@@ -135,6 +154,12 @@ void Player::UpdateState() {
     if (!isAlive()) {
         state = PlayerState::DEAD;
         SetAnimState(PlayerAnimState::DEAD);
+        return;
+    }
+
+    if (swingTimer > 0.0f) {
+        state = PlayerState::ATTACKING;
+        SetAnimState(PlayerAnimState::ATTACK1);
         return;
     }
 
@@ -188,7 +213,8 @@ void Player::UpdateMovement(const World& world, float dt) {
     if (IsKeyDown(KEY_RIGHT)) vel.x = getStats().speed;
     if (IsKeyDown(KEY_LEFT))  vel.x = -getStats().speed;
 
-    if (vel.x != 0.0f) facingLeft = vel.x < 0.0f;
+    // The swing decides the facing while it lasts
+    if (vel.x != 0.0f && swingTimer <= 0.0f) facingLeft = vel.x < 0.0f;
 
     // jump
     if (IsKeyPressed(KEY_SPACE) && isGrounded) {

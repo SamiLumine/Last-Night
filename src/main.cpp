@@ -37,7 +37,7 @@ static void DrawXpBar(const Player& player)
 {
     const Rectangle frame = { 20.0f, 54.0f, 300.0f, 14.0f };
     Rectangle fill = frame;
-    fill.width *= std::min(1.0f, (float)player.getXp() / player.XpForNextLevel());
+    fill.width *= std::min(1.0f, player.getXp() / player.XpForNextLevel());
 
     DrawRectangleRec(frame, Fade(BLACK, 0.6f));
     DrawRectangleRec(fill, SKYBLUE);
@@ -65,10 +65,12 @@ int main()
     Stats playerStats = {
         PLAYER_MAX_HEALTH, PLAYER_MAX_HEALTH,
         PLAYER_SPEED,
-        10.0f,
+        0.0f,
         PLAYER_DAMAGE,
         ATTACK_INTERVAL,
-        PICKUP_RADIUS
+        PICKUP_RADIUS,
+        0.0f,
+        1.0f
     };
 
     Player player(PLAYER_START, {0.0f, 0.0f}, playerTexture, playerStats);
@@ -146,12 +148,12 @@ int main()
 
         DrawHealthBar(player.getStats());
         DrawXpBar(player);
-        DrawTakenUpgrades(run, player.getStats());
+        DrawTakenUpgrades(run, player.getStats(), playerStats);
 
         int seconds = (int)run.time;
         DrawTextCentered(TextFormat("%02d:%02d", seconds / 60, seconds % 60), 20, 40, WHITE);
 
-        if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats());
+        if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats(), playerStats);
 
         if (run.phase == RunPhase::GAME_OVER) {
             DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));

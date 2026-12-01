@@ -45,6 +45,53 @@ static void DropGem(Combat& combat, Vector2 position)
     nearest->xp += ENEMY_XP;
 }
 
+static void DamageEnemy(Combat& combat, Enemy& enemy, float damage)
+{
+    enemy.health -= damage;
+
+    if (enemy.health <= 0.0f) {
+        enemy.active = false;
+        DropGem(combat, enemy.position);
+    }
+}
+
+// Hits every enemy on the side of the nearest one. Returns false when nobody is in reach.
+static bool SwingAtNearest(Combat& combat, EnemyPool& enemies, Player& player, Vector2 center)
+{
+    const float height = MELEE_TOP + MELEE_BOTTOM;
+    const float width = MELEE_REACH + MELEE_BACK;
+    const Rectangle areas[2] = {
+        { center.x - MELEE_BACK,  center.y - MELEE_TOP, width, height }, // right
+        { center.x - MELEE_REACH, center.y - MELEE_TOP, width, height }, // left
+    };
+
+    int side = -1;
+    float best = 0.0f;
+
+    for (const Enemy& enemy : enemies.enemies) {
+        int enemySide = enemy.position.x < center.x ? 1 : 0;
+        if (!enemy.active || !CheckCollisionCircleRec(enemy.position, ENEMY_RADIUS, areas[enemySide])) continue;
+
+        float distance = Vector2Distance(center, enemy.position);
+        if (side < 0 || distance < best) {
+            best = distance;
+            side = enemySide;
+        }
+    }
+    if (side < 0) return false;
+
+    const Stats stats = player.getStats();
+    for (Enemy& enemy : enemies.enemies) {
+        if (!enemy.active || !CheckCollisionCircleRec(enemy.position, ENEMY_RADIUS, areas[side])) continue;
+
+        enemy.knockback = (side == 1) ? -MELEE_KNOCKBACK : MELEE_KNOCKBACK;
+        DamageEnemy(combat, enemy, stats.attackDamage);
+    }
+
+    player.Swing(side == 1, std::min(MELEE_ANIM_TIME, stats.attackInterval));
+    return true;
+}
+
 void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const World& world, float dt)
 {
     const Stats stats = player.getStats();
@@ -54,7 +101,11 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
     combat.attackTimer -= dt;
     if (combat.attackTimer <= 0.0f) {
         // Keep the remainder while firing, stay ready when there is no target
-        if (FireAtNearest(combat, enemies, center)) combat.attackTimer += stats.attackInterval;
+        bool attacked = player.getAttackClass() == AttackClass::MELEE
+            ? SwingAtNearest(combat, enemies, player, center)
+            : FireAtNearest(combat, enemies, center);
+
+        if (attacked) combat.attackTimer += stats.attackInterval;
         else combat.attackTimer = 0.0f;
     }
 
@@ -70,12 +121,7 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
             if (!enemy.active || !CheckCollisionCircles(projectile.position, PROJECTILE_RADIUS, enemy.position, ENEMY_RADIUS)) continue;
 
             projectile.active = false;
-            enemy.health -= stats.attackDamage;
-
-            if (enemy.health <= 0.0f) {
-                enemy.active = false;
-                DropGem(combat, enemy.position);
-            }
+            DamageEnemy(combat, enemy, stats.attackDamage);
         }
     }
 
@@ -86,7 +132,7 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
 
         if (Vector2Distance(gem.position, center) <= stats.pickupRadius) {
             gem.active = false;
-            player.AddXp(gem.xp);
+            player.AddXp((float)gem.xp);
         }
     }
 }

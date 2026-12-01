@@ -8,10 +8,12 @@ struct Stats {
     float maxHealth;
     float currentHealth;
     float speed;
-    float defense;
+    float dodge;          // chance to ignore a hit, 0 to 1
     float attackDamage;
     float attackInterval; // seconds
     float pickupRadius;
+    float regen;          // health per second
+    float xpGain;         // experience multiplier
 };
 
 class Entity {
