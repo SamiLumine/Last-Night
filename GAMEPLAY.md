@@ -4,18 +4,19 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 9 (passif de l'épéiste).
+Dernière mise à jour : étape 10 (mana et compétences).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
 2. [Contrôles](#contrôles)
 3. [Joueur](#joueur)
 4. [Attaque](#attaque)
-5. [Progression](#progression)
-6. [Mobs](#mobs)
-7. [Vagues](#vagues)
-8. [Monde et affichage](#monde-et-affichage)
-9. [À venir](#à-venir)
+5. [Compétences actives](#compétences-actives)
+6. [Progression](#progression)
+7. [Mobs](#mobs)
+8. [Vagues](#vagues)
+9. [Monde et affichage](#monde-et-affichage)
+10. [À venir](#à-venir)
 
 ## Règles du jeu
 
@@ -29,6 +30,8 @@ Dernière mise à jour : étape 9 (passif de l'épéiste).
 |---|---|---|
 | Partie en cours | Tout bouge | PV à 0 → game over ; XP suffisante → choix |
 | Choix d'amélioration | Jeu figé, 3 propositions | Touche `1`, `2` ou `3` |
+| Choix de compétence | Jeu figé, 3 propositions, aux niveaux 10, 20, 30... | Touche `1`, `2` ou `3` |
+| Remplacement | Jeu figé, quand les 3 emplacements sont pris | `1` `2` `3` remplace, `4` revient au choix |
 | Game over | Jeu figé, temps affiché | Touche `R` |
 
 Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qui l'emporte.
@@ -40,6 +43,7 @@ Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qu
 | `←` `→` | Se déplacer |
 | `Espace` | Sauter (au sol uniquement) |
 | `1` `2` `3` | Choisir une amélioration (touches du haut du clavier) |
+| `A` `Z` `E` | Lancer la compétence de l'emplacement 1, 2 ou 3 (positions physiques d'un clavier AZERTY) |
 | `R` | Recommencer, après un game over |
 | `Maj gauche` | Animation de course seulement, sans effet sur la vitesse pour l'instant |
 | `Échap` | Quitter |
@@ -68,6 +72,8 @@ Chaque personnage a un passif unique. Un seul est jouable pour l'instant, il n'y
 | Esquive | 0 % | `UPGRADE_DODGE` | Oui (maximum 80 %) |
 | Régénération | 0 PV/s | `UPGRADE_REGEN` | Oui |
 | Gain d'XP | 100 % | `UPGRADE_XP_GAIN` | Oui |
+| Mana | 100 | `PLAYER_MAX_MANA` | Non |
+| Régénération de mana | 5 /s | `PLAYER_MANA_REGEN` | Oui |
 
 Les soins viennent de l'amélioration Vitality et du vol de vie de l'épéiste.
 
@@ -122,6 +128,28 @@ Ces animations existent déjà et peuvent servir à de futures mécaniques :
 
 Le tir de l'ancienne version est conservé dans le code pour le futur personnage à distance : projectile droit vers l'ennemi le plus proche (portée 700 px, vitesse 700 px/s, durée 1,2 s), un seul ennemi touché, sans recul.
 
+## Compétences actives
+
+Coûtent du **mana** et ont un **temps de recharge**. 3 emplacements (`ABILITY_SLOTS`). Toutes frappent un cercle autour du joueur ; l'attaque automatique est suspendue pendant leur durée.
+
+| Compétence | Mana | Recharge | Rayon | Dégâts | Effet |
+|---|---|---|---|---|---|
+| Dash | 20 | 4 s | 100 px | 80 % × 3 impacts | Ruée d'environ 330 px, invulnérable |
+| Whirlwind | 30 | 5 s | 210 px | 200 % | Un coup lourd tout autour |
+| Flurry | 40 | 8 s | 160 px | 80 % × 7 impacts | Rafale de 1 s, en mouvement |
+| Shockwave | 30 | 10 s | 340 px | 70 % | Repousse très loin, invulnérable 0,4 s |
+
+Les dégâts sont en pourcentage de ceux de l'attaque. Chaque niveau de compétence ajoute 40 % (`ABILITY_LEVEL_BONUS`).
+
+Tous les 10 niveaux (`ABILITY_LEVELS`), après l'amélioration habituelle, 3 compétences différentes sont proposées :
+- **déjà possédée** : elle gagne un niveau ;
+- **nouvelle, avec un emplacement libre** : elle s'y place ;
+- **nouvelle, emplacements pleins** : elle remplace celle de votre choix et repart au niveau 1.
+
+### Modèle pour une nouvelle compétence
+
+Une ligne à ajouter au tableau `ABILITIES` de `src/ability.cpp` (animation, couleur, mana, recharge, durée, intervalle, rayon, dégâts, recul, ruée, invulnérabilité), puis une ligne ci-dessus.
+
 ## Progression
 
 ### XP
@@ -152,8 +180,11 @@ L'XP en trop est conservée. Si elle suffit pour plusieurs niveaux, les choix s'
 | Agility | +5 % de vitesse, +20 points d'esquive | `UPGRADE_SPEED`, `UPGRADE_DODGE` | Esquive 80 % (`DODGE_MAX`), vitesse sans limite |
 | Vitality | +25 PV max (et soigne 25 PV), +0,4 PV/s | `UPGRADE_MAX_HEALTH`, `UPGRADE_REGEN` | Aucune |
 | Wisdom | +30 % d'XP, +50 px de ramassage | `UPGRADE_XP_GAIN`, `UPGRADE_PICKUP_RADIUS` | Aucune |
+| Ability Haste | Recharge × 0,88, soit environ +14 % de vitesse, +1,5 mana/s | `UPGRADE_COOLDOWN`, `UPGRADE_MANA_REGEN` | Recharge × 0,4 (`COOLDOWN_MIN`) |
 
-À l'écran, chaque amélioration prise est une **icône** avec son niveau (épée, éclair, flèches, cœur, étoile). Le détail en pourcentage, par rapport au départ, n'apparaît que dans le menu de niveau.
+Ability Haste n'est proposée qu'à partir de la première compétence.
+
+À l'écran, chaque amélioration prise est une **icône** avec son niveau (épée, éclair, flèches, cœur, étoile, orbe). Le détail en pourcentage, par rapport au départ, n'apparaît que dans le menu de niveau.
 
 Équilibrage : en simulation, renoncer à une amélioration donne entre −22 % et +4 % de survie, et tout miser sur une seule entre −6 % et −37 %. **Varier paie.**
 
@@ -223,7 +254,7 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 ## Monde et affichage
 
 - Sol plat et infini, caméra centrée sur le joueur horizontalement, décor à 7 couches en parallaxe.
-- **En haut à gauche** : barre de PV, barre d'XP, niveau, puis les icônes des améliorations choisies. **En haut au centre** : chronomètre (mm:ss).
+- **En haut à gauche** : barre de PV, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements (niveau, recharge, gris si le mana manque). **En haut au centre** : chronomètre (mm:ss).
 - **Dégâts** : un nombre s'envole de chaque ennemi touché. Les coups rapprochés (0,4 s) sur un même ennemi s'additionnent et le nombre grossit ; blanc, orange à partir du 3ᵉ coup, doré et plus gros si le coup tue. 48 nombres au maximum, les plus anciens cèdent leur place (`MAX_POPUPS`, `POPUP_*`).
 - **Ennemi touché** : teinté en rouge pendant 0,12 s (`ENEMY_FLASH_TIME`).
 - Les rectangles vert, rouge et bleu sont des repères de débogage (sprite, hitbox, sol).
@@ -235,7 +266,7 @@ Rien de cette liste n'est dans le jeu.
 - **Équilibrage** : difficulté du corps à corps à confirmer en jouant.
 - **Personnages** : plusieurs personnages, classes mêlée et distance, un passif unique chacun.
 - **Joueur** : course avec Maj, animation de mort, nouveaux mouvements.
-- **Mana et compétences actives** : 3 emplacements, touches A / Z / E, une nouvelle compétence ou une amélioration aux niveaux 10, 20, 30...
+- **Compétences** : beaucoup d'autres, de vraies icônes.
 - **Nouveaux mobs** : rapide et fragile, lent et résistant, tireur à distance.
 - Menus, sons, sauvegarde.
 
@@ -260,3 +291,4 @@ Rien de cette liste n'est dans le jeu.
 | 7 | Coup d'épée avec recul, améliorations refondues, PV et dégâts des mobs croissants, XP plus rapide |
 | 8 | Ennemis touchés en rouge, nombres de dégâts, icônes d'améliorations, Haste renommée Attack Haste |
 | 9 | Structure des personnages, vol de vie de l'épéiste |
+| 10 | Mana, 4 compétences actives, 3 emplacements, choix tous les 10 niveaux, Ability Haste |

@@ -11,28 +11,30 @@
 - [x] Ennemis teintés en rouge quand ils sont touchés (un peu sombre sur le brun de la chauve-souris : à juger en jouant)
 - [x] Valeurs de dégâts qui s'affichent sur les mobs : effet gratifiant, mais ne doit pas noyer l'écran (pool fixe, regroupement des coups rapprochés sur un même ennemi)
 - [x] Améliorations affichées par **icônes** avec leur niveau, au lieu de longues lignes de pourcentages. Le détail chiffré reste dans le menu de niveau
-- [ ] (Attack Haste renommée, reste Ability Haste) Séparer Haste en deux : vitesse des attaques automatiques (mêlée **et** distance), et recharge des compétences. Noms à valider : **Attack Haste** / **Ability Haste**. La seconde n'est proposée qu'une fois les compétences en place, sinon elle n'aurait aucun effet
+- [x] Haste séparée en **Attack Haste** (attaques automatiques, mêlée et distance) et **Ability Haste** (recharge et mana des compétences)
 
 ## B. Personnages
 - [ ] Plusieurs personnages, choisis au lancement. Première différence : la classe, **mêlée** ou **distance**
 - [x] Structure `Character` (nom, classe, passif) dans `include/character.hpp`
 - [x] Passif de l'épéiste : **vol de vie**, 0,3 PV par ennemi tué (1 PV rendait le joueur presque immortel en simulation)
 - [ ] Deuxième personnage, à distance, avec un sprite CC0. **Montrer une planche avant de l'intégrer** ; les sprites se choisissent au fur et à mesure
+  - Recherche du 1er décembre 2026 : [2D animated Archer](https://opengameart.org/content/2d-animated-archer-spritesheet) (CC0) est un dessin lissé, pas du pixel art : écarté. [Mage Sprites](https://opengameart.org/content/mage-sprites-idle-and-walking) (CC0) n'a que repos et marche. Continuer à chercher, ou faire redessiner
+  - Le code du tir est prêt (`AttackClass::RANGED`). Il manque : le sprite, sa table d'animations, l'écran de sélection
 - [ ] Passif du personnage à distance : à décider
 
 ## C. Mana et compétences actives
-- [ ] Mana : réserve et régénération, barre à l'écran
-- [ ] **3 emplacements**, touches physiques **A / Z / E** d'un clavier AZERTY (dans Raylib : `KEY_Q`, `KEY_W`, `KEY_E`)
-- [ ] Aux niveaux **10, 20, 30...** : choisir une nouvelle compétence, en remplacer une, ou améliorer une déjà possédée
-- [ ] Premières compétences, à partir des animations existantes : ruée (ligne 5), attaque 2 (ligne 19), attaque 3 (ligne 21). Beaucoup d'autres viendront sur le long terme
-- [ ] Coût en mana et temps de recharge, réduit par Ability Haste
-- [ ] XP déjà accélérée : en simulation, le niveau médian est de 15 à 18
+- [x] Mana, 3 emplacements A / Z / E, choix tous les 10 niveaux : apprendre, améliorer, remplacer
+- [x] 4 compétences : Dash, Whirlwind, Flurry, Shockwave (une ligne de tableau chacune dans `src/ability.cpp`)
+- [ ] **À essayer en jouant** : ressenti, puissance, lisibilité. En simulation elles ajoutent 6 à 13 % de survie ; les renforcer si elles paraissent faibles
+- [ ] Vraies icônes de compétences (cercles colorés pour l'instant)
+- [ ] D'autres compétences, sur le long terme
+- [ ] Vérifier les 60 FPS avec les compétences au plafond d'ennemis
 
 ## Équilibrage
 Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines de parties), puis confirmé en jouant. Objectifs :
 - aucune partie infinie ;
 - renoncer à n'importe quelle amélioration ne doit pas rapporter, et tout miser sur une seule doit coûter ;
-- survie médiane simulée avec l'épée : environ 5:25 / 5:20 / 4:15 (bon / moyen / faible).
+- survie médiane simulée avec l'épée : environ 5:20 / 5:10 / 4:05, compétences comprises (bon / moyen / faible).
 
 ## À vérifier ou corriger
 - [x] 60 FPS au plafond : remesuré, 59,97 avec 200 ennemis et 48 nombres de dégâts (hors à-coup ci-dessous)
