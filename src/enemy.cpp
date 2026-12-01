@@ -2,6 +2,12 @@
 #include <algorithm>
 #include "raymath.h"
 
+// Sprite sheet layout: one row of flight frames
+static const float ENEMY_FRAME_SIZE  = 32.0f;
+static const int   ENEMY_FRAME_COUNT = 5;
+static const float ENEMY_ANIM_FPS    = 12.0f;
+static const float ENEMY_SCALE       = 2.0f;
+
 // Spawns off screen: left, right or above
 static void SpawnEnemy(EnemyPool& pool, float cameraX, float maxY)
 {
@@ -55,14 +61,20 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
     }
 }
 
-void EnemiesDraw(const EnemyPool& pool)
+void EnemiesDraw(const EnemyPool& pool, Texture2D texture, float targetX, float animTime)
 {
-    for (const Enemy& enemy : pool.enemies) {
+    for (int i = 0; i < MAX_ENEMIES; i++) {
+        const Enemy& enemy = pool.enemies[i];
         if (!enemy.active) continue;
 
-        DrawCircleV(enemy.position, ENEMY_RADIUS, DARKPURPLE);
-        DrawCircleV(enemy.position, ENEMY_RADIUS * 0.8f, PURPLE);
-        DrawCircleV({ enemy.position.x - 7.0f, enemy.position.y - 4.0f }, 4.0f, YELLOW);
-        DrawCircleV({ enemy.position.x + 7.0f, enemy.position.y - 4.0f }, 4.0f, YELLOW);
+        // The sheet faces left, a negative width flips it. The index shifts the flaps between enemies.
+        int frame = ((int)(animTime * ENEMY_ANIM_FPS) + i) % ENEMY_FRAME_COUNT;
+        Rectangle src = { frame * ENEMY_FRAME_SIZE, 0.0f, ENEMY_FRAME_SIZE, ENEMY_FRAME_SIZE };
+        if (targetX > enemy.position.x) src.width = -src.width;
+
+        float size = ENEMY_FRAME_SIZE * ENEMY_SCALE;
+        Rectangle dest = { enemy.position.x - size / 2.0f, enemy.position.y - size / 2.0f, size, size };
+
+        DrawTexturePro(texture, src, dest, { 0.0f, 0.0f }, 0.0f, WHITE);
     }
 }

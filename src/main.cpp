@@ -46,6 +46,7 @@ int main()
     InitWorld(world);
 
     Texture2D playerTexture = LoadTexture("assets/sprite-sheets/main-character.png");
+    Texture2D enemyTexture = LoadTexture("assets/sprite-sheets/bat.png");
 
     Stats playerStats = {
         PLAYER_MAX_HEALTH, PLAYER_MAX_HEALTH,
@@ -97,7 +98,7 @@ int main()
 
         BeginMode2D(camera);
         player.Draw();
-        EnemiesDraw(enemies);
+        EnemiesDraw(enemies, enemyTexture, camera.target.x, run.time);
 
         // draw ground collision
         DrawRectangleLinesEx(world.ground, 1.0f, BLUE);
@@ -119,6 +120,7 @@ int main()
     }
 
     UnloadTexture(playerTexture);
+    UnloadTexture(enemyTexture);
     BackgroundUnload(layers, LAYER_COUNT);
 
     CloseWindow();

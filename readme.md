@@ -63,3 +63,5 @@ The configure step failed. Fix its error first, then build again.
 
 The main character sprite sheet (`assets/sprite-sheets/main-character.png`) and the background layers (`assets/background/`) come from royalty-free assets found online and were not made for this project.
 Their original authors and licenses have not been identified yet and will be added here.
+
+The enemy (`assets/sprite-sheets/bat.png`) is [Bat (32x32)](https://opengameart.org/content/bat-32x32) by MoikMellah, licensed CC0. It was cropped to the brown flight frames and its background made transparent.

@@ -19,4 +19,5 @@ struct EnemyPool {
 };
 
 void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float runTime, float dt);
-void EnemiesDraw(const EnemyPool& pool);
+// Enemies face targetX, animTime drives the wing flaps
+void EnemiesDraw(const EnemyPool& pool, Texture2D texture, float targetX, float animTime);
