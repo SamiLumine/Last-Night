@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 5 (combat et progression).
+Dernière mise à jour : étape 6 (difficulté et affichage des améliorations).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -55,7 +55,7 @@ L'attaque est automatique, il n'y a pas de touche.
 | PV max | 100 | `PLAYER_MAX_HEALTH` | Oui |
 | Vitesse | 300 px/s | `PLAYER_SPEED` | Oui |
 | Dégâts par tir | 20 | `PLAYER_DAMAGE` | Oui |
-| Intervalle entre deux tirs | 0,35 s | `ATTACK_INTERVAL` | Oui (minimum 0,1 s) |
+| Vitesse d'attaque | 3,57 tirs/s (un tir toutes les 0,28 s) | `ATTACK_INTERVAL` | Oui (maximum 10 tirs/s) |
 | Rayon de ramassage | 90 px | `PICKUP_RADIUS` | Oui |
 | Défense | 10 | en dur dans `main.cpp` | Non, **aucun effet pour l'instant** |
 
@@ -143,7 +143,7 @@ L'XP en trop est conservée. Si elle suffit pour plusieurs niveaux, les choix s'
 | Amélioration | Effet | Constante | Limite |
 |---|---|---|---|
 | Damage | +10 dégâts | `UPGRADE_DAMAGE` | Aucune |
-| Attack interval | Intervalle × 0,85 | `UPGRADE_ATTACK_FACTOR` | 0,1 s, atteint à la 8ᵉ |
+| Attack speed | Tirs/s ÷ 0,85, soit environ +18 % | `UPGRADE_ATTACK_FACTOR` | 10 tirs/s, atteint à la 7ᵉ |
 | Move speed | +30 px/s | `UPGRADE_SPEED` | Aucune |
 | Max health | +20 PV max, et soigne 20 PV | `UPGRADE_MAX_HEALTH` | Aucune |
 | Pickup radius | +30 px | `UPGRADE_PICKUP_RADIUS` | Aucune |
@@ -160,7 +160,7 @@ Une amélioration arrivée à sa limite n'est plus proposée.
 |---|---|---|
 | PV | 50 | `ENEMY_HEALTH` |
 | Dégâts au contact | 10 | `ENEMY_DAMAGE` |
-| Vitesse | 112 à 208 px/s (160 ± 30 %) | `ENEMY_SPEED`, `ENEMY_SPEED_VARIATION` |
+| Vitesse | 98 à 182 px/s (140 ± 30 %) | `ENEMY_SPEED`, `ENEMY_SPEED_VARIATION` |
 | Hitbox | Cercle de 20 px | `ENEMY_RADIUS` |
 | Butin | 1 cristal de 1 XP | `ENEMY_XP` |
 
@@ -194,18 +194,17 @@ Une amélioration arrivée à sa limite n'est plus proposée.
 ## Vagues
 
 - Les ennemis apparaissent **hors écran**, à 60 px du bord : à gauche, à droite ou en haut, à chances égales.
-- **Intervalle** entre deux groupes : 1,5 s au départ, 0,01 s de moins par seconde de jeu, minimum 0,25 s (atteint à 2:05).
-- **Taille du groupe** : 1 ennemi, plus 1 toutes les 30 s.
+- Ils arrivent **un par un**, à un débit qui augmente sans palier et de plus en plus vite : `0,5 + 0,003 × t + 0,00002 × t²` ennemis par seconde (`t` en secondes).
 
-| Temps | Intervalle | Groupe | Ennemis par seconde |
-|---|---|---|---|
-| 0:00 | 1,50 s | 1 | 0,7 |
-| 0:30 | 1,20 s | 2 | 1,7 |
-| 1:00 | 0,90 s | 3 | 3,3 |
-| 1:30 | 0,60 s | 4 | 6,7 |
-| 2:00 | 0,30 s | 5 | 16,7 |
-| 3:00 | 0,25 s | 7 | 28 |
-| 5:00 | 0,25 s | 11 | 44 |
+| Temps | Ennemis par seconde |
+|---|---|
+| 0:00 | 0,5 |
+| 1:00 | 0,8 |
+| 2:00 | 1,1 |
+| 3:00 | 1,7 |
+| 5:00 | 3,2 |
+| 8:00 | 6,5 |
+| 10:00 | 9,5 |
 
 - **Plafond** : 200 ennemis en même temps (`MAX_ENEMIES`). Au-delà, les apparitions sont ignorées jusqu'à ce qu'une place se libère.
 - **Recyclage** : un ennemi à plus de 1500 px disparaît, sans donner d'XP.
@@ -215,14 +214,14 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 ## Monde et affichage
 
 - Sol plat et infini, caméra centrée sur le joueur horizontalement, décor à 7 couches en parallaxe.
-- **En haut à gauche** : barre de PV, barre d'XP, niveau. **En haut au centre** : chronomètre (mm:ss).
+- **En haut à gauche** : barre de PV, barre d'XP, niveau, puis les améliorations choisies (nombre de fois et valeur actuelle de la stat). **En haut au centre** : chronomètre (mm:ss).
 - Les rectangles vert, rouge et bleu sont des repères de débogage (sprite, hitbox, sol).
 
 ## À venir
 
 Rien de cette liste n'est dans le jeu.
 
-- **Équilibrage** : 30 → 40 dégâts ne change rien ; difficulté à ajuster en jouant.
+- **Équilibrage** : 30 → 40 dégâts ne change rien ; difficulté à confirmer en jouant.
 - **Joueur** : effet de la défense, course avec Maj, animation de mort, nouveaux mouvements.
 - **Mana et compétences**.
 - **Nouveaux mobs** : rapide et fragile, lent et résistant, tireur à distance.
@@ -245,3 +244,4 @@ Rien de cette liste n'est dans le jeu.
 | 3 | PV, invulnérabilité, game over |
 | 4 | Chauve-souris, vagues croissantes |
 | 5 | Tir automatique, XP, niveaux, améliorations |
+| 6 | Difficulté réduite et plus progressive, tir plus rapide, mobs plus lents, améliorations affichées |

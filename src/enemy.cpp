@@ -41,10 +41,8 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
 
     pool.spawnTimer -= dt;
     if (pool.spawnTimer <= 0.0f) {
-        pool.spawnTimer += std::max(SPAWN_INTERVAL_MIN, SPAWN_INTERVAL_START - runTime * SPAWN_INTERVAL_DECAY);
-
-        int batch = std::min(MAX_ENEMIES, 1 + (int)(runTime / SPAWN_BATCH_PERIOD));
-        for (int i = 0; i < batch; i++) SpawnEnemy(pool, center.x, maxY);
+        pool.spawnTimer += 1.0f / (SPAWN_RATE_START + SPAWN_RATE_GROWTH * runTime + SPAWN_RATE_ACCEL * runTime * runTime);
+        SpawnEnemy(pool, center.x, maxY);
     }
 
     for (Enemy& enemy : pool.enemies) {

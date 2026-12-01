@@ -93,6 +93,7 @@ int main()
                 if (!IsKeyPressed(KEY_ONE + i)) continue;
 
                 player.LevelUp(ApplyUpgrade(run.choices[i], player.getStats()));
+                run.taken[run.choices[i]]++;
 
                 // Enough XP left for another level: choose again
                 if (player.CanLevelUp()) RollUpgrades(run, player.getStats());
@@ -145,6 +146,7 @@ int main()
 
         DrawHealthBar(player.getStats());
         DrawXpBar(player);
+        DrawTakenUpgrades(run, player.getStats());
 
         int seconds = (int)run.time;
         DrawTextCentered(TextFormat("%02d:%02d", seconds / 60, seconds % 60), 20, 40, WHITE);

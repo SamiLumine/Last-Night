@@ -16,7 +16,7 @@ struct Enemy {
 // Fixed pool: a dead enemy only frees its slot, nothing is allocated during a run
 struct EnemyPool {
     Enemy enemies[MAX_ENEMIES] = {};
-    float spawnTimer = SPAWN_INTERVAL_START;
+    float spawnTimer = 1.0f / SPAWN_RATE_START;
 };
 
 void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float runTime, float dt);
