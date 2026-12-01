@@ -14,6 +14,10 @@ struct Stats {
     float pickupRadius;
     float regen;          // health per second
     float xpGain;         // experience multiplier
+    float maxMana;
+    float currentMana;
+    float manaRegen;       // per second
+    float abilityCooldown; // multiplier
 };
 
 class Entity {

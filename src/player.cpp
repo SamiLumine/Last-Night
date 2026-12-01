@@ -16,6 +16,8 @@ std::map<PlayerAnimState, Animation> Player::animations = {
     { PlayerAnimState::ATTACK1,     {17, 3} },
     { PlayerAnimState::ATTACK2,     {19, 6} },
     { PlayerAnimState::ATTACK3,     {21, 12} },
+    { PlayerAnimState::DASH,        {5, 5} },
+    { PlayerAnimState::LANDING,     {8, 7} },
     { PlayerAnimState::HIT,         {23, 6} },
     { PlayerAnimState::DEAD,        {24, 23} }
 };
@@ -30,7 +32,8 @@ void Player::Reset(Vector2 pos, Stats s) {
     setVelocity({0.0f, 0.0f});
     setStats(s);
     xp = 0.0f;
-    swingTimer = 0.0f;
+    actionTimer = 0.0f;
+    dashTimer = 0.0f;
     level = 1;
     isGrounded = false;
     facingLeft = false;
@@ -66,13 +69,28 @@ void Player::OnKill() {
     }
 }
 
-void Player::Swing(bool left, float duration) {
+void Player::PlayAction(PlayerAnimState anim, bool left, float duration) {
     facingLeft = left;
-    swingTimer = duration;
-    swingDuration = duration;
-    animState = PlayerAnimState::ATTACK1;
+    actionTimer = duration;
+    actionDuration = duration;
+    animState = anim;
     currentFrame = 0;
     frameTime = 0.0f;
+}
+
+void Player::Dash(float speed, float duration) {
+    dashSpeed = facingLeft ? -speed : speed;
+    dashTimer = duration;
+}
+
+void Player::MakeInvulnerable(float duration) {
+    invulnTimer = std::max(invulnTimer, duration);
+}
+
+void Player::SpendMana(float amount) {
+    Stats s = getStats();
+    s.currentMana = std::max(0.0f, s.currentMana - amount);
+    setStats(s);
 }
 
 int Player::XpForNextLevel() const {
@@ -87,9 +105,14 @@ void Player::LevelUp(Stats upgraded) {
 
 void Player::Update(const World& world, float dt) {
     invulnTimer = std::max(0.0f, invulnTimer - dt);
-    swingTimer = std::max(0.0f, swingTimer - dt);
+    actionTimer = std::max(0.0f, actionTimer - dt);
+    dashTimer = std::max(0.0f, dashTimer - dt);
 
     Heal(getStats().regen * dt);
+
+    Stats s = getStats();
+    s.currentMana = std::min(s.maxMana, s.currentMana + s.manaRegen * dt);
+    setStats(s);
 
     UpdateState();
     UpdateAnimation(dt);
@@ -137,8 +160,8 @@ void Player::UpdateAnimation(float dt) {
 
     frameTime += dt;
 
-    // The whole swing fits in its duration
-    const float frameDuration = swingTimer > 0.0f ? swingDuration / anim.frameCount : 0.1f;
+    // The whole action fits in its duration
+    const float frameDuration = actionTimer > 0.0f ? actionDuration / anim.frameCount : 0.1f;
 
     if (frameTime >= frameDuration) {
         frameTime -= frameDuration;
@@ -169,9 +192,8 @@ void Player::UpdateState() {
         return;
     }
 
-    if (swingTimer > 0.0f) {
+    if (actionTimer > 0.0f) {
         state = PlayerState::ATTACKING;
-        SetAnimState(PlayerAnimState::ATTACK1);
         return;
     }
 
@@ -225,8 +247,10 @@ void Player::UpdateMovement(const World& world, float dt) {
     if (IsKeyDown(KEY_RIGHT)) vel.x = getStats().speed;
     if (IsKeyDown(KEY_LEFT))  vel.x = -getStats().speed;
 
-    // The swing decides the facing while it lasts
-    if (vel.x != 0.0f && swingTimer <= 0.0f) facingLeft = vel.x < 0.0f;
+    if (dashTimer > 0.0f) vel.x = dashSpeed;
+
+    // The action decides the facing while it lasts
+    if (vel.x != 0.0f && actionTimer <= 0.0f) facingLeft = vel.x < 0.0f;
 
     // jump
     if (IsKeyPressed(KEY_SPACE) && isGrounded) {

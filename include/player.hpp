@@ -62,6 +62,8 @@ enum class PlayerAnimState {
     ATTACK1,
     ATTACK2,
     ATTACK3,
+    DASH,
+    LANDING,
     HIT,
     DEAD
 };
@@ -92,8 +94,10 @@ private:
     bool            isGrounded = false;
     bool            facingLeft = false;
     Character       character;
-    float           swingTimer = 0.0f;    // seconds of sword swing left
-    float           swingDuration = 0.0f;
+    float           actionTimer = 0.0f;   // seconds of attack or ability animation left
+    float           actionDuration = 0.0f;
+    float           dashTimer = 0.0f;
+    float           dashSpeed = 0.0f;
     float           invulnTimer = 0.0f; // seconds of invulnerability left
     PlayerState     state;      // logic state
     PlayerAnimState animState;  // rendering state
@@ -110,8 +114,12 @@ public:
     void Heal(float amount);
     void OnKill(); // triggers the passive
 
-    // Plays the sword swing toward the given side
-    void Swing(bool left, float duration);
+    // Plays an attack or ability animation toward the given side
+    void PlayAction(PlayerAnimState anim, bool left, float duration);
+    void Dash(float speed, float duration);
+    void MakeInvulnerable(float duration);
+    void SpendMana(float amount);
+    inline bool isFacingLeft() const { return facingLeft; }
     inline AttackClass getAttackClass() const { return character.attackClass; }
 
     inline void AddXp(float amount) { xp += amount * getStats().xpGain; }

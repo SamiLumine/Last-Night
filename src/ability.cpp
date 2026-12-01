@@ -1,0 +1,230 @@
+#include "../include/ability.hpp"
+#include <algorithm>
+#include <iterator>
+#include "raymath.h"
+
+// An ability hits a circle around the player, once or repeatedly while it lasts
+struct Ability {
+    const char*     name;
+    const char*     description;
+    PlayerAnimState anim;
+    Color           color;
+    float           manaCost;
+    float           cooldown;     // seconds
+    float           duration;     // seconds
+    float           tickInterval; // seconds between two hits
+    float           radius;
+    float           damage;       // ratio of the attack damage
+    float           knockback;
+    float           dashSpeed;    // 0: the player moves freely
+    bool            invulnerable;
+};
+
+static const Ability ABILITIES[] = {
+    { "Dash",       "Rush forward, untouchable",   PlayerAnimState::DASH,    SKYBLUE, 20.0f, 4.0f,  0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  1100.0f, true  },
+    { "Whirlwind",  "One heavy blow all around",   PlayerAnimState::ATTACK2, ORANGE,  30.0f, 5.0f,  0.35f, 1.00f, 210.0f, 2.0f, 700.0f,  0.0f,    false },
+    { "Flurry",     "A storm of blows",            PlayerAnimState::ATTACK3, GOLD,    40.0f, 8.0f,  1.00f, 0.16f, 160.0f, 0.8f, 150.0f,  0.0f,    false },
+    { "Shockwave",  "Pushes everything far away",  PlayerAnimState::LANDING, VIOLET,  30.0f, 10.0f, 0.40f, 1.00f, 340.0f, 0.7f, 2200.0f, 0.0f,    true  },
+};
+static const int ABILITY_COUNT = (int)std::size(ABILITIES);
+static_assert(std::size(ABILITIES) >= UPGRADE_CHOICES, "not enough abilities to choose from");
+
+// Physical keys: A, Z and E on an AZERTY keyboard
+static const int  SLOT_KEYS[ABILITY_SLOTS]   = { KEY_Q, KEY_W, KEY_E };
+static const char* SLOT_LABELS[ABILITY_SLOTS] = { "A", "Z", "E" };
+
+static Vector2 Center(const Player& player)
+{
+    Rectangle hitbox = player.getHitbox();
+    return { hitbox.x + hitbox.width / 2.0f, hitbox.y + hitbox.height / 2.0f };
+}
+
+bool HasAbility(const Abilities& abilities)
+{
+    return std::any_of(std::begin(abilities.slots), std::end(abilities.slots), [](const AbilitySlot& s) { return s.ability != NO_ABILITY; });
+}
+
+static void Cast(Abilities& abilities, AbilitySlot& slot, Player& player)
+{
+    const Ability& ability = ABILITIES[slot.ability];
+
+    player.SpendMana(ability.manaCost);
+    slot.cooldown = ability.cooldown * player.getStats().abilityCooldown;
+
+    abilities.casting = slot.ability;
+    abilities.castingLevel = slot.level;
+    abilities.castTimer = ability.duration;
+    abilities.tickTimer = 0.0f;
+
+    player.PlayAction(ability.anim, player.isFacingLeft(), ability.duration);
+    if (ability.dashSpeed > 0.0f) player.Dash(ability.dashSpeed, ability.duration);
+    if (ability.invulnerable) player.MakeInvulnerable(ability.duration);
+}
+
+void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, Player& player, float dt)
+{
+    for (int i = 0; i < ABILITY_SLOTS; i++) {
+        AbilitySlot& slot = abilities.slots[i];
+        slot.cooldown = std::max(0.0f, slot.cooldown - dt);
+
+        bool ready = slot.ability != NO_ABILITY && slot.cooldown <= 0.0f && abilities.casting == NO_ABILITY;
+        if (ready && IsKeyPressed(SLOT_KEYS[i]) && player.getStats().currentMana >= ABILITIES[slot.ability].manaCost) Cast(abilities, slot, player);
+    }
+
+    if (abilities.casting == NO_ABILITY) return;
+
+    const Ability& ability = ABILITIES[abilities.casting];
+
+    if (abilities.tickTimer <= 0.0f) {
+        abilities.tickTimer += ability.tickInterval;
+
+        Vector2 center = Center(player);
+        float damage = player.getStats().attackDamage * ability.damage * (1.0f + ABILITY_LEVEL_BONUS * (abilities.castingLevel - 1));
+
+        for (Enemy& enemy : enemies.enemies) {
+            if (!enemy.active || !CheckCollisionCircles(center, ability.radius, enemy.position, ENEMY_RADIUS)) continue;
+
+            enemy.knockback = enemy.position.x < center.x ? -ability.knockback : ability.knockback;
+            DamageEnemy(combat, player, enemy, damage);
+        }
+    }
+
+    abilities.tickTimer -= dt;
+    abilities.castTimer -= dt;
+    if (abilities.castTimer <= 0.0f) abilities.casting = NO_ABILITY;
+}
+
+void AbilitiesDraw(const Abilities& abilities, const Player& player)
+{
+    if (abilities.casting == NO_ABILITY) return;
+
+    const Ability& ability = ABILITIES[abilities.casting];
+    float progress = 1.0f - abilities.castTimer / ability.duration;
+    Vector2 center = Center(player);
+
+    DrawCircleV(center, ability.radius * progress, Fade(ability.color, 0.25f * (1.0f - progress)));
+    DrawRing(center, ability.radius * progress - 6.0f, ability.radius * progress, 0.0f, 360.0f, 48, Fade(ability.color, 1.0f - progress));
+}
+
+void AbilitiesDrawHud(const Abilities& abilities, const Stats& stats)
+{
+    if (!HasAbility(abilities)) return;
+
+    const float size = 64.0f;
+    const float gap = 10.0f;
+    const float width = ABILITY_SLOTS * size + (ABILITY_SLOTS - 1) * gap;
+    const float x0 = (GetScreenWidth() - width) / 2.0f;
+    const float y = GetScreenHeight() - size - 14.0f;
+
+    const Rectangle mana = { x0, y - 24.0f, width, 16.0f };
+    DrawRectangleRec(mana, Fade(BLACK, 0.6f));
+    DrawRectangleRec({ mana.x, mana.y, mana.width * stats.currentMana / stats.maxMana, mana.height }, BLUE);
+    DrawRectangleLinesEx(mana, 2.0f, WHITE);
+
+    for (int i = 0; i < ABILITY_SLOTS; i++) {
+        const AbilitySlot& slot = abilities.slots[i];
+        Rectangle box = { x0 + i * (size + gap), y, size, size };
+
+        DrawRectangleRec(box, Fade(BLACK, 0.6f));
+
+        if (slot.ability != NO_ABILITY) {
+            const Ability& ability = ABILITIES[slot.ability];
+            bool affordable = stats.currentMana >= ability.manaCost;
+
+            DrawCircleV({ box.x + size / 2.0f, box.y + 30.0f }, 15.0f, affordable ? ability.color : DARKGRAY);
+            DrawText(TextFormat("%d", slot.level), (int)box.x + 48, (int)box.y + 2, 20, WHITE);
+            DrawText(ability.name, (int)(box.x + (size - MeasureText(ability.name, 10)) / 2.0f), (int)box.y + 51, 10, WHITE);
+
+            float ratio = slot.cooldown / (ability.cooldown * stats.abilityCooldown);
+            DrawRectangleRec({ box.x, box.y, size, size * std::min(1.0f, ratio) }, Fade(BLACK, 0.7f));
+        }
+
+        DrawRectangleLinesEx(box, 2.0f, WHITE);
+        DrawText(SLOT_LABELS[i], (int)box.x + 6, (int)box.y + 2, 20, GOLD);
+    }
+}
+
+void RollAbilities(Run& run)
+{
+    int available[ABILITY_COUNT];
+    for (int i = 0; i < ABILITY_COUNT; i++) available[i] = i;
+
+    for (int i = 0; i < UPGRADE_CHOICES; i++) {
+        std::swap(available[i], available[GetRandomValue(i, ABILITY_COUNT - 1)]);
+        run.choices[i] = available[i];
+    }
+}
+
+static const AbilitySlot* FindAbility(const Abilities& abilities, int ability)
+{
+    const AbilitySlot* slot = std::find_if(std::begin(abilities.slots), std::end(abilities.slots), [=](const AbilitySlot& s) { return s.ability == ability; });
+    return slot == std::end(abilities.slots) ? nullptr : slot;
+}
+
+void ReplaceAbility(Abilities& abilities, int slot, int ability)
+{
+    abilities.slots[slot] = { ability, 1, 0.0f };
+}
+
+bool LearnAbility(Abilities& abilities, int ability)
+{
+    for (AbilitySlot& slot : abilities.slots) {
+        if (slot.ability != ability) continue;
+        slot.level++;
+        return true;
+    }
+
+    for (int i = 0; i < ABILITY_SLOTS; i++) {
+        if (abilities.slots[i].ability != NO_ABILITY) continue;
+        ReplaceAbility(abilities, i, ability);
+        return true;
+    }
+
+    return false;
+}
+
+static Rectangle DrawMenuBox(int i, Color color)
+{
+    Rectangle box = { (GetScreenWidth() - 640.0f) / 2.0f, 280.0f + i * 100.0f, 640.0f, 80.0f };
+
+    DrawRectangleRec(box, Fade(DARKPURPLE, 0.85f));
+    DrawRectangleLinesEx(box, 2.0f, WHITE);
+    DrawCircleV({ box.x + 44.0f, box.y + 40.0f }, 22.0f, color);
+    return box;
+}
+
+static void DrawMenuTitle(const char* title)
+{
+    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
+    DrawText(title, (GetScreenWidth() - MeasureText(title, 50)) / 2, 190, 50, GOLD);
+}
+
+void DrawAbilityMenu(const Run& run, const Abilities& abilities)
+{
+    DrawMenuTitle("NEW ABILITY");
+
+    for (int i = 0; i < UPGRADE_CHOICES; i++) {
+        const Ability& ability = ABILITIES[run.choices[i]];
+        const AbilitySlot* owned = FindAbility(abilities, run.choices[i]);
+        Rectangle box = DrawMenuBox(i, ability.color);
+
+        const char* title = owned ? TextFormat("[%d]  %s  level %d -> %d", i + 1, ability.name, owned->level, owned->level + 1) : TextFormat("[%d]  %s  (new)", i + 1, ability.name);
+        DrawText(title, (int)box.x + 90, (int)box.y + 10, 30, WHITE);
+        DrawText(TextFormat("%s - %.0f mana, %.0f s", ability.description, ability.manaCost, ability.cooldown), (int)box.x + 90, (int)box.y + 48, 20, LIGHTGRAY);
+    }
+}
+
+void DrawReplaceMenu(const Run& run, const Abilities& abilities)
+{
+    DrawMenuTitle(TextFormat("Replace with %s?", ABILITIES[run.pendingAbility].name));
+
+    for (int i = 0; i < ABILITY_SLOTS; i++) {
+        const Ability& ability = ABILITIES[abilities.slots[i].ability];
+        Rectangle box = DrawMenuBox(i, ability.color);
+
+        DrawText(TextFormat("[%d]  %s  level %d", i + 1, ability.name, abilities.slots[i].level), (int)box.x + 90, (int)box.y + 10, 30, WHITE);
+        DrawText(ability.description, (int)box.x + 90, (int)box.y + 48, 20, LIGHTGRAY);
+    }
+
+    DrawText("[4]  Go back", (GetScreenWidth() - MeasureText("[4]  Go back", 30)) / 2, 590, 30, WHITE);
+}

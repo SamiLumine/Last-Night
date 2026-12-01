@@ -28,13 +28,15 @@ enum class Icon {
     BOLT,
     ARROWS,
     HEART,
-    STAR
+    STAR,
+    ORB
 };
 
 struct Upgrade {
     const char* label;
     Icon        icon;
     Effect      effects[2]; // the second one is optional (null field)
+    bool        needsAbility = false;
 };
 
 static const float NO_LIMIT = 1000000.0f;
@@ -55,11 +57,14 @@ static const Upgrade UPGRADES[] = {
     { "Wisdom", Icon::STAR, {
         { "experience", &Stats::xpGain, 1.0f, UPGRADE_XP_GAIN, 0.0f, NO_LIMIT, Display::RATIO },
         { "pickup range", &Stats::pickupRadius, 1.0f, UPGRADE_PICKUP_RADIUS, 0.0f, NO_LIMIT, Display::RATIO } } },
+    { "Ability Haste", Icon::ORB, {
+        { "ability speed", &Stats::abilityCooldown, UPGRADE_COOLDOWN, 0.0f, COOLDOWN_MIN, NO_LIMIT, Display::INVERSE },
+        { "mana regen", &Stats::manaRegen, 1.0f, UPGRADE_MANA_REGEN, 0.0f, NO_LIMIT, Display::RATIO } }, true },
 };
 static_assert(std::size(UPGRADES) == UPGRADE_COUNT, "UPGRADE_COUNT must match the table");
 
-// One upgrade can be exhausted (attack interval at its minimum)
-static_assert(UPGRADE_COUNT > UPGRADE_CHOICES, "not enough upgrades to choose from");
+// Two upgrades can be unavailable (both hastes: exhausted, or no ability yet)
+static_assert(UPGRADE_COUNT - 2 >= UPGRADE_CHOICES, "not enough upgrades to choose from");
 
 Stats ApplyUpgrade(int upgrade, Stats stats)
 {
@@ -82,13 +87,13 @@ static bool HasEffect(int upgrade, const Stats& stats)
     return ApplyUpgrade(upgrade, stats).*field != stats.*field;
 }
 
-void RollUpgrades(Run& run, const Stats& stats)
+void RollUpgrades(Run& run, const Stats& stats, bool hasAbility)
 {
     int available[UPGRADE_COUNT];
     int count = 0;
 
     for (int i = 0; i < UPGRADE_COUNT; i++) {
-        if (HasEffect(i, stats)) available[count++] = i;
+        if (HasEffect(i, stats) && (hasAbility || !UPGRADES[i].needsAbility)) available[count++] = i;
     }
 
     // Partial shuffle, so the choices are distinct
@@ -147,6 +152,10 @@ static void DrawIcon(Icon icon, float x, float y, float size)
         case Icon::STAR:
             DrawTriangle(at(0.50f, 0.06f), at(0.14f, 0.70f), at(0.86f, 0.70f), SKYBLUE);
             DrawTriangle(at(0.14f, 0.28f), at(0.50f, 0.92f), at(0.86f, 0.28f), SKYBLUE);
+            break;
+        case Icon::ORB:
+            DrawCircleV(at(0.50f, 0.50f), size * 0.40f, VIOLET);
+            DrawCircleV(at(0.38f, 0.36f), size * 0.12f, WHITE);
             break;
     }
 }

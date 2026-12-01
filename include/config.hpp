@@ -61,6 +61,13 @@ constexpr float GEM_FALL_SPEED      = 300.0f;
 static_assert(MAX_PROJECTILES * ATTACK_INTERVAL_MIN > PROJECTILE_LIFETIME, "the projectile pool can run out");
 static_assert(ATTACK_INTERVAL >= ATTACK_INTERVAL_MIN, "invalid attack interval");
 
+// Mana and abilities
+constexpr float PLAYER_MAX_MANA     = 100.0f;
+constexpr float PLAYER_MANA_REGEN   = 5.0f; // per second
+constexpr int   ABILITY_SLOTS       = 3;
+constexpr int   ABILITY_LEVELS      = 10;   // an ability choice every this many levels
+constexpr float ABILITY_LEVEL_BONUS = 0.4f; // damage added by each ability level, as a ratio
+
 // Damage numbers
 constexpr int   MAX_POPUPS        = 48;
 constexpr float POPUP_LIFETIME    = 0.7f;  // seconds
@@ -75,8 +82,11 @@ static_assert(MAX_POPUPS > 0 && POPUP_MERGE_TIME <= POPUP_LIFETIME, "invalid dam
 // Progression: XP for the next level = BASE + GROWTH * (level - 1)
 constexpr int   XP_BASE               = 5;
 constexpr int   XP_GROWTH             = 2;
-constexpr int   UPGRADE_COUNT         = 5; // size of the upgrade table
+constexpr int   UPGRADE_COUNT         = 6; // size of the upgrade table
 constexpr int   UPGRADE_CHOICES       = 3;
+constexpr float UPGRADE_COOLDOWN      = 0.88f; // ability cooldown multiplier
+constexpr float COOLDOWN_MIN          = 0.4f;
+constexpr float UPGRADE_MANA_REGEN    = 1.5f;  // mana per second
 constexpr float UPGRADE_DAMAGE        = 10.0f;
 constexpr float UPGRADE_ATTACK_FACTOR = 0.91f; // attack interval multiplier
 constexpr float UPGRADE_SPEED         = 15.0f;

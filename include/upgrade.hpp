@@ -4,7 +4,8 @@
 #include "run.hpp"
 
 // Fills run.choices with distinct upgrades that still have an effect
-void RollUpgrades(Run& run, const Stats& stats);
+// hasAbility: the ability upgrades are useless before the first ability
+void RollUpgrades(Run& run, const Stats& stats, bool hasAbility);
 
 // Returns the stats once the upgrade is taken
 Stats ApplyUpgrade(int upgrade, Stats stats);

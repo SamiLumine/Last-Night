@@ -38,5 +38,9 @@ struct Combat {
     float      attackTimer = 0.0f;
 };
 
-void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const World& world, float dt);
+// Hurts an enemy, with its feedback, gem and player passive
+void DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage);
+
+// canAttack: false while an ability is being played
+void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const World& world, bool canAttack, float dt);
 void CombatDraw(const Combat& combat);

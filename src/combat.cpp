@@ -73,7 +73,7 @@ static void AddPopup(Combat& combat, const Enemy& enemy, float damage, bool kill
     slot->killed = killed;
 }
 
-static void DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
+void DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
 {
     enemy.health -= damage;
     enemy.flash = ENEMY_FLASH_TIME;
@@ -119,18 +119,20 @@ static bool SwingAtNearest(Combat& combat, EnemyPool& enemies, Player& player, V
         DamageEnemy(combat, player, enemy, stats.attackDamage);
     }
 
-    player.Swing(side == 1, std::min(MELEE_ANIM_TIME, stats.attackInterval));
+    player.PlayAction(PlayerAnimState::ATTACK1, side == 1, std::min(MELEE_ANIM_TIME, stats.attackInterval));
     return true;
 }
 
-void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const World& world, float dt)
+void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const World& world, bool canAttack, float dt)
 {
     const Stats stats = player.getStats();
     Rectangle hitbox = player.getHitbox();
     Vector2 center = { hitbox.x + hitbox.width / 2.0f, hitbox.y + hitbox.height / 2.0f };
 
     combat.attackTimer -= dt;
-    if (combat.attackTimer <= 0.0f) {
+    if (!canAttack) combat.attackTimer = std::max(combat.attackTimer, 0.0f);
+
+    if (canAttack && combat.attackTimer <= 0.0f) {
         // Keep the remainder while firing, stay ready when there is no target
         bool attacked = player.getAttackClass() == AttackClass::MELEE
             ? SwingAtNearest(combat, enemies, player, center)
