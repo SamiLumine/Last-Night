@@ -58,3 +58,8 @@ cmake --fresh -S . -B build/msvc "-DCMAKE_TOOLCHAIN_FILE=RAYLIB/vcpkg/scripts/bu
 **`MSB1009`, `ALL_BUILD.vcxproj` not found**
 
 The configure step failed. Fix its error first, then build again.
+
+## Credits
+
+The main character sprite sheet (`assets/sprite-sheets/main-character.png`) and the background layers (`assets/background/`) come from royalty-free assets found online and were not made for this project.
+Their original authors and licenses have not been identified yet and will be added here.
