@@ -37,6 +37,9 @@ constexpr float FRAME_SIZE = 128.0f;
 constexpr float PLAYER_SCALE = 3.0f;
 constexpr float HITBOX_SCALE = 0.25f;
 
+// Absorbs float rounding so that a resting player stays grounded (pixels)
+constexpr float GROUND_TOLERANCE = 0.5f;
+
 constexpr float HITBOX_WIDTH  = FRAME_SIZE * HITBOX_SCALE;
 constexpr float HITBOX_HEIGHT = FRAME_SIZE * HITBOX_SCALE;
 
@@ -82,9 +85,12 @@ struct Animation {
 class Player : public Entity {
 private:
     int             xp;
+    int             level = 1;
     int             currentFrame;
     float           frameTime;  // delta time raylib provides for animation timing
     bool            isGrounded = false;
+    bool            facingLeft = false;
+    float           invulnTimer = 0.0f; // seconds of invulnerability left
     PlayerState     state;      // logic state
     PlayerAnimState animState;  // rendering state
     
@@ -95,12 +101,21 @@ public:
     ~Player() = default;
 
     void SetAnimState(PlayerAnimState newAnimState);
+    void Reset(Vector2 pos, Stats s);
+    void TakeDamage(float amount);
 
-    void Update(const World& world) override;
+    inline void AddXp(int amount) { xp += amount; }
+    inline int getXp() const { return xp; }
+    inline int getLevel() const { return level; }
+    int XpForNextLevel() const;
+    inline bool CanLevelUp() const { return xp >= XpForNextLevel(); }
+    void LevelUp(Stats upgraded);
+
+    void Update(const World& world, float dt) override;
     void Draw() override;
 
 private:
-    void UpdateState(const World& world);
-    void UpdateAnimation(const World& world);
-    void UpdateMovement(const World& world);
+    void UpdateState();
+    void UpdateAnimation(float dt);
+    void UpdateMovement(const World& world, float dt);
 };

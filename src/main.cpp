@@ -1,12 +1,55 @@
 #include "raylib.h"
 #include "../include/background.hpp"
+#include "../include/combat.hpp"
+#include "../include/config.hpp"
+#include "../include/enemy.hpp"
 #include "../include/player.hpp"
+#include "../include/run.hpp"
+#include "../include/upgrade.hpp"
 #include "../include/world.hpp"
+#include <algorithm>
 
 static const int LAYER_COUNT = 7;
 
+// Longest simulated step: a frozen window must not produce a huge jump
+static const float MAX_DT = 0.05f;
+
+static const Vector2 PLAYER_START = { 100.0f, 100.0f };
+
+static void DrawTextCentered(const char* text, int y, int fontSize, Color color)
+{
+    DrawText(text, (GetScreenWidth() - MeasureText(text, fontSize)) / 2, y, fontSize, color);
+}
+
+static void DrawHealthBar(const Stats& stats)
+{
+    const Rectangle frame = { 20.0f, 20.0f, 300.0f, 28.0f };
+    Rectangle fill = frame;
+    fill.width *= stats.currentHealth / stats.maxHealth;
+
+    DrawRectangleRec(frame, Fade(BLACK, 0.6f));
+    DrawRectangleRec(fill, RED);
+    DrawRectangleLinesEx(frame, 2.0f, WHITE);
+    DrawText(TextFormat("%.0f / %.0f", stats.currentHealth, stats.maxHealth), 30, 24, 20, WHITE);
+}
+
+static void DrawXpBar(const Player& player)
+{
+    const Rectangle frame = { 20.0f, 54.0f, 300.0f, 14.0f };
+    Rectangle fill = frame;
+    fill.width *= std::min(1.0f, (float)player.getXp() / player.XpForNextLevel());
+
+    DrawRectangleRec(frame, Fade(BLACK, 0.6f));
+    DrawRectangleRec(fill, SKYBLUE);
+    DrawRectangleLinesEx(frame, 2.0f, WHITE);
+    DrawText(TextFormat("Level %d", player.getLevel()), 20, 74, 20, WHITE);
+}
+
 int main()
 {
+    // Assets are copied next to the executable
+    ChangeDirectory(GetApplicationDirectory());
+
     InitWindow(1280, 720, "My Game");
     SetTargetFPS(60);
 
@@ -17,43 +60,111 @@ int main()
     InitWorld(world);
 
     Texture2D playerTexture = LoadTexture("assets/sprite-sheets/main-character.png");
+    Texture2D enemyTexture = LoadTexture("assets/sprite-sheets/bat.png");
 
     Stats playerStats = {
-        100.0f, 100.0f,
-        300.0f,
+        PLAYER_MAX_HEALTH, PLAYER_MAX_HEALTH,
+        PLAYER_SPEED,
         10.0f,
-        20.0f
+        PLAYER_DAMAGE,
+        ATTACK_INTERVAL,
+        PICKUP_RADIUS
     };
 
-    Player player({100.0f, 100.0f}, {0.0f, 0.0f}, playerTexture, playerStats);
+    Player player(PLAYER_START, {0.0f, 0.0f}, playerTexture, playerStats);
+
+    Run run;
+    EnemyPool enemies;
+    Combat combat;
 
     while (!WindowShouldClose())
     {
-        float dt = GetFrameTime();
+        float dt = std::min(GetFrameTime(), MAX_DT);
 
-        player.Update(world);
+        if (run.phase == RunPhase::GAME_OVER && IsKeyPressed(KEY_R)) {
+            run = Run{};
+            player.Reset(PLAYER_START, playerStats);
+            enemies = EnemyPool{};
+            combat = Combat{};
+        }
 
-        BackgroundUpdate(layers, LAYER_COUNT, player.getVelocity().x, dt);
+        if (run.phase == RunPhase::LEVEL_UP) {
+            for (int i = 0; i < UPGRADE_CHOICES; i++) {
+                if (!IsKeyPressed(KEY_ONE + i)) continue;
+
+                player.LevelUp(ApplyUpgrade(run.choices[i], player.getStats()));
+                run.taken[run.choices[i]]++;
+
+                // Enough XP left for another level: choose again
+                if (player.CanLevelUp()) RollUpgrades(run, player.getStats());
+                else run.phase = RunPhase::PLAYING;
+                break;
+            }
+        }
+        else if (run.phase == RunPhase::PLAYING) {
+            run.time += dt;
+
+            player.Update(world, dt);
+
+            BackgroundUpdate(layers, LAYER_COUNT, player.getVelocity().x, dt);
+
+            EnemiesUpdate(enemies, player, world, run.time, dt);
+
+            CombatUpdate(combat, enemies, player, world, dt);
+
+            if (!player.isAlive()) {
+                run.phase = RunPhase::GAME_OVER;
+            }
+            else if (player.CanLevelUp()) {
+                RollUpgrades(run, player.getStats());
+                run.phase = RunPhase::LEVEL_UP;
+            }
+        }
 
         BeginDrawing();
         ClearBackground(RAYWHITE);
 
         BackgroundDraw(layers, LAYER_COUNT);
+
+        // Follow the player horizontally
+        float halfWidth = GetScreenWidth() / 2.0f;
+        Rectangle playerHitbox = player.getHitbox();
+        Camera2D camera = {};
+        camera.offset = { halfWidth, 0.0f };
+        camera.target = { playerHitbox.x + playerHitbox.width / 2.0f, 0.0f };
+        camera.zoom = 1.0f;
+        world.ground.x = camera.target.x - halfWidth;
+
+        BeginMode2D(camera);
         player.Draw();
+        EnemiesDraw(enemies, enemyTexture, camera.target.x, run.time);
+        CombatDraw(combat);
 
         // draw ground collision
-        DrawRectangleLines(
-            world.ground.x,
-            world.ground.y,
-            world.ground.width,
-            world.ground.height,
-            BLUE
-        );
+        DrawRectangleLinesEx(world.ground, 1.0f, BLUE);
+        EndMode2D();
+
+        DrawHealthBar(player.getStats());
+        DrawXpBar(player);
+        DrawTakenUpgrades(run, player.getStats());
+
+        int seconds = (int)run.time;
+        DrawTextCentered(TextFormat("%02d:%02d", seconds / 60, seconds % 60), 20, 40, WHITE);
+
+        if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats());
+
+        if (run.phase == RunPhase::GAME_OVER) {
+            DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
+            DrawTextCentered("GAME OVER", 260, 80, RED);
+            DrawTextCentered(TextFormat("Survived %02d:%02d", seconds / 60, seconds % 60), 360, 40, WHITE);
+            DrawTextCentered("Press R to restart", 430, 30, WHITE);
+        }
 
         EndDrawing();
     }
 
     UnloadTexture(playerTexture);
+    UnloadTexture(enemyTexture);
     BackgroundUnload(layers, LAYER_COUNT);
 
     CloseWindow();

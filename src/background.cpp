@@ -46,7 +46,7 @@ void BackgroundDraw(const ParallaxLayer layers[], int count)
         float drawW = layers[i].texture.width * scale;
 
         // In case of offsetX modified by another source or guard removed in Update function
-        float x = fmod(-layers[i].offsetX, drawW);
+        float x = fmodf(-layers[i].offsetX, drawW);
 
         if (x > 0) x -= drawW;
 

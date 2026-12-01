@@ -10,6 +10,8 @@ struct Stats {
     float speed;
     float defense;
     float attackDamage;
+    float attackInterval; // seconds
+    float pickupRadius;
 };
 
 class Entity {
@@ -18,19 +20,20 @@ class Entity {
         Vector2     velocity;
         Texture2D   texture;
         Stats       stats;
-        Rectangle   hitbox;
+        Rectangle   hitbox{};
 
     public:
         Entity(Vector2 pos, Vector2 vel, Texture2D tex, Stats s) 
             : position(pos), velocity(vel), texture(tex), stats(s) {}
         
-        virtual ~Entity() {UnloadTexture(texture);}
+        // The texture is owned and unloaded by the caller
+        virtual ~Entity() = default;
 
         // Delete copy constructor and assignment operator to prevent copying
         Entity(const Entity&) = delete;
         Entity& operator=(const Entity&) = delete;
 
-        virtual void Update(const World& world) = 0;
+        virtual void Update(const World& world, float dt) = 0;
         virtual void Draw() = 0;
 
         // Getters and setters

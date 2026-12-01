@@ -26,3 +26,12 @@ Thumbs.db
 *.a
 *.so
 *.exe
+
+# Local vcpkg clone, required to build (see readme.md)
+RAYLIB/
+
+# Generated code map
+graphify-out/
+
+# Private notes
+TECHNIQUE.md

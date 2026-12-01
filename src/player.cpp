@@ -1,4 +1,7 @@
 #include "../include/player.hpp"
+#include "../include/config.hpp"
+#include <algorithm>
+#include <cmath>
 
 
 std::map<PlayerAnimState, Animation> Player::animations = {
@@ -22,10 +25,45 @@ Player::Player(Vector2 pos, Vector2 vel, Texture2D tex, Stats s)
         setHitboxShape(HITBOX_OFFSET_X * PLAYER_SCALE, HITBOX_OFFSET_Y * PLAYER_SCALE, HITBOX_WIDTH * PLAYER_SCALE, HITBOX_HEIGHT * PLAYER_SCALE);
 };
 
-void Player::Update(const World& world) {
-    UpdateState(world);
-    UpdateAnimation(world);
-    UpdateMovement(world);
+void Player::Reset(Vector2 pos, Stats s) {
+    setPosition(pos);
+    setVelocity({0.0f, 0.0f});
+    setStats(s);
+    xp = 0;
+    level = 1;
+    isGrounded = false;
+    facingLeft = false;
+    invulnTimer = 0.0f;
+    state = PlayerState::IDLE;
+    SetAnimState(PlayerAnimState::IDLE);
+}
+
+void Player::TakeDamage(float amount) {
+    if (!isAlive() || invulnTimer > 0.0f) return;
+
+    Stats s = getStats();
+    s.currentHealth = std::max(0.0f, s.currentHealth - amount);
+    setStats(s);
+
+    invulnTimer = INVULN_TIME;
+}
+
+int Player::XpForNextLevel() const {
+    return XP_BASE + XP_GROWTH * (level - 1);
+}
+
+void Player::LevelUp(Stats upgraded) {
+    xp -= XpForNextLevel();
+    level++;
+    setStats(upgraded);
+}
+
+void Player::Update(const World& world, float dt) {
+    invulnTimer = std::max(0.0f, invulnTimer - dt);
+
+    UpdateState();
+    UpdateAnimation(dt);
+    UpdateMovement(world, dt);
 }
 
 void Player::Draw() {
@@ -34,7 +72,7 @@ void Player::Draw() {
     Rectangle src = {
         currentFrame * FRAME_SIZE,
         anim.row * FRAME_SIZE,
-        FRAME_SIZE,
+        facingLeft ? -FRAME_SIZE : FRAME_SIZE, // negative width flips the sprite
         FRAME_SIZE
     };
 
@@ -45,29 +83,34 @@ void Player::Draw() {
         FRAME_SIZE * PLAYER_SCALE
     };
 
-    DrawTexturePro(
-        getTexture(),
-        src,
-        dest,
-        {0, 0},
-        0.0f,
-        WHITE
-    );
+    // Blink while invulnerable
+    bool hidden = isAlive() && invulnTimer > 0.0f && fmodf(invulnTimer, BLINK_PERIOD) < BLINK_PERIOD / 2.0f;
+
+    if (!hidden) {
+        DrawTexturePro(
+            getTexture(),
+            src,
+            dest,
+            {0, 0},
+            0.0f,
+            WHITE
+        );
+    }
 
     // DEBUGGING SECTION //
-    DrawRectangleLines(getPosition().x, getPosition().y, FRAME_SIZE * PLAYER_SCALE, FRAME_SIZE * PLAYER_SCALE, GREEN);
-    DrawRectangleLines(getHitbox().x, getHitbox().y, getHitbox().width, getHitbox().height, RED);
+    DrawRectangleLinesEx(dest, 1.0f, GREEN);
+    DrawRectangleLinesEx(getHitbox(), 1.0f, RED);
 }
 
-void Player::UpdateAnimation(const World& world) {
+void Player::UpdateAnimation(float dt) {
     const Animation& anim = animations.at(animState);
 
-    frameTime += GetFrameTime();
+    frameTime += dt;
 
     const float frameDuration = 0.1f;
 
     if (frameTime >= frameDuration) {
-        frameTime = 0.0f;
+        frameTime -= frameDuration;
         currentFrame++;
 
         if (currentFrame >= anim.frameCount) {
@@ -84,7 +127,7 @@ void Player::SetAnimState(PlayerAnimState newAnimState) {
     }
 }
 
-void Player::UpdateState(const World& world) {
+void Player::UpdateState() {
     bool moving = IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_LEFT);
     bool running = IsKeyDown(KEY_LEFT_SHIFT);
     bool jumping = IsKeyPressed(KEY_SPACE);
@@ -92,6 +135,13 @@ void Player::UpdateState(const World& world) {
     if (!isAlive()) {
         state = PlayerState::DEAD;
         SetAnimState(PlayerAnimState::DEAD);
+        return;
+    }
+
+    if (!isGrounded) {
+        bool rising = getVelocity().y < 0.0f;
+        state = rising ? PlayerState::JUMPING : PlayerState::FALLING;
+        SetAnimState(rising ? PlayerAnimState::JUMP_START : PlayerAnimState::FALLING);
         return;
     }
 
@@ -116,36 +166,29 @@ void Player::UpdateState(const World& world) {
     SetAnimState(PlayerAnimState::IDLE);
 }
 
-void Player::UpdateMovement(const World& world) {
-    float dt = GetFrameTime();
-
+void Player::UpdateMovement(const World& world, float dt) {
     Vector2 vel = getVelocity();
     vel.x = 0.0f;
 
-    // Collision with ground
-    Rectangle hitbox = getHitbox();
+    // Collision with ground: height only, the ground is infinite
+    Rectangle hb = getHitbox();
+    float depth = hb.y + hb.height - world.ground.y;
 
-    if (CheckCollisionRecs(hitbox, world.ground)) {
-        isGrounded = true;
+    isGrounded = vel.y >= 0.0f && depth >= -GROUND_TOLERANCE;
 
+    if (isGrounded) {
         Vector2 pos = getPosition();
-        Rectangle hb = getHitbox();
-
-        pos.y -= (hb.y + hb.height) - world.ground.y;
-
+        pos.y -= depth;
         setPosition(pos);
 
-        Vector2 vel = getVelocity();
-        vel.y = 0;
-        setVelocity(vel);
-    }
-    else {
-        isGrounded = false;
+        vel.y = 0.0f;
     }
 
     // Find a formula for speed
     if (IsKeyDown(KEY_RIGHT)) vel.x = getStats().speed;
     if (IsKeyDown(KEY_LEFT))  vel.x = -getStats().speed;
+
+    if (vel.x != 0.0f) facingLeft = vel.x < 0.0f;
 
     // jump
     if (IsKeyPressed(KEY_SPACE) && isGrounded) {
