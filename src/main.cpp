@@ -73,7 +73,7 @@ int main()
         1.0f
     };
 
-    Player player(PLAYER_START, {0.0f, 0.0f}, playerTexture, playerStats);
+    Player player(SWORDSMAN, PLAYER_START, {0.0f, 0.0f}, playerTexture, playerStats);
 
     Run run;
     EnemyPool enemies;

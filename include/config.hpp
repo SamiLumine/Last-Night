@@ -8,6 +8,7 @@ constexpr float PLAYER_SPEED      = 300.0f; // pixels per second
 constexpr float PLAYER_DAMAGE     = 40.0f;
 constexpr float ATTACK_INTERVAL   = 0.28f;  // seconds between two shots
 constexpr float PICKUP_RADIUS     = 90.0f;
+constexpr float LIFE_STEAL        = 0.3f;   // health per kill, passive of the swordsman
 constexpr float INVULN_TIME       = 0.5f; // seconds without damage after a hit
 constexpr float BLINK_PERIOD      = 0.1f; // seconds, sprite hidden half of the period
 

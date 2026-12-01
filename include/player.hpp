@@ -1,5 +1,6 @@
 #pragma once
 
+#include "character.hpp"
 #include "entity.hpp"
 #include <map>
 
@@ -77,11 +78,6 @@ enum class PlayerState {
     DEAD
 };
 
-enum class AttackClass {
-    MELEE,
-    RANGED
-};
-
 struct Animation {
     int row;
     int frameCount;
@@ -95,7 +91,7 @@ private:
     float           frameTime;  // delta time raylib provides for animation timing
     bool            isGrounded = false;
     bool            facingLeft = false;
-    AttackClass     attackClass = AttackClass::MELEE;
+    Character       character;
     float           swingTimer = 0.0f;    // seconds of sword swing left
     float           swingDuration = 0.0f;
     float           invulnTimer = 0.0f; // seconds of invulnerability left
@@ -105,16 +101,18 @@ private:
     static std::map<PlayerAnimState, Animation> animations;
 
 public:
-    Player(Vector2 pos, Vector2 vel, Texture2D tex, Stats s);
+    Player(const Character& c, Vector2 pos, Vector2 vel, Texture2D tex, Stats s);
     ~Player() = default;
 
     void SetAnimState(PlayerAnimState newAnimState);
     void Reset(Vector2 pos, Stats s);
     void TakeDamage(float amount);
+    void Heal(float amount);
+    void OnKill(); // triggers the passive
 
     // Plays the sword swing toward the given side
     void Swing(bool left, float duration);
-    inline AttackClass getAttackClass() const { return attackClass; }
+    inline AttackClass getAttackClass() const { return character.attackClass; }
 
     inline void AddXp(float amount) { xp += amount * getStats().xpGain; }
     inline float getXp() const { return xp; }

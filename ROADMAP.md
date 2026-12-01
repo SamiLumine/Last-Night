@@ -15,7 +15,8 @@
 
 ## B. Personnages
 - [ ] Plusieurs personnages, choisis au lancement. Première différence : la classe, **mêlée** ou **distance**
-- [ ] Un **passif unique** par personnage. Épéiste : **vol de vie** (chaque ennemi tué rend des PV)
+- [x] Structure `Character` (nom, classe, passif) dans `include/character.hpp`
+- [x] Passif de l'épéiste : **vol de vie**, 0,3 PV par ennemi tué (1 PV rendait le joueur presque immortel en simulation)
 - [ ] Deuxième personnage, à distance, avec un sprite CC0. **Montrer une planche avant de l'intégrer** ; les sprites se choisissent au fur et à mesure
 - [ ] Passif du personnage à distance : à décider
 
@@ -31,7 +32,7 @@
 Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines de parties), puis confirmé en jouant. Objectifs :
 - aucune partie infinie ;
 - renoncer à n'importe quelle amélioration ne doit pas rapporter, et tout miser sur une seule doit coûter ;
-- survie médiane simulée avec l'épée : environ 5:20 / 4:30 / 3:25 (bon / moyen / faible).
+- survie médiane simulée avec l'épée : environ 5:25 / 5:20 / 4:15 (bon / moyen / faible).
 
 ## À vérifier ou corriger
 - [x] 60 FPS au plafond : remesuré, 59,97 avec 200 ennemis et 48 nombres de dégâts (hors à-coup ci-dessous)

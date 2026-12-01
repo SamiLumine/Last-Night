@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 8 (retours visuels et icônes).
+Dernière mise à jour : étape 9 (passif de l'épéiste).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -48,6 +48,14 @@ L'attaque est automatique, il n'y a pas de touche.
 
 ## Joueur
 
+### Personnages
+
+| Personnage | Classe | Passif |
+|---|---|---|
+| Épéiste (Swordsman) | Mêlée | **Vol de vie** : chaque ennemi tué rend 0,3 PV (`LIFE_STEAL`) |
+
+Chaque personnage a un passif unique. Un seul est jouable pour l'instant, il n'y a donc pas d'écran de sélection.
+
 ### Stats
 
 | Stat | Départ | Constante | Améliorable |
@@ -61,7 +69,7 @@ L'attaque est automatique, il n'y a pas de touche.
 | Régénération | 0 PV/s | `UPGRADE_REGEN` | Oui |
 | Gain d'XP | 100 % | `UPGRADE_XP_GAIN` | Oui |
 
-Les seuls soins viennent de l'amélioration Vitality.
+Les soins viennent de l'amélioration Vitality et du vol de vie de l'épéiste.
 
 ### Moveset actuel
 
@@ -225,7 +233,7 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 Rien de cette liste n'est dans le jeu.
 
 - **Équilibrage** : difficulté du corps à corps à confirmer en jouant.
-- **Personnages** : plusieurs personnages, classes mêlée et distance, un passif unique chacun (vol de vie pour l'épéiste).
+- **Personnages** : plusieurs personnages, classes mêlée et distance, un passif unique chacun.
 - **Joueur** : course avec Maj, animation de mort, nouveaux mouvements.
 - **Mana et compétences actives** : 3 emplacements, touches A / Z / E, une nouvelle compétence ou une amélioration aux niveaux 10, 20, 30...
 - **Nouveaux mobs** : rapide et fragile, lent et résistant, tireur à distance.
@@ -251,3 +259,4 @@ Rien de cette liste n'est dans le jeu.
 | 6 | Difficulté réduite et plus progressive, tir plus rapide, mobs plus lents, améliorations affichées |
 | 7 | Coup d'épée avec recul, améliorations refondues, PV et dégâts des mobs croissants, XP plus rapide |
 | 8 | Ennemis touchés en rouge, nombres de dégâts, icônes d'améliorations, Haste renommée Attack Haste |
+| 9 | Structure des personnages, vol de vie de l'épéiste |

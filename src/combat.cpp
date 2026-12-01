@@ -73,7 +73,7 @@ static void AddPopup(Combat& combat, const Enemy& enemy, float damage, bool kill
     slot->killed = killed;
 }
 
-static void DamageEnemy(Combat& combat, Enemy& enemy, float damage)
+static void DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
 {
     enemy.health -= damage;
     enemy.flash = ENEMY_FLASH_TIME;
@@ -82,6 +82,7 @@ static void DamageEnemy(Combat& combat, Enemy& enemy, float damage)
     if (enemy.health <= 0.0f) {
         enemy.active = false;
         DropGem(combat, enemy.position);
+        player.OnKill();
     }
 }
 
@@ -115,7 +116,7 @@ static bool SwingAtNearest(Combat& combat, EnemyPool& enemies, Player& player, V
         if (!enemy.active || !CheckCollisionCircleRec(enemy.position, ENEMY_RADIUS, areas[side])) continue;
 
         enemy.knockback = (side == 1) ? -MELEE_KNOCKBACK : MELEE_KNOCKBACK;
-        DamageEnemy(combat, enemy, stats.attackDamage);
+        DamageEnemy(combat, player, enemy, stats.attackDamage);
     }
 
     player.Swing(side == 1, std::min(MELEE_ANIM_TIME, stats.attackInterval));
@@ -151,7 +152,7 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
             if (!enemy.active || !CheckCollisionCircles(projectile.position, PROJECTILE_RADIUS, enemy.position, ENEMY_RADIUS)) continue;
 
             projectile.active = false;
-            DamageEnemy(combat, enemy, stats.attackDamage);
+            DamageEnemy(combat, player, enemy, stats.attackDamage);
         }
     }
 

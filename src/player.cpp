@@ -20,8 +20,8 @@ std::map<PlayerAnimState, Animation> Player::animations = {
     { PlayerAnimState::DEAD,        {24, 23} }
 };
 
-Player::Player(Vector2 pos, Vector2 vel, Texture2D tex, Stats s) 
-    : Entity(pos, vel, tex, s), xp(0.0f), currentFrame(0), frameTime(0.0f), state(PlayerState::IDLE), animState(PlayerAnimState::IDLE){
+Player::Player(const Character& c, Vector2 pos, Vector2 vel, Texture2D tex, Stats s) 
+    : Entity(pos, vel, tex, s), xp(0.0f), currentFrame(0), frameTime(0.0f), character(c), state(PlayerState::IDLE), animState(PlayerAnimState::IDLE){
         setHitboxShape(HITBOX_OFFSET_X * PLAYER_SCALE, HITBOX_OFFSET_Y * PLAYER_SCALE, HITBOX_WIDTH * PLAYER_SCALE, HITBOX_HEIGHT * PLAYER_SCALE);
 };
 
@@ -52,6 +52,20 @@ void Player::TakeDamage(float amount) {
     setStats(s);
 }
 
+void Player::Heal(float amount) {
+    Stats s = getStats();
+    s.currentHealth = std::min(s.maxHealth, s.currentHealth + amount);
+    setStats(s);
+}
+
+void Player::OnKill() {
+    switch (character.passive) {
+        case Passive::LIFE_STEAL:
+            if (isAlive()) Heal(LIFE_STEAL); // a hit taken in the same frame can be lethal
+            break;
+    }
+}
+
 void Player::Swing(bool left, float duration) {
     facingLeft = left;
     swingTimer = duration;
@@ -75,9 +89,7 @@ void Player::Update(const World& world, float dt) {
     invulnTimer = std::max(0.0f, invulnTimer - dt);
     swingTimer = std::max(0.0f, swingTimer - dt);
 
-    Stats s = getStats();
-    s.currentHealth = std::min(s.maxHealth, s.currentHealth + s.regen * dt);
-    setStats(s);
+    Heal(getStats().regen * dt);
 
     UpdateState();
     UpdateAnimation(dt);
