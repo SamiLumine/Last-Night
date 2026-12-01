@@ -85,6 +85,7 @@ struct Animation {
 class Player : public Entity {
 private:
     int             xp;
+    int             level = 1;
     int             currentFrame;
     float           frameTime;  // delta time raylib provides for animation timing
     bool            isGrounded = false;
@@ -102,6 +103,13 @@ public:
     void SetAnimState(PlayerAnimState newAnimState);
     void Reset(Vector2 pos, Stats s);
     void TakeDamage(float amount);
+
+    inline void AddXp(int amount) { xp += amount; }
+    inline int getXp() const { return xp; }
+    inline int getLevel() const { return level; }
+    int XpForNextLevel() const;
+    inline bool CanLevelUp() const { return xp >= XpForNextLevel(); }
+    void LevelUp(Stats upgraded);
 
     void Update(const World& world, float dt) override;
     void Draw() override;

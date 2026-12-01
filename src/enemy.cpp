@@ -29,6 +29,7 @@ static void SpawnEnemy(EnemyPool& pool, float cameraX, float maxY)
         (float)GetRandomValue(-ENEMY_AIM_SPREAD, ENEMY_AIM_SPREAD)
     };
     slot->speed = ENEMY_SPEED * (1.0f + ENEMY_SPEED_VARIATION * GetRandomValue(-100, 100) / 100.0f);
+    slot->health = ENEMY_HEALTH;
     slot->active = true;
 }
 

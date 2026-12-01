@@ -10,6 +10,8 @@ struct Stats {
     float speed;
     float defense;
     float attackDamage;
+    float attackInterval; // seconds
+    float pickupRadius;
 };
 
 class Entity {

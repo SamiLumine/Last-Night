@@ -1,9 +1,11 @@
 #include "raylib.h"
 #include "../include/background.hpp"
+#include "../include/combat.hpp"
 #include "../include/config.hpp"
 #include "../include/enemy.hpp"
 #include "../include/player.hpp"
 #include "../include/run.hpp"
+#include "../include/upgrade.hpp"
 #include "../include/world.hpp"
 #include <algorithm>
 
@@ -31,6 +33,18 @@ static void DrawHealthBar(const Stats& stats)
     DrawText(TextFormat("%.0f / %.0f", stats.currentHealth, stats.maxHealth), 30, 24, 20, WHITE);
 }
 
+static void DrawXpBar(const Player& player)
+{
+    const Rectangle frame = { 20.0f, 54.0f, 300.0f, 14.0f };
+    Rectangle fill = frame;
+    fill.width *= std::min(1.0f, (float)player.getXp() / player.XpForNextLevel());
+
+    DrawRectangleRec(frame, Fade(BLACK, 0.6f));
+    DrawRectangleRec(fill, SKYBLUE);
+    DrawRectangleLinesEx(frame, 2.0f, WHITE);
+    DrawText(TextFormat("Level %d", player.getLevel()), 20, 74, 20, WHITE);
+}
+
 int main()
 {
     // Assets are copied next to the executable
@@ -50,15 +64,18 @@ int main()
 
     Stats playerStats = {
         PLAYER_MAX_HEALTH, PLAYER_MAX_HEALTH,
-        300.0f,
+        PLAYER_SPEED,
         10.0f,
-        20.0f
+        PLAYER_DAMAGE,
+        ATTACK_INTERVAL,
+        PICKUP_RADIUS
     };
 
     Player player(PLAYER_START, {0.0f, 0.0f}, playerTexture, playerStats);
 
     Run run;
     EnemyPool enemies;
+    Combat combat;
 
     while (!WindowShouldClose())
     {
@@ -68,9 +85,22 @@ int main()
             run = Run{};
             player.Reset(PLAYER_START, playerStats);
             enemies = EnemyPool{};
+            combat = Combat{};
         }
 
-        if (run.phase == RunPhase::PLAYING) {
+        if (run.phase == RunPhase::LEVEL_UP) {
+            for (int i = 0; i < UPGRADE_CHOICES; i++) {
+                if (!IsKeyPressed(KEY_ONE + i)) continue;
+
+                player.LevelUp(ApplyUpgrade(run.choices[i], player.getStats()));
+
+                // Enough XP left for another level: choose again
+                if (player.CanLevelUp()) RollUpgrades(run, player.getStats());
+                else run.phase = RunPhase::PLAYING;
+                break;
+            }
+        }
+        else if (run.phase == RunPhase::PLAYING) {
             run.time += dt;
 
             player.Update(world, dt);
@@ -79,7 +109,15 @@ int main()
 
             EnemiesUpdate(enemies, player, world, run.time, dt);
 
-            if (!player.isAlive()) run.phase = RunPhase::GAME_OVER;
+            CombatUpdate(combat, enemies, player, world, dt);
+
+            if (!player.isAlive()) {
+                run.phase = RunPhase::GAME_OVER;
+            }
+            else if (player.CanLevelUp()) {
+                RollUpgrades(run, player.getStats());
+                run.phase = RunPhase::LEVEL_UP;
+            }
         }
 
         BeginDrawing();
@@ -99,15 +137,19 @@ int main()
         BeginMode2D(camera);
         player.Draw();
         EnemiesDraw(enemies, enemyTexture, camera.target.x, run.time);
+        CombatDraw(combat);
 
         // draw ground collision
         DrawRectangleLinesEx(world.ground, 1.0f, BLUE);
         EndMode2D();
 
         DrawHealthBar(player.getStats());
+        DrawXpBar(player);
 
         int seconds = (int)run.time;
         DrawTextCentered(TextFormat("%02d:%02d", seconds / 60, seconds % 60), 20, 40, WHITE);
+
+        if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats());
 
         if (run.phase == RunPhase::GAME_OVER) {
             DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));

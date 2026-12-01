@@ -30,6 +30,7 @@ void Player::Reset(Vector2 pos, Stats s) {
     setVelocity({0.0f, 0.0f});
     setStats(s);
     xp = 0;
+    level = 1;
     isGrounded = false;
     facingLeft = false;
     invulnTimer = 0.0f;
@@ -45,6 +46,16 @@ void Player::TakeDamage(float amount) {
     setStats(s);
 
     invulnTimer = INVULN_TIME;
+}
+
+int Player::XpForNextLevel() const {
+    return XP_BASE + XP_GROWTH * (level - 1);
+}
+
+void Player::LevelUp(Stats upgraded) {
+    xp -= XpForNextLevel();
+    level++;
+    setStats(upgraded);
 }
 
 void Player::Update(const World& world, float dt) {

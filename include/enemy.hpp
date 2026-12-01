@@ -9,6 +9,7 @@ struct Enemy {
     Vector2 position;
     Vector2 aimOffset; // point aimed at, relative to the player center
     float   speed;
+    float   health;
     bool    active;
 };
 
