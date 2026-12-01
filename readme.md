@@ -1,108 +1,64 @@
-# 🎮 MyGame
+# MyGame
 
-Small C++ personal project using **Raylib** and **CMake**, compatible with Windows and Linux.
+Small 2D C++17 game using [Raylib](https://www.raylib.com/) and CMake.
 
----
+Every step below was tested on Windows 11 x64. Run all commands **from the project root**, in PowerShell.
 
-## ⚙️ Prerequisites
+## Prerequisites
 
-- CMake ≥ 3.16
-- C++ compiler (C++17 support)
-- Git
+| Tool | Tested version |
+|---|---|
+| Visual Studio 2022 with the "Desktop development with C++" workload | 17.14 (MSVC 19.44) |
+| CMake | 3.30.3 (the project requires ≥ 3.16) |
+| Git | any recent version |
 
----
+## Install Raylib (once)
 
-## 📦 Installing Raylib
-
-### 🐧 Linux
-
-**Ubuntu / Debian**
-```bash
-sudo apt update
-sudo apt install libraylib-dev
+```powershell
+git clone https://github.com/microsoft/vcpkg RAYLIB/vcpkg
+.\RAYLIB\vcpkg\bootstrap-vcpkg.bat -disableMetrics
+.\RAYLIB\vcpkg\vcpkg install raylib:x64-windows
 ```
 
-**Arch Linux**
-```bash
-sudo pacman -S raylib
+Skip this if `.\RAYLIB\vcpkg\vcpkg list` already shows `raylib:x64-windows`.
+The game was built and run with Raylib 5.5 and 6.2.
+
+## Build
+
+```powershell
+cmake -S . -B build/msvc "-DCMAKE_TOOLCHAIN_FILE=RAYLIB/vcpkg/scripts/buildsystems/vcpkg.cmake"
+cmake --build build/msvc --config Debug
 ```
 
-### 🪟 Windows — via vcpkg (recommended)
+Use `--config Release` for a release build. The assets and the Raylib DLLs are copied next to the executable.
 
-**1. Install vcpkg**
-```bash
-git clone https://github.com/microsoft/vcpkg
-cd vcpkg
-.\bootstrap-vcpkg.bat
+## Run
+
+```powershell
+.\build\msvc\Debug\MyGame.exe
 ```
 
-**2. Install Raylib**
-```bash
-.\vcpkg install raylib
+Release: `.\build\msvc\Release\MyGame.exe`
+
+## Common problems
+
+**`Could not find toolchain file: RAYLIB/vcpkg/scripts/buildsystems/vcpkg`** (without `.cmake`)
+
+PowerShell splits the argument at the dot. Keep the quotes around `"-DCMAKE_TOOLCHAIN_FILE=..."`.
+
+**`Could not find a package configuration file provided by "raylib"`**
+
+The build folder was first configured without a valid toolchain path, and CMake ignores the new one.
+Reset its cache with `--fresh` (CMake ≥ 3.24):
+
+```powershell
+cmake --fresh -S . -B build/msvc "-DCMAKE_TOOLCHAIN_FILE=RAYLIB/vcpkg/scripts/buildsystems/vcpkg.cmake"
 ```
 
----
+**`MSB1009`, `ALL_BUILD.vcxproj` not found**
 
-## 🚀 Building the Project
+The configure step failed. Fix its error first, then build again.
 
-### 🐧 Linux
+**The window opens without images, and the console shows `FILEIO: [assets/...] Failed to open file`**
 
-```bash
-cmake -S . -B build
-cmake --build build
-./build/MyGame
-```
-
-### 🪟 Windows
-
-```bash
-cmake -S . -B build ^
-  -DCMAKE_TOOLCHAIN_FILE=C:/path/to/vcpkg/scripts/buildsystems/vcpkg.cmake
-
-cmake --build build --config Debug
-```
-
-**Run the game:**
-
-- Debug: `./build/Debug/MyGame.exe`
-- Release: `./build/Release/MyGame.exe`
-
----
-
-## 🧠 Important Notes
-
-- **Windows (MSVC)** → binaries in `build/Debug` and `build/Release`
-- **Linux** → binary in `build/`
-- Assets are copied automatically after compilation for Windows in `Debug` directory.
-
----
-
-## 🎯 Quick Commands
-
-### 🐧 Linux
-```bash
-cmake -S . -B build && cmake --build build && ./build/MyGame
-```
-
-### 🪟 Windows
-```bash
-cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=C:/path/to/vcpkg/scripts/buildsystems/vcpkg.cmake
-cmake --build build --config Debug
-./build/Debug/MyGame.exe
-```
-
----
-
-## 🛠️ Clean Build
-
-```bash
-rm -rf build
-```
-
----
-
-## 💡 Dependencies
-
-- [Raylib](https://www.raylib.com/)
-- [CMake](https://cmake.org/)
-- C++17
+Asset paths are relative to the current directory. Run the game from the project root or from the executable's folder.

@@ -5,9 +5,6 @@ struct ParallaxLayer {
     Texture2D texture;
     float scrollSpeed;
     float offsetX;
-
-    bool hasCollision = false; 
-    Rectangle collision;
 };
 
 void BackgroundLoad(ParallaxLayer layers[], int count);
