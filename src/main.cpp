@@ -148,7 +148,7 @@ int main()
 
         DrawHealthBar(player.getStats());
         DrawXpBar(player);
-        DrawTakenUpgrades(run, player.getStats(), playerStats);
+        DrawTakenUpgrades(run);
 
         int seconds = (int)run.time;
         DrawTextCentered(TextFormat("%02d:%02d", seconds / 60, seconds % 60), 20, 40, WHITE);

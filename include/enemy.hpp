@@ -11,6 +11,7 @@ struct Enemy {
     float   speed;
     float   health;
     float   knockback; // horizontal push, pixels per second
+    float   flash;     // seconds of red tint left
     bool    active;
 };
 

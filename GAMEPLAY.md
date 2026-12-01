@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 7 (corps à corps et refonte des améliorations).
+Dernière mise à jour : étape 8 (retours visuels et icônes).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -140,12 +140,12 @@ L'XP en trop est conservée. Si elle suffit pour plusieurs niveaux, les choix s'
 | Amélioration | Effet par niveau | Constante | Limite |
 |---|---|---|---|
 | Strength | +25 % de dégâts (+10) | `UPGRADE_DAMAGE` | Aucune |
-| Haste | Vitesse d'attaque ÷ 0,91, soit environ +10 % | `UPGRADE_ATTACK_FACTOR` | 10 coups/s, atteint à la 11ᵉ |
+| Attack Haste | Vitesse d'attaque ÷ 0,91, soit environ +10 % | `UPGRADE_ATTACK_FACTOR` | 10 coups/s, atteint à la 11ᵉ |
 | Agility | +5 % de vitesse, +20 points d'esquive | `UPGRADE_SPEED`, `UPGRADE_DODGE` | Esquive 80 % (`DODGE_MAX`), vitesse sans limite |
 | Vitality | +25 PV max (et soigne 25 PV), +0,4 PV/s | `UPGRADE_MAX_HEALTH`, `UPGRADE_REGEN` | Aucune |
 | Wisdom | +30 % d'XP, +50 px de ramassage | `UPGRADE_XP_GAIN`, `UPGRADE_PICKUP_RADIUS` | Aucune |
 
-Le menu et la liste à l'écran montrent le **total obtenu** par rapport au départ, en pourcentage, plutôt que la valeur brute.
+À l'écran, chaque amélioration prise est une **icône** avec son niveau (épée, éclair, flèches, cœur, étoile). Le détail en pourcentage, par rapport au départ, n'apparaît que dans le menu de niveau.
 
 Équilibrage : en simulation, renoncer à une amélioration donne entre −22 % et +4 % de survie, et tout miser sur une seule entre −6 % et −37 %. **Varier paie.**
 
@@ -215,7 +215,9 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 ## Monde et affichage
 
 - Sol plat et infini, caméra centrée sur le joueur horizontalement, décor à 7 couches en parallaxe.
-- **En haut à gauche** : barre de PV, barre d'XP, niveau, puis les améliorations choisies (nombre de fois et valeur actuelle de la stat). **En haut au centre** : chronomètre (mm:ss).
+- **En haut à gauche** : barre de PV, barre d'XP, niveau, puis les icônes des améliorations choisies. **En haut au centre** : chronomètre (mm:ss).
+- **Dégâts** : un nombre s'envole de chaque ennemi touché. Les coups rapprochés (0,4 s) sur un même ennemi s'additionnent et le nombre grossit ; blanc, orange à partir du 3ᵉ coup, doré et plus gros si le coup tue. 48 nombres au maximum, les plus anciens cèdent leur place (`MAX_POPUPS`, `POPUP_*`).
+- **Ennemi touché** : teinté en rouge pendant 0,12 s (`ENEMY_FLASH_TIME`).
 - Les rectangles vert, rouge et bleu sont des repères de débogage (sprite, hitbox, sol).
 
 ## À venir
@@ -248,3 +250,4 @@ Rien de cette liste n'est dans le jeu.
 | 5 | Tir automatique, XP, niveaux, améliorations |
 | 6 | Difficulté réduite et plus progressive, tir plus rapide, mobs plus lents, améliorations affichées |
 | 7 | Coup d'épée avec recul, améliorations refondues, PV et dégâts des mobs croissants, XP plus rapide |
+| 8 | Ennemis touchés en rouge, nombres de dégâts, icônes d'améliorations, Haste renommée Attack Haste |

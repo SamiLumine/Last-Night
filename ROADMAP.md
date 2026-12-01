@@ -8,10 +8,10 @@
 - [x] Refonte des stats (validée en jouant) : Strength, Haste, Agility, Vitality, Wisdom
 
 ## A. Ressenti et interface
-- [ ] Ennemis teintés en rouge quand ils sont touchés
-- [ ] Valeurs de dégâts qui s'affichent sur les mobs : effet gratifiant, mais ne doit pas noyer l'écran (pool fixe, regroupement des coups rapprochés sur un même ennemi)
-- [ ] Améliorations affichées par **icônes** avec leur niveau, au lieu de longues lignes de pourcentages. Le détail chiffré reste dans le menu de niveau
-- [ ] Séparer Haste en deux : vitesse des attaques automatiques (mêlée **et** distance), et recharge des compétences. Noms à valider : **Attack Haste** / **Ability Haste**. La seconde n'est proposée qu'une fois les compétences en place, sinon elle n'aurait aucun effet
+- [x] Ennemis teintés en rouge quand ils sont touchés (un peu sombre sur le brun de la chauve-souris : à juger en jouant)
+- [x] Valeurs de dégâts qui s'affichent sur les mobs : effet gratifiant, mais ne doit pas noyer l'écran (pool fixe, regroupement des coups rapprochés sur un même ennemi)
+- [x] Améliorations affichées par **icônes** avec leur niveau, au lieu de longues lignes de pourcentages. Le détail chiffré reste dans le menu de niveau
+- [ ] (Attack Haste renommée, reste Ability Haste) Séparer Haste en deux : vitesse des attaques automatiques (mêlée **et** distance), et recharge des compétences. Noms à valider : **Attack Haste** / **Ability Haste**. La seconde n'est proposée qu'une fois les compétences en place, sinon elle n'aurait aucun effet
 
 ## B. Personnages
 - [ ] Plusieurs personnages, choisis au lancement. Première différence : la classe, **mêlée** ou **distance**
@@ -34,8 +34,8 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - survie médiane simulée avec l'épée : environ 5:20 / 4:30 / 3:25 (bon / moyen / faible).
 
 ## À vérifier ou corriger
-- [ ] 60 FPS au plafond de 200 ennemis : à remesurer depuis l'épée
-- [ ] Image isolée de 85 à 170 ms vers 30 s de jeu, cause inconnue
+- [x] 60 FPS au plafond : remesuré, 59,97 avec 200 ennemis et 48 nombres de dégâts (hors à-coup ci-dessous)
+- [ ] Image isolée de 85 à 185 ms vers 30 s de jeu, cause inconnue
 - [ ] Ennemis superposés quand le joueur est immobile
 - [ ] Auteurs du personnage et du décor à créditer dans `readme.md`
 - [ ] Build Linux non testé

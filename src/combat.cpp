@@ -45,9 +45,39 @@ static void DropGem(Combat& combat, Vector2 position)
     nearest->xp += ENEMY_XP;
 }
 
+static void AddPopup(Combat& combat, const Enemy& enemy, float damage, bool killed)
+{
+    Popup* slot = nullptr;
+
+    // Same enemy hit again: the number grows instead of adding another one
+    for (Popup& popup : combat.popups) {
+        if (popup.active && popup.target == &enemy && popup.age <= POPUP_MERGE_TIME) slot = &popup;
+    }
+
+    if (!slot) {
+        // Free slot, or the oldest number when the pool is full
+        slot = &combat.popups[0];
+        for (Popup& popup : combat.popups) {
+            if (!popup.active) { slot = &popup; break; }
+            if (popup.age > slot->age) slot = &popup;
+        }
+        *slot = {};
+        slot->active = true;
+    }
+
+    slot->position = { enemy.position.x, enemy.position.y - ENEMY_RADIUS };
+    slot->target = killed ? nullptr : &enemy; // the slot of a dead enemy gets reused
+    slot->amount += damage;
+    slot->age = 0.0f;
+    slot->hits++;
+    slot->killed = killed;
+}
+
 static void DamageEnemy(Combat& combat, Enemy& enemy, float damage)
 {
     enemy.health -= damage;
+    enemy.flash = ENEMY_FLASH_TIME;
+    AddPopup(combat, enemy, damage, enemy.health <= 0.0f);
 
     if (enemy.health <= 0.0f) {
         enemy.active = false;
@@ -125,6 +155,14 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
         }
     }
 
+    for (Popup& popup : combat.popups) {
+        if (!popup.active) continue;
+
+        popup.age += dt;
+        popup.position.y -= POPUP_RISE_SPEED * dt;
+        if (popup.age >= POPUP_LIFETIME) popup.active = false;
+    }
+
     for (Gem& gem : combat.gems) {
         if (!gem.active) continue;
 
@@ -149,5 +187,18 @@ void CombatDraw(const Combat& combat)
         if (!projectile.active) continue;
         DrawCircleV(projectile.position, PROJECTILE_RADIUS, ORANGE);
         DrawCircleV(projectile.position, PROJECTILE_RADIUS * 0.5f, YELLOW);
+    }
+    for (const Popup& popup : combat.popups) {
+        if (!popup.active) continue;
+
+        const char* text = TextFormat("%.0f", popup.amount);
+        int fontSize = std::min(POPUP_FONT_MAX, POPUP_FONT_MIN + POPUP_FONT_STEP * (popup.hits - 1) + (popup.killed ? 2 * POPUP_FONT_STEP : 0));
+        Color color = popup.killed ? GOLD : (popup.hits > 2 ? ORANGE : WHITE);
+        float alpha = 1.0f - popup.age / POPUP_LIFETIME;
+        int x = (int)popup.position.x - MeasureText(text, fontSize) / 2;
+        int y = (int)popup.position.y - fontSize;
+
+        DrawText(text, x + 2, y + 2, fontSize, Fade(BLACK, alpha));
+        DrawText(text, x, y, fontSize, Fade(color, alpha));
     }
 }

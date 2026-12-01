@@ -26,6 +26,7 @@ constexpr float ENEMY_HEALTH_DOUBLING  = 110.0f; // seconds of run to double the
 constexpr float ENEMY_DAMAGE_DOUBLING  = 240.0f; // same, for the contact damage
 constexpr float ENEMY_HEALTH_VARIATION = 0.3f;  // +/- this ratio, so that any damage increase matters
 constexpr int   ENEMY_XP              = 1;
+constexpr float ENEMY_FLASH_TIME       = 0.12f;   // seconds in red after a hit
 constexpr float ENEMY_DESPAWN_DISTANCE = 1500.0f; // farther enemies are recycled
 
 // Spawner: enemies per second = START + GROWTH * time + ACCEL * time * time
@@ -58,6 +59,17 @@ constexpr float GEM_FALL_SPEED      = 300.0f;
 
 static_assert(MAX_PROJECTILES * ATTACK_INTERVAL_MIN > PROJECTILE_LIFETIME, "the projectile pool can run out");
 static_assert(ATTACK_INTERVAL >= ATTACK_INTERVAL_MIN, "invalid attack interval");
+
+// Damage numbers
+constexpr int   MAX_POPUPS        = 48;
+constexpr float POPUP_LIFETIME    = 0.7f;  // seconds
+constexpr float POPUP_MERGE_TIME  = 0.4f;  // hits on the same enemy within this delay add up
+constexpr float POPUP_RISE_SPEED  = 60.0f; // pixels per second
+constexpr int   POPUP_FONT_MIN    = 20;
+constexpr int   POPUP_FONT_MAX    = 44;
+constexpr int   POPUP_FONT_STEP   = 4;     // bigger at each merged hit
+
+static_assert(MAX_POPUPS > 0 && POPUP_MERGE_TIME <= POPUP_LIFETIME, "invalid damage numbers");
 
 // Progression: XP for the next level = BASE + GROWTH * (level - 1)
 constexpr int   XP_BASE               = 5;

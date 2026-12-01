@@ -23,27 +23,36 @@ struct Effect {
     Display      display;
 };
 
+enum class Icon {
+    SWORD,
+    BOLT,
+    ARROWS,
+    HEART,
+    STAR
+};
+
 struct Upgrade {
     const char* label;
+    Icon        icon;
     Effect      effects[2]; // the second one is optional (null field)
 };
 
 static const float NO_LIMIT = 1000000.0f;
 
 static const Upgrade UPGRADES[] = {
-    { "Strength", {
+    { "Strength", Icon::SWORD, {
         { "damage", &Stats::attackDamage, 1.0f, UPGRADE_DAMAGE, 0.0f, NO_LIMIT, Display::RATIO },
         {} } },
-    { "Haste", {
+    { "Attack Haste", Icon::BOLT, {
         { "attack speed", &Stats::attackInterval, UPGRADE_ATTACK_FACTOR, 0.0f, ATTACK_INTERVAL_MIN, NO_LIMIT, Display::INVERSE },
         {} } },
-    { "Agility", {
+    { "Agility", Icon::ARROWS, {
         { "move speed", &Stats::speed, 1.0f, UPGRADE_SPEED, 0.0f, NO_LIMIT, Display::RATIO },
         { "dodge", &Stats::dodge, 1.0f, UPGRADE_DODGE, 0.0f, DODGE_MAX, Display::PERCENT } } },
-    { "Vitality", {
+    { "Vitality", Icon::HEART, {
         { "max health", &Stats::maxHealth, 1.0f, UPGRADE_MAX_HEALTH, 0.0f, NO_LIMIT, Display::RATIO },
         { "health/s", &Stats::regen, 1.0f, UPGRADE_REGEN, 0.0f, NO_LIMIT, Display::FLAT } } },
-    { "Wisdom", {
+    { "Wisdom", Icon::STAR, {
         { "experience", &Stats::xpGain, 1.0f, UPGRADE_XP_GAIN, 0.0f, NO_LIMIT, Display::RATIO },
         { "pickup range", &Stats::pickupRadius, 1.0f, UPGRADE_PICKUP_RADIUS, 0.0f, NO_LIMIT, Display::RATIO } } },
 };
@@ -111,17 +120,51 @@ static const char* UpgradeText(int upgrade, const Stats& stats, const Stats& bas
     return effects[1].field ? TextFormat("%s, %s", text, EffectText(effects[1], stats, base)) : text;
 }
 
-void DrawTakenUpgrades(const Run& run, const Stats& stats, const Stats& base)
+// Icons are drawn in a 0..1 square. Triangles are listed counterclockwise, as Raylib requires.
+static void DrawIcon(Icon icon, float x, float y, float size)
 {
-    int y = 104;
+    auto at = [&](float px, float py) { return Vector2{ x + px * size, y + py * size }; };
+
+    switch (icon) {
+        case Icon::SWORD:
+            DrawLineEx(at(0.85f, 0.12f), at(0.32f, 0.65f), size * 0.12f, LIGHTGRAY);
+            DrawLineEx(at(0.18f, 0.52f), at(0.46f, 0.80f), size * 0.10f, GOLD);
+            DrawLineEx(at(0.30f, 0.68f), at(0.14f, 0.86f), size * 0.12f, BROWN);
+            break;
+        case Icon::BOLT:
+            DrawTriangle(at(0.62f, 0.06f), at(0.20f, 0.58f), at(0.52f, 0.58f), YELLOW);
+            DrawTriangle(at(0.48f, 0.42f), at(0.38f, 0.94f), at(0.80f, 0.42f), YELLOW);
+            break;
+        case Icon::ARROWS:
+            DrawTriangle(at(0.14f, 0.18f), at(0.14f, 0.82f), at(0.52f, 0.50f), LIME);
+            DrawTriangle(at(0.50f, 0.18f), at(0.50f, 0.82f), at(0.88f, 0.50f), LIME);
+            break;
+        case Icon::HEART:
+            DrawCircleV(at(0.32f, 0.35f), size * 0.21f, RED);
+            DrawCircleV(at(0.68f, 0.35f), size * 0.21f, RED);
+            DrawTriangle(at(0.13f, 0.43f), at(0.50f, 0.90f), at(0.87f, 0.43f), RED);
+            break;
+        case Icon::STAR:
+            DrawTriangle(at(0.50f, 0.06f), at(0.14f, 0.70f), at(0.86f, 0.70f), SKYBLUE);
+            DrawTriangle(at(0.14f, 0.28f), at(0.50f, 0.92f), at(0.86f, 0.28f), SKYBLUE);
+            break;
+    }
+}
+
+void DrawTakenUpgrades(const Run& run)
+{
+    const float size = 40.0f;
+    float x = 20.0f;
 
     for (int i = 0; i < UPGRADE_COUNT; i++) {
         if (run.taken[i] == 0) continue;
 
-        const char* text = TextFormat("%s %d: %s", UPGRADES[i].label, run.taken[i], UpgradeText(i, stats, base));
-        DrawRectangle(20, y, MeasureText(text, 20) + 12, 24, Fade(BLACK, 0.6f));
-        DrawText(text, 26, y + 2, 20, WHITE);
-        y += 28;
+        DrawRectangleRec({ x, 102.0f, size, size }, Fade(BLACK, 0.6f));
+        DrawIcon(UPGRADES[i].icon, x + 4.0f, 104.0f, size - 12.0f);
+
+        const char* level = TextFormat("%d", run.taken[i]);
+        DrawText(level, (int)(x + size) - MeasureText(level, 20) - 2, 124, 20, WHITE);
+        x += size + 6.0f;
     }
 }
 
@@ -140,9 +183,10 @@ void DrawUpgradeMenu(const Run& run, const Stats& stats, const Stats& base)
 
         DrawRectangleRec(box, Fade(DARKBLUE, 0.8f));
         DrawRectangleLinesEx(box, 2.0f, WHITE);
-        DrawText(TextFormat("[%d]  %s %d", i + 1, UPGRADES[choice].label, run.taken[choice] + 1), (int)x + 20, (int)box.y + 10, 30, WHITE);
+        DrawIcon(UPGRADES[choice].icon, x + 14.0f, box.y + 12.0f, height - 24.0f);
+        DrawText(TextFormat("[%d]  %s %d", i + 1, UPGRADES[choice].label, run.taken[choice] + 1), (int)x + 90, (int)box.y + 10, 30, WHITE);
 
         // Total once taken
-        DrawText(UpgradeText(choice, ApplyUpgrade(choice, stats), base), (int)x + 20, (int)box.y + 48, 20, LIGHTGRAY);
+        DrawText(UpgradeText(choice, ApplyUpgrade(choice, stats), base), (int)x + 90, (int)box.y + 48, 20, LIGHTGRAY);
     }
 }

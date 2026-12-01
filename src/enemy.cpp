@@ -31,6 +31,7 @@ static void SpawnEnemy(EnemyPool& pool, float cameraX, float maxY, float runTime
     };
     slot->speed = ENEMY_SPEED * (1.0f + ENEMY_SPEED_VARIATION * GetRandomValue(-100, 100) / 100.0f);
     slot->knockback = 0.0f;
+    slot->flash = 0.0f;
     slot->health = ENEMY_HEALTH * exp2f(runTime / ENEMY_HEALTH_DOUBLING) * (1.0f + ENEMY_HEALTH_VARIATION * GetRandomValue(-100, 100) / 100.0f);
     slot->active = true;
 }
@@ -51,6 +52,7 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
         if (!enemy.active) continue;
 
         enemy.position = Vector2MoveTowards(enemy.position, Vector2Add(center, enemy.aimOffset), enemy.speed * dt);
+        enemy.flash = std::max(0.0f, enemy.flash - dt);
         enemy.position.x += enemy.knockback * dt;
         enemy.knockback *= std::max(0.0f, 1.0f - KNOCKBACK_DAMPING * dt);
         enemy.position.y = std::min(enemy.position.y, maxY);
@@ -78,6 +80,6 @@ void EnemiesDraw(const EnemyPool& pool, Texture2D texture, float targetX, float 
         float size = ENEMY_FRAME_SIZE * ENEMY_SCALE;
         Rectangle dest = { enemy.position.x - size / 2.0f, enemy.position.y - size / 2.0f, size, size };
 
-        DrawTexturePro(texture, src, dest, { 0.0f, 0.0f }, 0.0f, WHITE);
+        DrawTexturePro(texture, src, dest, { 0.0f, 0.0f }, 0.0f, enemy.flash > 0.0f ? RED : WHITE);
     }
 }
