@@ -1,6 +1,6 @@
 # MyGame : document de gameplay
 
-Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible à des vagues d'ennemis croissantes, attaque automatiquement et devient plus fort à chaque niveau.
+Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible à des vagues d'ennemis croissantes, attaque automatiquement, lance des compétences et devient plus fort à chaque niveau.
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
@@ -20,11 +20,11 @@ Dernière mise à jour : étape 10 (mana et compétences).
 
 ## Règles du jeu
 
-- Une **run** commence avec 100 PV, au niveau 1, sans ennemi. Elle n'a pas de fin : le but est de tenir longtemps.
-- Le **chronomètre** tourne tant que la partie est en cours. Il s'arrête pendant un choix d'amélioration et au game over.
+- Une **run** commence avec 100 PV et 100 de mana, au niveau 1, sans ennemi ni compétence. Elle n'a pas de fin prévue, mais les ennemis se renforcent sans limite : le but est de tenir longtemps.
+- Le **chronomètre** tourne tant que la partie est en cours. Il s'arrête pendant tous les choix et au game over.
 - **Défaite** : les PV tombent à 0. Le temps survécu s'affiche, `R` relance une run.
-- **Rien n'est conservé** entre deux runs : niveau, stats, ennemis et cristaux repartent de zéro.
-- Pendant un choix d'amélioration, **tout est figé** : joueur, ennemis, projectiles, cristaux, chronomètre.
+- **Rien n'est conservé** entre deux runs : niveau, stats, compétences, ennemis et cristaux repartent de zéro.
+- Pendant un choix (amélioration, compétence, remplacement), **tout est figé** : joueur, ennemis, projectiles, cristaux, recharges, chronomètre.
 
 | État | Ce qui se passe | Sortie |
 |---|---|---|
@@ -42,13 +42,14 @@ Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qu
 |---|---|
 | `←` `→` | Se déplacer |
 | `Espace` | Sauter (au sol uniquement) |
-| `1` `2` `3` | Choisir une amélioration (touches du haut du clavier) |
+| `1` `2` `3` | Choisir une amélioration, une compétence, ou l'emplacement à remplacer (touches du haut du clavier) |
+| `4` | Revenir au choix de compétence, depuis le remplacement |
 | `A` `Z` `E` | Lancer la compétence de l'emplacement 1, 2 ou 3 (positions physiques d'un clavier AZERTY) |
 | `R` | Recommencer, après un game over |
 | `Maj gauche` | Animation de course seulement, sans effet sur la vitesse pour l'instant |
 | `Échap` | Quitter |
 
-L'attaque est automatique, il n'y a pas de touche.
+L'attaque de base est automatique, il n'y a pas de touche.
 
 ## Joueur
 
@@ -84,6 +85,7 @@ Les soins viennent de l'amélioration Vitality et du vol de vie de l'épéiste.
 | Marche | Vitesse identique au sol et en l'air. Gauche + droite : va à gauche. |
 | Saut | Impulsion de 800 px/s, gravité 2000 px/s². Hauteur ≈ 153 px, durée ≈ 0,78 s. Pas de double saut. |
 | Coup d'épée automatique | Voir [Attaque](#attaque). |
+| Compétences | Voir [Compétences actives](#compétences-actives). |
 
 ### Subir des dégâts
 
@@ -97,17 +99,16 @@ Ces animations existent déjà et peuvent servir à de futures mécaniques :
 
 | Ligne | Animation | Images |
 |---|---|---|
-| 5 | Ruée (dash) | 5 |
-| 8 | Atterrissage | 7 |
 | 9 | Glissade | 8 |
 | 11 | Saut (en l'air) | 4 |
 | 13 / 14 | Glissade murale / saut mural | 4 / 4 |
 | 15 / 16 | S'agripper / grimper | 7 / 11 |
 | 18 | Fin d'attaque 1 (l'attaque 1, ligne 17, est le coup d'épée actuel) | 4 |
-| 19-20 | Attaque 2 et fin | 6 / 4 |
-| 21-22 | Attaque 3 et fin | 12 / 6 |
+| 20 / 22 | Fins des attaques 2 et 3 | 4 / 6 |
 | 23 | Coup reçu | 6 |
 | 24 | Mort | 23 |
+
+Déjà utilisées : ligne 17 (coup d'épée), 5 (Dash), 8 (Shockwave), 19 (Whirlwind), 21 (Flurry).
 
 ## Attaque
 
@@ -186,7 +187,7 @@ Ability Haste n'est proposée qu'à partir de la première compétence.
 
 À l'écran, chaque amélioration prise est une **icône** avec son niveau (épée, éclair, flèches, cœur, étoile, orbe). Le détail en pourcentage, par rapport au départ, n'apparaît que dans le menu de niveau.
 
-Équilibrage : en simulation, renoncer à une amélioration donne entre −22 % et +4 % de survie, et tout miser sur une seule entre −6 % et −37 %. **Varier paie.**
+Équilibrage (mesuré sur les cinq premières, avant le vol de vie, les compétences et Ability Haste) : en simulation, renoncer à une amélioration donne entre −22 % et +4 % de survie, et tout miser sur une seule entre −6 % et −37 %. **Varier paie.**
 
 Une amélioration arrivée à sa limite n'est plus proposée.
 
@@ -263,7 +264,7 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 
 Rien de cette liste n'est dans le jeu.
 
-- **Équilibrage** : difficulté du corps à corps à confirmer en jouant.
+- **Équilibrage** : remesurer l'utilité de chaque amélioration avec les compétences.
 - **Personnages** : plusieurs personnages, classes mêlée et distance, un passif unique chacun.
 - **Joueur** : course avec Maj, animation de mort, nouveaux mouvements.
 - **Compétences** : beaucoup d'autres, de vraies icônes.
