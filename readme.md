@@ -58,7 +58,3 @@ cmake --fresh -S . -B build/msvc "-DCMAKE_TOOLCHAIN_FILE=RAYLIB/vcpkg/scripts/bu
 **`MSB1009`, `ALL_BUILD.vcxproj` not found**
 
 The configure step failed. Fix its error first, then build again.
-
-**The window opens without images, and the console shows `FILEIO: [assets/...] Failed to open file`**
-
-Asset paths are relative to the current directory. Run the game from the project root or from the executable's folder.

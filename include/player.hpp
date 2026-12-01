@@ -37,6 +37,9 @@ constexpr float FRAME_SIZE = 128.0f;
 constexpr float PLAYER_SCALE = 3.0f;
 constexpr float HITBOX_SCALE = 0.25f;
 
+// Absorbs float rounding so that a resting player stays grounded (pixels)
+constexpr float GROUND_TOLERANCE = 0.5f;
+
 constexpr float HITBOX_WIDTH  = FRAME_SIZE * HITBOX_SCALE;
 constexpr float HITBOX_HEIGHT = FRAME_SIZE * HITBOX_SCALE;
 
@@ -85,6 +88,7 @@ private:
     int             currentFrame;
     float           frameTime;  // delta time raylib provides for animation timing
     bool            isGrounded = false;
+    bool            facingLeft = false;
     PlayerState     state;      // logic state
     PlayerAnimState animState;  // rendering state
     
@@ -96,11 +100,11 @@ public:
 
     void SetAnimState(PlayerAnimState newAnimState);
 
-    void Update(const World& world) override;
+    void Update(const World& world, float dt) override;
     void Draw() override;
 
 private:
-    void UpdateState(const World& world);
-    void UpdateAnimation(const World& world);
-    void UpdateMovement(const World& world);
+    void UpdateState();
+    void UpdateAnimation(float dt);
+    void UpdateMovement(const World& world, float dt);
 };

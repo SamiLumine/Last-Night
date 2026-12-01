@@ -2,11 +2,18 @@
 #include "../include/background.hpp"
 #include "../include/player.hpp"
 #include "../include/world.hpp"
+#include <algorithm>
 
 static const int LAYER_COUNT = 7;
 
+// Longest simulated step: a frozen window must not produce a huge jump
+static const float MAX_DT = 0.05f;
+
 int main()
 {
+    // Assets are copied next to the executable
+    ChangeDirectory(GetApplicationDirectory());
+
     InitWindow(1280, 720, "My Game");
     SetTargetFPS(60);
 
@@ -29,9 +36,9 @@ int main()
 
     while (!WindowShouldClose())
     {
-        float dt = GetFrameTime();
+        float dt = std::min(GetFrameTime(), MAX_DT);
 
-        player.Update(world);
+        player.Update(world, dt);
 
         BackgroundUpdate(layers, LAYER_COUNT, player.getVelocity().x, dt);
 
@@ -39,16 +46,22 @@ int main()
         ClearBackground(RAYWHITE);
 
         BackgroundDraw(layers, LAYER_COUNT);
+
+        // Follow the player horizontally
+        float halfWidth = GetScreenWidth() / 2.0f;
+        Rectangle playerHitbox = player.getHitbox();
+        Camera2D camera = {};
+        camera.offset = { halfWidth, 0.0f };
+        camera.target = { playerHitbox.x + playerHitbox.width / 2.0f, 0.0f };
+        camera.zoom = 1.0f;
+        world.ground.x = camera.target.x - halfWidth;
+
+        BeginMode2D(camera);
         player.Draw();
 
         // draw ground collision
-        DrawRectangleLines(
-            world.ground.x,
-            world.ground.y,
-            world.ground.width,
-            world.ground.height,
-            BLUE
-        );
+        DrawRectangleLinesEx(world.ground, 1.0f, BLUE);
+        EndMode2D();
 
         EndDrawing();
     }
