@@ -1,4 +1,7 @@
 #include "../include/player.hpp"
+#include "../include/config.hpp"
+#include <algorithm>
+#include <cmath>
 
 
 std::map<PlayerAnimState, Animation> Player::animations = {
@@ -29,11 +32,24 @@ void Player::Reset(Vector2 pos, Stats s) {
     xp = 0;
     isGrounded = false;
     facingLeft = false;
+    invulnTimer = 0.0f;
     state = PlayerState::IDLE;
     SetAnimState(PlayerAnimState::IDLE);
 }
 
+void Player::TakeDamage(float amount) {
+    if (!isAlive() || invulnTimer > 0.0f) return;
+
+    Stats s = getStats();
+    s.currentHealth = std::max(0.0f, s.currentHealth - amount);
+    setStats(s);
+
+    invulnTimer = INVULN_TIME;
+}
+
 void Player::Update(const World& world, float dt) {
+    invulnTimer = std::max(0.0f, invulnTimer - dt);
+
     UpdateState();
     UpdateAnimation(dt);
     UpdateMovement(world, dt);
@@ -56,14 +72,19 @@ void Player::Draw() {
         FRAME_SIZE * PLAYER_SCALE
     };
 
-    DrawTexturePro(
-        getTexture(),
-        src,
-        dest,
-        {0, 0},
-        0.0f,
-        WHITE
-    );
+    // Blink while invulnerable
+    bool hidden = isAlive() && invulnTimer > 0.0f && fmodf(invulnTimer, BLINK_PERIOD) < BLINK_PERIOD / 2.0f;
+
+    if (!hidden) {
+        DrawTexturePro(
+            getTexture(),
+            src,
+            dest,
+            {0, 0},
+            0.0f,
+            WHITE
+        );
+    }
 
     // DEBUGGING SECTION //
     DrawRectangleLinesEx(dest, 1.0f, GREEN);

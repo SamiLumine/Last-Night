@@ -89,6 +89,7 @@ private:
     float           frameTime;  // delta time raylib provides for animation timing
     bool            isGrounded = false;
     bool            facingLeft = false;
+    float           invulnTimer = 0.0f; // seconds of invulnerability left
     PlayerState     state;      // logic state
     PlayerAnimState animState;  // rendering state
     
@@ -100,6 +101,7 @@ public:
 
     void SetAnimState(PlayerAnimState newAnimState);
     void Reset(Vector2 pos, Stats s);
+    void TakeDamage(float amount);
 
     void Update(const World& world, float dt) override;
     void Draw() override;

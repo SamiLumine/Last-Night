@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include "../include/background.hpp"
+#include "../include/config.hpp"
 #include "../include/player.hpp"
 #include "../include/run.hpp"
 #include "../include/world.hpp"
@@ -15,6 +16,18 @@ static const Vector2 PLAYER_START = { 100.0f, 100.0f };
 static void DrawTextCentered(const char* text, int y, int fontSize, Color color)
 {
     DrawText(text, (GetScreenWidth() - MeasureText(text, fontSize)) / 2, y, fontSize, color);
+}
+
+static void DrawHealthBar(const Stats& stats)
+{
+    const Rectangle frame = { 20.0f, 20.0f, 300.0f, 28.0f };
+    Rectangle fill = frame;
+    fill.width *= stats.currentHealth / stats.maxHealth;
+
+    DrawRectangleRec(frame, Fade(BLACK, 0.6f));
+    DrawRectangleRec(fill, RED);
+    DrawRectangleLinesEx(frame, 2.0f, WHITE);
+    DrawText(TextFormat("%.0f / %.0f", stats.currentHealth, stats.maxHealth), 30, 24, 20, WHITE);
 }
 
 int main()
@@ -34,7 +47,7 @@ int main()
     Texture2D playerTexture = LoadTexture("assets/sprite-sheets/main-character.png");
 
     Stats playerStats = {
-        100.0f, 100.0f,
+        PLAYER_MAX_HEALTH, PLAYER_MAX_HEALTH,
         300.0f,
         10.0f,
         20.0f
@@ -60,8 +73,10 @@ int main()
 
             BackgroundUpdate(layers, LAYER_COUNT, player.getVelocity().x, dt);
 
-            // DEBUG: temporary, forces the game over until the player can die
-            if (IsKeyPressed(KEY_K)) run.phase = RunPhase::GAME_OVER;
+            // DEBUG: temporary, hurts the player until there are enemies
+            if (IsKeyPressed(KEY_K)) player.TakeDamage(25.0f);
+
+            if (!player.isAlive()) run.phase = RunPhase::GAME_OVER;
         }
 
         BeginDrawing();
@@ -84,6 +99,8 @@ int main()
         // draw ground collision
         DrawRectangleLinesEx(world.ground, 1.0f, BLUE);
         EndMode2D();
+
+        DrawHealthBar(player.getStats());
 
         int seconds = (int)run.time;
         DrawTextCentered(TextFormat("%02d:%02d", seconds / 60, seconds % 60), 20, 40, WHITE);
