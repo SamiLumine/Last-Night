@@ -3,9 +3,9 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Branches `melee` puis `crit-passive` (partie de `melee`), poussées sur GitHub et **pas encore fusionnées** dans `main`. Prochaines étapes :
-1. Choisir le sprite du personnage à distance et son passif, puis l'écran de sélection (section B).
-2. Nouvelles compétences (section C).
+Branches `melee`, puis `crit-passive`, puis `wizard` (chacune partie de la précédente), poussées sur GitHub et **pas encore fusionnées** dans `main`. Prochaines étapes :
+1. Essayer le mage en jouant (section B).
+2. Nouvelles compétences, dont des compétences propres au mage (section C).
 3. Pull request `melee` vers `main`, quand elle est demandée.
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
@@ -30,15 +30,15 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [ ] Passifs liés aux critiques pour de futurs personnages (le tirage est centralisé dans `DamageEnemy`)
 
 ## B. Personnages
-- [ ] Plusieurs personnages, choisis au lancement. Première différence : la classe, **mêlée** ou **distance**
-- [x] Structure `Character` (nom, classe, passif) dans `include/character.hpp`
-- [x] Passif de l'épéiste : **vol de vie**, 0,3 PV par ennemi tué (1 PV rendait le joueur presque immortel en simulation)
-- [ ] Deuxième personnage, à distance, avec un sprite CC0. **Montrer une planche avant de l'intégrer** ; les sprites se choisissent au fur et à mesure
-  - Recherche du 1er décembre 2026 : [2D animated Archer](https://opengameart.org/content/2d-animated-archer-spritesheet) (CC0) est un dessin lissé, pas du pixel art : écarté. [Mage Sprites](https://opengameart.org/content/mage-sprites-idle-and-walking) (CC0) n'a que repos et marche. Continuer à chercher, ou faire redessiner
-  - Le code du tir est prêt (`AttackClass::RANGED`). Il manque : le sprite, sa table d'animations, l'écran de sélection
-- [ ] Passif du personnage à distance : à décider
-- [ ] Équilibrer ce personnage : le tir n'a ni recul ni zone, et le robot du simulateur ne sait jouer que l'épéiste
-- [ ] Animations par personnage : `Player::animations` est aujourd'hui une table unique, propre à la spritesheet de l'épéiste
+- [x] Plusieurs personnages, choisis au lancement (touche `1` ou `2`) et après un game over (touche `C`)
+- [x] Structure `Character` : nom, classe, passif, feuille de sprite, stats de départ (`src/character.cpp`)
+- [x] Feuilles de sprite décrites par des données (`SpriteSheet` : taille d'image, échelle, hitbox, table d'animations)
+- [x] Épéiste : **vol de vie**, 0,3 PV par ennemi tué
+- [x] Mage, sprite [Wizard Pack](https://luizmelo.itch.io/wizard-pack) de LuizMelo (CC0, gratuit). Passif **Arcane Burst** : un projectile critique explose autour de sa cible
+- [x] Équilibré en simulation : même durée de survie que l'épéiste
+- [ ] **À essayer en jouant** : ressenti du mage, lisibilité des explosions
+- [ ] Le mage utilise les compétences de l'épéiste, qui frappent un cercle autour de lui : des compétences à distance lui iraient mieux
+- [ ] Style : le mage a des proportions plus réalistes que l'épéiste. Autres sprites CC0 du même auteur à garder en tête : [Huntress](https://luizmelo.itch.io/huntress), [Hero Knight](https://luizmelo.itch.io/hero-knight), [Martial Hero](https://luizmelo.itch.io/martial-hero), [Evil Wizard](https://luizmelo.itch.io/evil-wizard) (ennemi possible)
 
 ## C. Mana et compétences actives
 - [x] Mana, 3 emplacements A / Z / E, choix tous les 10 niveaux : apprendre, améliorer, remplacer
@@ -78,6 +78,6 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 
 ## Décisions à ne pas rediscuter
 - Vue de côté, sol infini, attaque de base automatique.
-- Meshy abandonné (payant) : sprites CC0, avec licence vérifiée et auteur crédité.
+- Assets **gratuits et libres de droit uniquement** (CC0) : ni payant, ni licence à attribution obligatoire. Licence vérifiée sur la page, auteur crédité dans `readme.md`. Meshy abandonné (payant).
 - Pourcentages réservés au menu de niveau, icônes à l'écran.
 - Les ennemis se renforcent par doublement : une croissance linéaire rendait le joueur immortel.

@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 12 (icônes des compétences).
+Dernière mise à jour : étape 13 (le mage, l'écran de sélection).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -29,10 +29,11 @@ Dernière mise à jour : étape 12 (icônes des compétences).
 | État | Ce qui se passe | Sortie |
 |---|---|---|
 | Partie en cours | Tout bouge | PV à 0 → game over ; XP suffisante → choix |
+| Sélection | Au lancement et après `C` : choix du personnage | Touche `1` ou `2` |
 | Choix d'amélioration | Jeu figé, 3 propositions | Touche `1`, `2` ou `3` |
 | Choix de compétence | Jeu figé, 3 propositions, aux niveaux 10, 20, 30... | Touche `1`, `2` ou `3` |
 | Remplacement | Jeu figé, quand les 3 emplacements sont pris | `1` `2` `3` remplace, `4` revient au choix |
-| Game over | Jeu figé, temps affiché | Touche `R` |
+| Game over | Jeu figé, temps affiché | `R` : même personnage ; `C` : sélection |
 
 Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qui l'emporte.
 
@@ -42,8 +43,9 @@ Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qu
 |---|---|
 | `←` `→` | Se déplacer |
 | `Espace` | Sauter (au sol uniquement) |
-| `1` `2` `3` | Choisir une amélioration, une compétence, ou l'emplacement à remplacer (touches du haut du clavier) |
+| `1` `2` `3` | Choisir le personnage (écran de sélection), une amélioration, une compétence, ou l'emplacement à remplacer (touches du haut du clavier) |
 | `4` | Revenir au choix de compétence, depuis le remplacement |
+| `C` | Changer de personnage, après un game over |
 | `A` `Z` `E` | Lancer la compétence de l'emplacement 1, 2 ou 3 (positions physiques d'un clavier AZERTY) |
 | `R` | Recommencer, après un game over |
 | `Maj gauche` | Animation de course seulement, sans effet sur la vitesse pour l'instant |
@@ -58,14 +60,21 @@ L'attaque de base est automatique, il n'y a pas de touche.
 | Personnage | Classe | Passif |
 |---|---|---|
 | Épéiste (Swordsman) | Mêlée | **Vol de vie** : chaque ennemi tué rend 0,3 PV (`LIFE_STEAL`) |
+| Mage (Wizard) | Distance | **Arcane Burst** : un projectile critique explose et inflige 70 % des dégâts aux ennemis à moins de 110 px de sa cible (`ARCANE_BURST_DAMAGE`, `ARCANE_BURST_RADIUS`). Une explosion ne déclenche pas d'autre explosion |
+
+Le personnage se choisit au lancement (touche `1` ou `2`) et après un game over (touche `C`).
 
 Le passif est un badge à droite de la barre de vie ; sa description s'affiche quand la souris le survole.
 
 Le vol de vie est fixe par ennemi tué : il grandit avec la vitesse à laquelle on tue. Un soin proportionnel aux PV max a été essayé, puis écarté : combiné à Vitality, il rendait des parties sans fin en simulation.
 
-Chaque personnage a un passif unique. Un seul est jouable pour l'instant, il n'y a donc pas d'écran de sélection.
+Chaque personnage a un passif unique.
+
+**Différences de départ du mage** : 40 dégâts par tir, un tir toutes les 0,3 s, 15 % de critique (`WIZARD_DAMAGE`, `WIZARD_ATTACK_INTERVAL`, `WIZARD_CRIT_CHANCE`). Le reste est identique à l'épéiste. En simulation, les deux survivent aussi longtemps (environ 4:55 / 4:27 / 4:07 pour le mage) ; Arcane Burst lui apporte environ 11 % de survie.
 
 ### Stats
+
+Valeurs de l'épéiste (voir plus haut les différences du mage).
 
 | Stat | Départ | Constante | Améliorable |
 |---|---|---|---|
@@ -103,7 +112,7 @@ Chaque coup, attaque de base ou compétence, a une chance d'être **critique** :
 - Le nombre d'ennemis au contact ne change rien : au plus un coup toutes les 0,5 s. Les dégâts du mob augmentent avec le temps (voir [Mobs](#mobs)).
 - **Esquive** : le coup est ignoré, mais l'invulnérabilité se déclenche quand même.
 
-### Moveset disponible dans la spritesheet, non utilisé
+### Moveset de l'épéiste disponible dans la spritesheet, non utilisé
 
 Ces animations existent déjà et peuvent servir à de futures mécaniques :
 
@@ -135,9 +144,22 @@ Déjà utilisées : ligne 17 (coup d'épée), 5 (Dash), 8 (Shockwave), 19 (Whirl
 - Touche **tous les ennemis** de ce côté et les repousse.
 - Les dégâts sont appliqués au début du coup.
 
-### Tir (classe distance, pas encore jouable)
+### Tir magique (classe distance, le mage)
 
-Le tir de l'ancienne version est conservé dans le code pour le futur personnage à distance : projectile droit vers l'ennemi le plus proche (portée 700 px, vitesse 700 px/s, durée 1,2 s), un seul ennemi touché, sans recul.
+| Propriété | Valeur | Constante |
+|---|---|---|
+| Cible | L'ennemi le plus proche, à 700 px au plus | `ATTACK_RANGE` |
+| Vitesse du projectile | 700 px/s | `PROJECTILE_SPEED` |
+| Durée de vie | 1,2 s (840 px) | `PROJECTILE_LIFETIME` |
+| Animation de lancer | 0,3 s, raccourcie si l'on tire plus vite | `WIZARD_CAST_TIME` |
+
+- Le projectile va **tout droit** vers la position de la cible au moment du tir ; il touche **un seul ennemi**, sans recul.
+- Le mage se tourne vers sa cible en lançant, même en fuyant.
+- Un projectile critique déclenche **Arcane Burst** (voir Personnages).
+
+### Compétences et mage
+
+Les compétences sont les mêmes pour les deux personnages. Le mage les joue avec ses propres animations : Whirlwind et Shockwave utilisent son orbe, Flurry son geste de lancer, Dash sa course.
 
 ## Compétences actives
 
@@ -276,7 +298,7 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 Rien de cette liste n'est dans le jeu.
 
 - **Équilibrage** : remesurer l'utilité de chaque amélioration avec les compétences.
-- **Personnages** : plusieurs personnages, classes mêlée et distance, un passif unique chacun.
+- **Personnages** : d'autres personnages, chacun avec son passif ; des compétences propres au mage.
 - **Joueur** : course avec Maj, animation de mort, nouveaux mouvements.
 - **Compétences** : beaucoup d'autres.
 - **Nouveaux mobs** : rapide et fragile, lent et résistant, tireur à distance.
@@ -306,3 +328,4 @@ Rien de cette liste n'est dans le jeu.
 | 10 | Mana, 4 compétences actives, 3 emplacements, choix tous les 10 niveaux, Ability Haste |
 | 11 | Coups critiques, amélioration Precision, nombres de dégâts plus lisibles, badge et description du passif |
 | 12 | Icônes des compétences : flèche (Dash), tourbillon (Whirlwind), entailles (Flurry), ondes (Shockwave) |
+| 13 | Le mage (tir magique, passif Arcane Burst), écran de sélection des personnages |

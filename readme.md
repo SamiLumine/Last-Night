@@ -65,3 +65,5 @@ The main character sprite sheet (`assets/sprite-sheets/main-character.png`) and 
 Their original authors and licenses have not been identified yet and will be added here.
 
 The enemy (`assets/sprite-sheets/bat.png`) is [Bat (32x32)](https://opengameart.org/content/bat-32x32) by MoikMellah, licensed CC0. It was cropped to the brown flight frames and its background made transparent.
+
+The wizard (`assets/sprite-sheets/wizard.png`) is [Wizard Pack](https://luizmelo.itch.io/wizard-pack) by LuizMelo, licensed CC0. Its eight animation strips were assembled into one sheet.

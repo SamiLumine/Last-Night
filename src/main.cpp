@@ -72,26 +72,12 @@ int main()
     World world;
     InitWorld(world);
 
-    Texture2D playerTexture = LoadTexture("assets/sprite-sheets/main-character.png");
+    Texture2D characterTextures[CHARACTER_COUNT];
+    for (int i = 0; i < CHARACTER_COUNT; i++) characterTextures[i] = LoadTexture(CHARACTERS[i].sprite->path);
     Texture2D enemyTexture = LoadTexture("assets/sprite-sheets/bat.png");
 
-    Stats playerStats = {
-        PLAYER_MAX_HEALTH, PLAYER_MAX_HEALTH,
-        PLAYER_SPEED,
-        0.0f,
-        PLAYER_DAMAGE,
-        ATTACK_INTERVAL,
-        PICKUP_RADIUS,
-        0.0f,
-        1.0f,
-        PLAYER_MAX_MANA, PLAYER_MAX_MANA,
-        PLAYER_MANA_REGEN,
-        1.0f,
-        CRIT_CHANCE,
-        CRIT_DAMAGE
-    };
-
-    Player player(SWORDSMAN, PLAYER_START, {0.0f, 0.0f}, playerTexture, playerStats);
+    int chosen = 0;
+    Player player(CHARACTERS[chosen], PLAYER_START, {0.0f, 0.0f}, characterTextures[chosen], CHARACTERS[chosen].base);
 
     Run run;
     EnemyPool enemies;
@@ -102,15 +88,26 @@ int main()
     {
         float dt = std::min(GetFrameTime(), MAX_DT);
 
-        if (run.phase == RunPhase::GAME_OVER && IsKeyPressed(KEY_R)) {
+        if (run.phase == RunPhase::GAME_OVER && IsKeyPressed(KEY_C)) run.phase = RunPhase::SELECT;
+
+        int start = -1; // character of the run to start
+        if (run.phase == RunPhase::GAME_OVER && IsKeyPressed(KEY_R)) start = chosen;
+        if (run.phase == RunPhase::SELECT) {
+            for (int i = 0; i < CHARACTER_COUNT; i++) {
+                if (IsKeyPressed(KEY_ONE + i)) start = i;
+            }
+        }
+
+        if (start >= 0) {
+            chosen = start;
             run = Run{};
-            player.Reset(PLAYER_START, playerStats);
+            run.phase = RunPhase::PLAYING;
+            player.Reset(CHARACTERS[chosen], characterTextures[chosen], PLAYER_START);
             enemies = EnemyPool{};
             combat = Combat{};
             abilities = Abilities{};
         }
-
-        if (run.phase == RunPhase::LEVEL_UP) {
+        else if (run.phase == RunPhase::LEVEL_UP) {
             for (int i = 0; i < UPGRADE_CHOICES; i++) {
                 if (!IsKeyPressed(KEY_ONE + i)) continue;
 
@@ -205,7 +202,8 @@ int main()
         int seconds = (int)run.time;
         DrawTextCentered(TextFormat("%02d:%02d", seconds / 60, seconds % 60), 20, 40, WHITE);
 
-        if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats(), playerStats);
+        if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats(), player.getCharacter().base);
+        if (run.phase == RunPhase::SELECT) DrawCharacterSelect(characterTextures);
         if (run.phase == RunPhase::ABILITY) DrawAbilityMenu(run, abilities);
         if (run.phase == RunPhase::REPLACE) DrawReplaceMenu(run, abilities);
 
@@ -213,13 +211,13 @@ int main()
             DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
             DrawTextCentered("GAME OVER", 260, 80, RED);
             DrawTextCentered(TextFormat("Survived %02d:%02d", seconds / 60, seconds % 60), 360, 40, WHITE);
-            DrawTextCentered("Press R to restart", 430, 30, WHITE);
+            DrawTextCentered("Press R to restart, C to change hero", 430, 30, WHITE);
         }
 
         EndDrawing();
     }
 
-    UnloadTexture(playerTexture);
+    for (Texture2D texture : characterTextures) UnloadTexture(texture);
     UnloadTexture(enemyTexture);
     BackgroundUnload(layers, LAYER_COUNT);
 

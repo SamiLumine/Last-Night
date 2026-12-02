@@ -19,6 +19,13 @@ struct Gem {
     bool    active;
 };
 
+// Explosion of the arcane burst passive
+struct Burst {
+    Vector2 position;
+    float   age; // seconds
+    bool    active;
+};
+
 // Damage number floating above an enemy
 struct Popup {
     Vector2      position;
@@ -36,11 +43,12 @@ struct Combat {
     Projectile projectiles[MAX_PROJECTILES] = {};
     Gem        gems[MAX_GEMS] = {};
     Popup      popups[MAX_POPUPS] = {};
+    Burst      bursts[MAX_BURSTS] = {};
     float      attackTimer = 0.0f;
 };
 
-// Hurts an enemy, with its feedback, gem and player passive
-void DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage);
+// Hurts an enemy, with its feedback, gem and player passive. Returns true on a critical hit.
+bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage);
 
 // canAttack: false while an ability is being played
 void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const World& world, bool canAttack, float dt);

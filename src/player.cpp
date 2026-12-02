@@ -3,34 +3,23 @@
 #include <algorithm>
 #include <cmath>
 
-
-std::map<PlayerAnimState, Animation> Player::animations = {
-    { PlayerAnimState::IDLE,        {1, 10} },
-    { PlayerAnimState::WALKING,     {3, 10} },
-    { PlayerAnimState::RUNNING,     {6, 10} },
-    { PlayerAnimState::JUMP_START,  {10, 6} },
-    { PlayerAnimState::JUMP_AIR,    {11, 4} },
-    { PlayerAnimState::FALLING,     {12, 3} },
-    { PlayerAnimState::GRAB,        {15, 7} },
-    { PlayerAnimState::CLIMB,       {16, 11} },
-    { PlayerAnimState::ATTACK1,     {17, 3} },
-    { PlayerAnimState::ATTACK2,     {19, 6} },
-    { PlayerAnimState::ATTACK3,     {21, 12} },
-    { PlayerAnimState::DASH,        {5, 5} },
-    { PlayerAnimState::LANDING,     {8, 7} },
-    { PlayerAnimState::HIT,         {23, 6} },
-    { PlayerAnimState::DEAD,        {24, 23} }
-};
+static void SetHitboxFromSheet(Player& player, const SpriteSheet& sheet)
+{
+    player.setHitboxShape(sheet.hitbox.x * sheet.scale, sheet.hitbox.y * sheet.scale, sheet.hitbox.width * sheet.scale, sheet.hitbox.height * sheet.scale);
+}
 
 Player::Player(const Character& c, Vector2 pos, Vector2 vel, Texture2D tex, Stats s) 
     : Entity(pos, vel, tex, s), xp(0.0f), currentFrame(0), frameTime(0.0f), character(c), state(PlayerState::IDLE), animState(PlayerAnimState::IDLE){
-        setHitboxShape(HITBOX_OFFSET_X * PLAYER_SCALE, HITBOX_OFFSET_Y * PLAYER_SCALE, HITBOX_WIDTH * PLAYER_SCALE, HITBOX_HEIGHT * PLAYER_SCALE);
+        SetHitboxFromSheet(*this, *c.sprite);
 };
 
-void Player::Reset(Vector2 pos, Stats s) {
+void Player::Reset(const Character& c, Texture2D tex, Vector2 pos) {
+    character = c;
+    setTexture(tex);
+    SetHitboxFromSheet(*this, *c.sprite);
     setPosition(pos);
     setVelocity({0.0f, 0.0f});
-    setStats(s);
+    setStats(c.base);
     xp = 0.0f;
     actionTimer = 0.0f;
     dashTimer = 0.0f;
@@ -120,20 +109,21 @@ void Player::Update(const World& world, float dt) {
 }
 
 void Player::Draw() {
-    Animation anim = animations[animState];
+    const SpriteSheet& sheet = *character.sprite;
+    const Animation& anim = sheet.animations[(int)animState];
 
     Rectangle src = {
-        currentFrame * FRAME_SIZE,
-        anim.row * FRAME_SIZE,
-        facingLeft ? -FRAME_SIZE : FRAME_SIZE, // negative width flips the sprite
-        FRAME_SIZE
+        currentFrame * sheet.frameWidth,
+        anim.row * sheet.frameHeight,
+        facingLeft ? -sheet.frameWidth : sheet.frameWidth, // negative width flips the sprite
+        sheet.frameHeight
     };
 
     Rectangle dest = {
         getPosition().x,
         getPosition().y,
-        FRAME_SIZE * PLAYER_SCALE,
-        FRAME_SIZE * PLAYER_SCALE
+        sheet.frameWidth * sheet.scale,
+        sheet.frameHeight * sheet.scale
     };
 
     // Blink while invulnerable
@@ -156,7 +146,7 @@ void Player::Draw() {
 }
 
 void Player::UpdateAnimation(float dt) {
-    const Animation& anim = animations.at(animState);
+    const Animation& anim = character.sprite->animations[(int)animState];
 
     frameTime += dt;
 
