@@ -44,6 +44,7 @@ static void DrawXpBar(const Player& player)
     DrawRectangleRec(fill, SKYBLUE);
     DrawRectangleLinesEx(frame, 2.0f, WHITE);
     DrawText(TextFormat("Level %d", player.getLevel()), 20, 74, 20, WHITE);
+    DrawText("TAB: stats", 110, 77, 16, LIGHTGRAY);
 }
 
 // Next level when there is enough experience, else back to the game
@@ -195,7 +196,7 @@ int main()
 
         DrawHealthBar(player.getStats());
         DrawXpBar(player);
-        DrawPassive(player.getCharacter(), player.getStats());
+        DrawPassive(player.getCharacter());
         DrawTakenUpgrades(run);
         AbilitiesDrawHud(abilities, player.getStats());
 
@@ -206,6 +207,10 @@ int main()
         if (run.phase == RunPhase::SELECT) DrawCharacterSelect(characterTextures);
         if (run.phase == RunPhase::ABILITY) DrawAbilityMenu(run, abilities);
         if (run.phase == RunPhase::REPLACE) DrawReplaceMenu(run, abilities);
+
+        // Stats help choosing: always shown during a choice, else while TAB is held
+        bool choosing = run.phase == RunPhase::LEVEL_UP || run.phase == RunPhase::ABILITY || run.phase == RunPhase::REPLACE;
+        if (choosing || (run.phase == RunPhase::PLAYING && IsKeyDown(KEY_TAB))) DrawStatsPanel(player.getCharacter(), player.getStats());
 
         if (run.phase == RunPhase::GAME_OVER) {
             DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));

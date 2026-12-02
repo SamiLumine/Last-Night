@@ -98,7 +98,11 @@ static void Cast(Abilities& abilities, AbilitySlot& slot, Player& player)
     abilities.castTimer = ability.duration;
     abilities.tickTimer = 0.0f;
 
-    player.PlayAction(ability.anim, player.isFacingLeft(), ability.duration);
+    // The held arrow wins over the facing, which an attack animation may have turned toward its target
+    bool left = player.isFacingLeft();
+    if (IsKeyDown(KEY_LEFT) != IsKeyDown(KEY_RIGHT)) left = IsKeyDown(KEY_LEFT);
+
+    player.PlayAction(ability.anim, left, ability.duration);
     if (ability.dashSpeed > 0.0f) player.Dash(ability.dashSpeed, ability.duration);
     if (ability.invulnerable) player.MakeInvulnerable(ability.duration);
 }

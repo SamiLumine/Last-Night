@@ -30,7 +30,8 @@ enum class Icon {
     HEART,
     STAR,
     ORB,
-    CROSSHAIR
+    CROSSHAIR,
+    SHIELD
 };
 
 struct Upgrade {
@@ -64,11 +65,14 @@ static const Upgrade UPGRADES[] = {
     { "Precision", Icon::CROSSHAIR, {
         { "crit chance", &Stats::critChance, 1.0f, UPGRADE_CRIT_CHANCE, 0.0f, CRIT_CHANCE_MAX, Display::PERCENT },
         { "crit damage", &Stats::critDamage, 1.0f, UPGRADE_CRIT_DAMAGE, 0.0f, NO_LIMIT, Display::PERCENT } } },
+    { "Armor", Icon::SHIELD, {
+        { "armor", &Stats::armor, 1.0f, UPGRADE_ARMOR, 0.0f, ARMOR_MAX, Display::PERCENT },
+        {} } },
 };
 static_assert(std::size(UPGRADES) == UPGRADE_COUNT, "UPGRADE_COUNT must match the table");
 
-// Two upgrades can be unavailable (both hastes: exhausted, or no ability yet)
-static_assert(UPGRADE_COUNT - 2 >= UPGRADE_CHOICES, "not enough upgrades to choose from");
+// Four upgrades can be unavailable: both hastes, Precision and Armor at their limit, or no ability yet
+static_assert(UPGRADE_COUNT - 4 >= UPGRADE_CHOICES, "not enough upgrades to choose from");
 
 Stats ApplyUpgrade(int upgrade, Stats stats)
 {
@@ -167,6 +171,11 @@ static void DrawIcon(Icon icon, float x, float y, float size)
             DrawLineEx(at(0.50f, 0.70f), at(0.50f, 0.98f), size * 0.08f, ORANGE);
             DrawLineEx(at(0.02f, 0.50f), at(0.30f, 0.50f), size * 0.08f, ORANGE);
             DrawLineEx(at(0.70f, 0.50f), at(0.98f, 0.50f), size * 0.08f, ORANGE);
+            break;
+        case Icon::SHIELD:
+            DrawRectangleV(at(0.18f, 0.10f), { size * 0.64f, size * 0.44f }, { 120, 140, 170, 255 });
+            DrawTriangle(at(0.18f, 0.53f), at(0.50f, 0.94f), at(0.82f, 0.53f), { 120, 140, 170, 255 });
+            DrawLineEx(at(0.50f, 0.16f), at(0.50f, 0.84f), size * 0.08f, LIGHTGRAY);
             break;
     }
 }

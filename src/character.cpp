@@ -18,27 +18,21 @@ static const SpriteSheet WIZARD_SHEET = {
 };
 
 // maxHealth, currentHealth, speed, dodge, attackDamage, attackInterval, pickupRadius, regen, xpGain,
-// maxMana, currentMana, manaRegen, abilityCooldown, critChance, critDamage
+// maxMana, currentMana, manaRegen, abilityCooldown, critChance, critDamage, armor
 const Character CHARACTERS[CHARACTER_COUNT] = {
     { "Swordsman", "Melee", AttackClass::MELEE, Passive::LIFE_STEAL, "Life Steal", &SWORDSMAN_SHEET,
       { PLAYER_MAX_HEALTH, PLAYER_MAX_HEALTH, PLAYER_SPEED, 0.0f, PLAYER_DAMAGE, ATTACK_INTERVAL, PICKUP_RADIUS, 0.0f, 1.0f,
-        PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, CRIT_CHANCE, CRIT_DAMAGE } },
+        PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, CRIT_CHANCE, CRIT_DAMAGE, SWORDSMAN_ARMOR } },
     { "Wizard", "Ranged", AttackClass::RANGED, Passive::ARCANE_BURST, "Arcane Burst", &WIZARD_SHEET,
       { PLAYER_MAX_HEALTH, PLAYER_MAX_HEALTH, PLAYER_SPEED, 0.0f, WIZARD_DAMAGE, WIZARD_ATTACK_INTERVAL, PICKUP_RADIUS, 0.0f, 1.0f,
-        PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, WIZARD_CRIT_CHANCE, CRIT_DAMAGE } },
+        PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, WIZARD_CRIT_CHANCE, CRIT_DAMAGE, 0.0f } },
 };
 
-float LifeStealHeal(const Stats& stats)
-{
-    (void)stats; // shortcut: a flat amount for now, the stats are there for a future scaling
-    return LIFE_STEAL;
-}
-
-const char* PassiveDescription(const Character& character, const Stats& stats)
+const char* PassiveDescription(const Character& character)
 {
     switch (character.passive) {
         case Passive::LIFE_STEAL:
-            return TextFormat("Each kill heals %.1f health.", LifeStealHeal(stats));
+            return TextFormat("Every hit, spells included, heals %.2f%% of the damage dealt.", LIFE_STEAL * 100.0f);
         case Passive::ARCANE_BURST:
             return TextFormat("Critical bolts explode: %.0f%% damage to enemies nearby.", ARCANE_BURST_DAMAGE * 100.0f);
     }
@@ -60,7 +54,7 @@ static void DrawPassiveIcon(Passive passive, Vector2 center, float size)
     }
 }
 
-void DrawPassive(const Character& character, const Stats& stats)
+void DrawPassive(const Character& character)
 {
     const Rectangle badge = { 330.0f, 20.0f, 48.0f, 48.0f };
 
@@ -71,7 +65,7 @@ void DrawPassive(const Character& character, const Stats& stats)
     if (!CheckCollisionPointRec(GetMousePosition(), badge)) return;
 
     const char* title = TextFormat("%s - %s", character.name, character.passiveName);
-    const char* text = PassiveDescription(character, stats);
+    const char* text = PassiveDescription(character);
     const float width = (float)std::max(MeasureText(title, 20), MeasureText(text, 20)) + 20.0f;
     const Rectangle box = { badge.x, badge.y + badge.height + 6.0f, width, 58.0f };
 
@@ -113,7 +107,7 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT])
         DrawText(character.passiveName, (int)card.x + 74, (int)card.y + 280, 24, GOLD);
 
         // The description wraps on two lines at the first space after the middle
-        const char* text = PassiveDescription(character, character.base);
+        const char* text = PassiveDescription(character);
         int length = (int)TextLength(text);
         int split = length;
         for (int k = length / 2; k < length; k++) {
@@ -126,4 +120,44 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT])
     }
 
     DrawText("Press 1 or 2", (GetScreenWidth() - MeasureText("Press 1 or 2", 24)) / 2, 620, 24, LIGHTGRAY);
+}
+
+void DrawStatsPanel(const Character& character, const Stats& stats)
+{
+    const int count = 14;
+    const float width = 230.0f;
+    const float x = GetScreenWidth() - width - 20.0f;
+    const float y = 100.0f;
+    const Rectangle panel = { x, y, width, 36.0f + count * 22.0f };
+
+    DrawRectangleRec(panel, Fade(BLACK, 0.75f));
+    DrawRectangleLinesEx(panel, 2.0f, GOLD);
+    DrawText("STATS", (int)x + 12, (int)y + 8, 20, GOLD);
+
+    // TextFormat reuses only a few buffers: each line is drawn as soon as it is formatted
+    int row = 0;
+    auto line = [&](const char* label, const char* value) {
+        DrawText(label, (int)x + 12, (int)y + 34 + row * 22, 18, LIGHTGRAY);
+        DrawText(value, (int)(x + width) - 12 - MeasureText(value, 18), (int)y + 34 + row * 22, 18, WHITE);
+        row++;
+    };
+
+    line("Damage", TextFormat("%.0f", stats.attackDamage));
+    line("Attacks/s", TextFormat("%.2f", 1.0f / stats.attackInterval));
+    line("Crit chance", TextFormat("%.0f%%", stats.critChance * 100.0f));
+    line("Crit damage", TextFormat("%.0f%%", stats.critDamage * 100.0f));
+    line("Move speed", TextFormat("%.0f", stats.speed));
+    line("Dodge", TextFormat("%.0f%%", stats.dodge * 100.0f));
+    line("Armor", TextFormat("%.0f%%", stats.armor * 100.0f));
+    line("Max health", TextFormat("%.0f", stats.maxHealth));
+    line("Health/s", TextFormat("%.1f", stats.regen));
+    line("Experience", TextFormat("%.0f%%", stats.xpGain * 100.0f));
+    line("Pickup range", TextFormat("%.0f", stats.pickupRadius));
+    line("Mana/s", TextFormat("%.1f", stats.manaRegen));
+    line("Ability speed", TextFormat("%.0f%%", 100.0f / stats.abilityCooldown));
+
+    switch (character.passive) {
+        case Passive::LIFE_STEAL:   line("Life steal", TextFormat("%.2f%%", LIFE_STEAL * 100.0f)); break;
+        case Passive::ARCANE_BURST: line("Burst damage", TextFormat("%.0f", stats.attackDamage * ARCANE_BURST_DAMAGE)); break;
+    }
 }

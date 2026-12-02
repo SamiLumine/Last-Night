@@ -40,7 +40,7 @@ void Player::TakeDamage(float amount) {
     Stats s = getStats();
     if (GetRandomValue(0, 999) < (int)(s.dodge * 1000.0f)) return;
 
-    s.currentHealth = std::max(0.0f, s.currentHealth - amount);
+    s.currentHealth = std::max(0.0f, s.currentHealth - amount * (1.0f - s.armor));
     setStats(s);
 }
 
@@ -50,11 +50,13 @@ void Player::Heal(float amount) {
     setStats(s);
 }
 
-void Player::OnKill() {
+void Player::OnHit(float dealt) {
     switch (character.passive) {
         case Passive::LIFE_STEAL:
-            if (isAlive()) Heal(LifeStealHeal(getStats())); // a hit taken in the same frame can be lethal
+            if (isAlive()) Heal(dealt * LIFE_STEAL); // a hit taken in the same frame can be lethal
             break;
+        case Passive::ARCANE_BURST:
+            break; // handled by the projectiles
     }
 }
 

@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 13 (le mage, l'écran de sélection).
+Dernière mise à jour : étape 14 (Dash, vol de vie en part des dégâts, armure et amélioration Armor, critiques, panneau de stats).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -46,6 +46,7 @@ Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qu
 | `1` `2` `3` | Choisir le personnage (écran de sélection), une amélioration, une compétence, ou l'emplacement à remplacer (touches du haut du clavier) |
 | `4` | Revenir au choix de compétence, depuis le remplacement |
 | `C` | Changer de personnage, après un game over |
+| `TAB` (maintenue) | Afficher le panneau de stats |
 | `A` `Z` `E` | Lancer la compétence de l'emplacement 1, 2 ou 3 (positions physiques d'un clavier AZERTY) |
 | `R` | Recommencer, après un game over |
 | `Maj gauche` | Animation de course seulement, sans effet sur la vitesse pour l'instant |
@@ -59,18 +60,18 @@ L'attaque de base est automatique, il n'y a pas de touche.
 
 | Personnage | Classe | Passif |
 |---|---|---|
-| Épéiste (Swordsman) | Mêlée | **Vol de vie** : chaque ennemi tué rend 0,3 PV (`LIFE_STEAL`) |
-| Mage (Wizard) | Distance | **Arcane Burst** : un projectile critique explose et inflige 70 % des dégâts aux ennemis à moins de 110 px de sa cible (`ARCANE_BURST_DAMAGE`, `ARCANE_BURST_RADIUS`). Une explosion ne déclenche pas d'autre explosion |
+| Épéiste (Swordsman) | Mêlée | **Vol de vie** : chaque coup, compétences comprises, rend 0,05 % des dégâts infligés (`LIFE_STEAL`), sans plafond. Les dégâts au-delà des PV restants de l'ennemi ne comptent pas. **Armure** de départ : 20 % (`SWORDSMAN_ARMOR`) |
+| Mage (Wizard) | Distance | **Arcane Burst** : un projectile critique explose et inflige 100 % des dégâts aux ennemis à moins de 110 px de sa cible (`ARCANE_BURST_DAMAGE`, `ARCANE_BURST_RADIUS`). Une explosion ne déclenche pas d'autre explosion |
 
 Le personnage se choisit au lancement (touche `1` ou `2`) et après un game over (touche `C`).
 
 Le passif est un badge à droite de la barre de vie ; sa description s'affiche quand la souris le survole.
 
-Le vol de vie est fixe par ennemi tué : il grandit avec la vitesse à laquelle on tue. Un soin proportionnel aux PV max a été essayé, puis écarté : combiné à Vitality, il rendait des parties sans fin en simulation.
+Le vol de vie grandit avec les dégâts, le nombre d'ennemis touchés et les compétences. Il est minuscule parce qu'il n'a pas de plafond : en fin de partie, les niveaux s'enchaînent, les dégâts du joueur explosent, et le soin avec eux. En simulation, 0,1 % rendait 4 à 10 % des parties sans fin, 0,05 % en rend 3 à 5 %. Écartés aussi : un soin proportionnel aux PV max (avec Vitality) et un plafond en PV par seconde.
 
 Chaque personnage a un passif unique.
 
-**Différences de départ du mage** : 40 dégâts par tir, un tir toutes les 0,3 s, 15 % de critique (`WIZARD_DAMAGE`, `WIZARD_ATTACK_INTERVAL`, `WIZARD_CRIT_CHANCE`). Le reste est identique à l'épéiste. En simulation, les deux survivent aussi longtemps (environ 4:55 / 4:27 / 4:07 pour le mage) ; Arcane Burst lui apporte environ 11 % de survie.
+**Différences de départ du mage** : 40 dégâts par tir, un tir toutes les 0,3 s, 8 % de critique (`WIZARD_DAMAGE`, `WIZARD_ATTACK_INTERVAL`, `WIZARD_CRIT_CHANCE`). Pas d'armure. Le reste est identique à l'épéiste. Survie simulée (médiane) : épéiste 4:58 / 4:07 / 3:19, mage 4:12 / 3:57 / 3:36 (bon / moyen / faible). 3 à 5 % des parties de l'épéiste atteignent la limite de 15 min.
 
 ### Stats
 
@@ -84,9 +85,10 @@ Valeurs de l'épéiste (voir plus haut les différences du mage).
 | Vitesse d'attaque | 3,57 coups/s (un coup toutes les 0,28 s) | `ATTACK_INTERVAL` | Oui (maximum 10 coups/s) |
 | Rayon de ramassage | 90 px | `PICKUP_RADIUS` | Oui |
 | Esquive | 0 % | `UPGRADE_DODGE` | Oui (maximum 80 %) |
+| Armure | 20 % (mage : 0 %) | `SWORDSMAN_ARMOR` | Oui (maximum 50 %) |
 | Régénération | 0 PV/s | `UPGRADE_REGEN` | Oui |
 | Gain d'XP | 100 % | `UPGRADE_XP_GAIN` | Oui |
-| Chance de critique | 5 % | `CRIT_CHANCE` | Oui (maximum 75 %, `CRIT_CHANCE_MAX`) |
+| Chance de critique | 3 % | `CRIT_CHANCE` | Oui (maximum 75 %, `CRIT_CHANCE_MAX`) |
 | Dégâts critiques | 150 % | `CRIT_DAMAGE` | Oui |
 | Mana | 100 | `PLAYER_MAX_MANA` | Non |
 | Régénération de mana | 5 /s | `PLAYER_MANA_REGEN` | Oui |
@@ -111,6 +113,7 @@ Chaque coup, attaque de base ou compétence, a une chance d'être **critique** :
 - Après un coup, **0,5 s d'invulnérabilité** (`INVULN_TIME`) avec clignotement.
 - Le nombre d'ennemis au contact ne change rien : au plus un coup toutes les 0,5 s. Les dégâts du mob augmentent avec le temps (voir [Mobs](#mobs)).
 - **Esquive** : le coup est ignoré, mais l'invulnérabilité se déclenche quand même.
+- **Armure** : retire une part fixe de chaque coup reçu, après l'esquive. L'épéiste part à 20 % : les héros de mêlée combattent au contact.
 
 ### Moveset de l'épéiste disponible dans la spritesheet, non utilisé
 
@@ -167,7 +170,7 @@ Coûtent du **mana** et ont un **temps de recharge**. 3 emplacements (`ABILITY_S
 
 | Compétence | Mana | Recharge | Rayon | Dégâts | Effet |
 |---|---|---|---|---|---|
-| Dash | 20 | 4 s | 100 px | 80 % × 3 impacts | Ruée d'environ 330 px, invulnérable |
+| Dash | 20 | 4 s | 100 px | 80 % × 3 impacts | Ruée d'environ 330 px, invulnérable, dans le sens de la flèche tenue (sinon du regard) |
 | Whirlwind | 30 | 5 s | 210 px | 200 % | Un coup lourd tout autour |
 | Flurry | 40 | 8 s | 160 px | 80 % × 7 impacts | Rafale de 1 s, en mouvement |
 | Shockwave | 30 | 10 s | 340 px | 70 % | Repousse très loin, invulnérable 0,4 s |
@@ -214,13 +217,14 @@ L'XP en trop est conservée. Si elle suffit pour plusieurs niveaux, les choix s'
 | Vitality | +25 PV max (et soigne 25 PV), +0,4 PV/s | `UPGRADE_MAX_HEALTH`, `UPGRADE_REGEN` | Aucune |
 | Wisdom | +30 % d'XP, +50 px de ramassage | `UPGRADE_XP_GAIN`, `UPGRADE_PICKUP_RADIUS` | Aucune |
 | Ability Haste | Recharge × 0,88, soit environ +14 % de vitesse, +1,5 mana/s | `UPGRADE_COOLDOWN`, `UPGRADE_MANA_REGEN` | Recharge × 0,4 (`COOLDOWN_MIN`) |
-| Precision | +12 points de chance de critique, +25 points de dégâts critiques | `UPGRADE_CRIT_CHANCE`, `UPGRADE_CRIT_DAMAGE` | Chance 75 % |
+| Precision | +10 points de chance de critique, +25 points de dégâts critiques | `UPGRADE_CRIT_CHANCE`, `UPGRADE_CRIT_DAMAGE` | Chance 75 % |
+| Armor | +10 points d'armure | `UPGRADE_ARMOR` | 50 % (`ARMOR_MAX`), atteint en 3 choix par l'épéiste |
 
 Ability Haste n'est proposée qu'à partir de la première compétence.
 
 À l'écran, chaque amélioration prise est une **icône** avec son niveau (épée, éclair, flèches, cœur, étoile, orbe, viseur). Le détail en pourcentage, par rapport au départ, n'apparaît que dans le menu de niveau.
 
-Équilibrage (simulation, 7 améliorations, compétences et vol de vie compris) : renoncer à une amélioration change la survie de −13 % à +9 %, sauf Ability Haste (+36 % sans elle, mais le robot lance ses compétences au hasard : à vérifier en jouant). Tout miser sur une seule coûte de 8 à 18 %. **Varier paie.**
+Équilibrage (simulation, 7 améliorations, avant Armor, compétences et vol de vie compris) : renoncer à une amélioration change la survie de −13 % à +9 %, sauf Ability Haste (+36 % sans elle, mais le robot lance ses compétences au hasard : à vérifier en jouant). Tout miser sur une seule coûte de 8 à 18 %. **Varier paie.**
 
 Une amélioration arrivée à sa limite n'est plus proposée.
 
@@ -290,6 +294,7 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 - Sol plat et infini, caméra centrée sur le joueur horizontalement, décor à 7 couches en parallaxe.
 - **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements : icône de la compétence (grise si le mana manque), niveau, recharge qui se vide. **En haut au centre** : chronomètre (mm:ss).
 - **Dégâts** : un nombre s'envole de chaque ennemi touché. Les coups rapprochés (0,4 s) sur un même ennemi s'additionnent et le nombre grossit. **Seul le critique a une couleur** (orange, avec « ! ») ; un coup qui tue est un peu plus gros. 48 nombres au maximum, les plus anciens cèdent leur place (`MAX_POPUPS`, `POPUP_*`). Avant l'étape 11, l'orange signalait 3 coups fusionnés et le doré un coup fatal, ce qui ressemblait à des critiques.
+- **Panneau de stats** : toutes les stats et la valeur du passif, en colonne à droite. Affiché pendant les choix (niveau, compétence, remplacement), sinon en maintenant `TAB`.
 - **Ennemi touché** : teinté en rouge pendant 0,12 s (`ENEMY_FLASH_TIME`).
 - Les rectangles vert, rouge et bleu sont des repères de débogage (sprite, hitbox, sol).
 
@@ -329,3 +334,4 @@ Rien de cette liste n'est dans le jeu.
 | 11 | Coups critiques, amélioration Precision, nombres de dégâts plus lisibles, badge et description du passif |
 | 12 | Icônes des compétences : flèche (Dash), tourbillon (Whirlwind), entailles (Flurry), ondes (Shockwave) |
 | 13 | Le mage (tir magique, passif Arcane Burst), écran de sélection des personnages |
+| 14 | Dash dans le sens de la flèche tenue ; vol de vie en part des dégâts (0,05 %, compétences comprises) ; armure (20 % pour l'épéiste) et amélioration Armor ; moins de critiques au départ (3 % et 8 %), Arcane Burst à 100 % ; panneau de stats |

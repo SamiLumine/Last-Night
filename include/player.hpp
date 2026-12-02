@@ -46,7 +46,7 @@ public:
     void Reset(const Character& c, Texture2D tex, Vector2 pos);
     void TakeDamage(float amount);
     void Heal(float amount);
-    void OnKill(); // triggers the passive
+    void OnHit(float dealt); // damage really dealt to an enemy, triggers the passive
 
     // Plays an attack or ability animation toward the given side
     void PlayAction(PlayerAnimState anim, bool left, float duration);

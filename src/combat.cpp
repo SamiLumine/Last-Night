@@ -81,6 +81,7 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
     bool crit = GetRandomValue(0, 999) < (int)(stats.critChance * 1000.0f);
     if (crit) damage *= stats.critDamage;
 
+    player.OnHit(std::min(damage, std::max(0.0f, enemy.health))); // overkill heals nothing
     enemy.health -= damage;
     enemy.flash = ENEMY_FLASH_TIME;
     AddPopup(combat, enemy, damage, enemy.health <= 0.0f, crit);
@@ -88,7 +89,6 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
     if (enemy.health <= 0.0f) {
         enemy.active = false;
         DropGem(combat, enemy.position);
-        player.OnKill();
     }
     return crit;
 }

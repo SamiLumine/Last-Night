@@ -11,7 +11,7 @@ enum class AttackClass {
 
 // Unique to each character
 enum class Passive {
-    LIFE_STEAL,  // each kill heals
+    LIFE_STEAL,  // every hit heals
     ARCANE_BURST // critical projectiles explode
 };
 
@@ -64,13 +64,13 @@ struct Character {
 constexpr int CHARACTER_COUNT = 2;
 extern const Character CHARACTERS[CHARACTER_COUNT];
 
-// Health healed by one kill with the life steal passive
-float LifeStealHeal(const Stats& stats);
-
-const char* PassiveDescription(const Character& character, const Stats& stats);
+const char* PassiveDescription(const Character& character);
 
 // Passive badge next to the health bar, with its description when the mouse hovers it
-void DrawPassive(const Character& character, const Stats& stats);
+void DrawPassive(const Character& character);
+
+// Every stat, in a narrow column on the right of the screen
+void DrawStatsPanel(const Character& character, const Stats& stats);
 
 // Character choice at launch. textures: one per character, in the order of CHARACTERS.
 void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT]);

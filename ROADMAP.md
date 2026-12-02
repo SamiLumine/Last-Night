@@ -24,7 +24,7 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 
 ## Notes de l'auteur (2 décembre 2026)
 - [x] Un passif unique par personnage, avec un **élément visuel** : badge à côté de la barre de vie, description au survol de la souris
-- [x] Mise à l'échelle du vol de vie : fixe par ennemi tué (il grandit avec la vitesse de destruction). Proportionnel aux PV max essayé puis écarté : parties sans fin avec Vitality
+- [x] Mise à l'échelle du vol de vie : d'abord fixe par ennemi tué, puis (étape 14) 0,05 % de tous les dégâts infligés, compétences comprises, sans plafond. Proportionnel aux PV max essayé puis écarté : parties sans fin avec Vitality
 - [x] « Coups critiques » observés : ce n'en était pas. L'orange signalait 3 coups fusionnés et le doré un coup fatal ; un « 40 orange » était un coup fatal en doré. Désormais, seul le vrai critique est coloré
 - [x] Vrais critiques : 5 % de chance, ×1,5 au départ, nouvelle amélioration **Precision** (+12 points de chance, plafonnée à 75 %, +25 points de dégâts)
 - [ ] Passifs liés aux critiques pour de futurs personnages (le tirage est centralisé dans `DamageEnemy`)
@@ -33,10 +33,17 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [x] Plusieurs personnages, choisis au lancement (touche `1` ou `2`) et après un game over (touche `C`)
 - [x] Structure `Character` : nom, classe, passif, feuille de sprite, stats de départ (`src/character.cpp`)
 - [x] Feuilles de sprite décrites par des données (`SpriteSheet` : taille d'image, échelle, hitbox, table d'animations)
-- [x] Épéiste : **vol de vie**, 0,3 PV par ennemi tué
+- [x] Épéiste : **vol de vie** (voir étape 14 pour sa forme actuelle)
 - [x] Mage, sprite [Wizard Pack](https://luizmelo.itch.io/wizard-pack) de LuizMelo (CC0, gratuit). Passif **Arcane Burst** : un projectile critique explose autour de sa cible
 - [x] Équilibré en simulation : même durée de survie que l'épéiste
-- [ ] **À essayer en jouant** : ressenti du mage, lisibilité des explosions
+- [x] Essayé en jouant (2 décembre 2026). Retours traités :
+  - Dash parfois dans le mauvais sens : il suivait le regard, verrouillé vers la cible de l'attaque automatique. Il suit maintenant la flèche tenue
+  - Vol de vie fixe, trop faible face au mage qui progresse avec Precision. Second retour : l'épéiste restait plus faible. Le vol de vie rend maintenant 0,05 % de tous les dégâts, compétences comprises, sans plafond (à la demande) ; l'épéiste a 20 % d'armure, et l'amélioration Armor (+10 points, 50 % au plus) est ouverte à tous. Un plafond de 2 PV/s a été essayé puis retiré à la demande
+  - Trop de critiques au départ : 3 % (épéiste) et 8 % (mage, contre 15 %), Precision +10 points ; Arcane Burst monte à 100 % pour compenser
+  - Stats invisibles : panneau de stats (TAB, et pendant les choix)
+- [ ] **À rejouer** pour valider ces réglages
+- [ ] Sans plafond, le vol de vie laisse 3 à 5 % de parties sans fin en simulation (0,1 % : 4 à 10 %). À surveiller en jouant
+- [ ] Armor reste un choix faible pour le robot (−5 % de survie à toujours la prendre, −9 % pour le mage). Plus fort (+15 ou +20 points, 60 %), il se cumule avec le vol de vie et rend jusqu'à 27 % des parties sans fin. Piste : un plafond commun esquive + armure, d'autres stats défensives pour une future classe tank
 - [ ] Le mage utilise les compétences de l'épéiste, qui frappent un cercle autour de lui : des compétences à distance lui iraient mieux
 - [ ] Style : le mage a des proportions plus réalistes que l'épéiste. Autres sprites CC0 du même auteur à garder en tête : [Huntress](https://luizmelo.itch.io/huntress), [Hero Knight](https://luizmelo.itch.io/hero-knight), [Martial Hero](https://luizmelo.itch.io/martial-hero), [Evil Wizard](https://luizmelo.itch.io/evil-wizard) (ennemi possible)
 
