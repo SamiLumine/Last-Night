@@ -20,6 +20,15 @@ struct Ability {
     bool            invulnerable;
 };
 
+enum class AbilityIcon {
+    DASH,
+    WHIRLWIND,
+    FLURRY,
+    SHOCKWAVE
+};
+
+static const AbilityIcon ICONS[] = { AbilityIcon::DASH, AbilityIcon::WHIRLWIND, AbilityIcon::FLURRY, AbilityIcon::SHOCKWAVE };
+
 static const Ability ABILITIES[] = {
     { "Dash",       "Rush forward, untouchable",   PlayerAnimState::DASH,    SKYBLUE, 20.0f, 4.0f,  0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  1100.0f, true  },
     { "Whirlwind",  "One heavy blow all around",   PlayerAnimState::ATTACK2, ORANGE,  30.0f, 5.0f,  0.35f, 1.00f, 210.0f, 2.0f, 700.0f,  0.0f,    false },
@@ -27,11 +36,44 @@ static const Ability ABILITIES[] = {
     { "Shockwave",  "Pushes everything far away",  PlayerAnimState::LANDING, VIOLET,  30.0f, 10.0f, 0.40f, 1.00f, 340.0f, 0.7f, 2200.0f, 0.0f,    true  },
 };
 static const int ABILITY_COUNT = (int)std::size(ABILITIES);
+static_assert(std::size(ICONS) == std::size(ABILITIES), "one icon per ability");
 static_assert(std::size(ABILITIES) >= UPGRADE_CHOICES, "not enough abilities to choose from");
 
 // Physical keys: A, Z and E on an AZERTY keyboard
 static const int  SLOT_KEYS[ABILITY_SLOTS]   = { KEY_Q, KEY_W, KEY_E };
 static const char* SLOT_LABELS[ABILITY_SLOTS] = { "A", "Z", "E" };
+
+// Drawn in a square of the given size centered on center. Triangles are counterclockwise, as Raylib requires.
+static void DrawAbilityIcon(int ability, Vector2 center, float size, bool enabled)
+{
+    Color color = enabled ? ABILITIES[ability].color : DARKGRAY;
+    auto at = [&](float px, float py) { return Vector2{ center.x + (px - 0.5f) * size, center.y + (py - 0.5f) * size }; };
+
+    switch (ICONS[ability]) {
+        case AbilityIcon::DASH:
+            DrawLineEx(at(0.10f, 0.30f), at(0.55f, 0.30f), size * 0.07f, color);
+            DrawLineEx(at(0.05f, 0.50f), at(0.55f, 0.50f), size * 0.07f, color);
+            DrawLineEx(at(0.10f, 0.70f), at(0.55f, 0.70f), size * 0.07f, color);
+            DrawTriangle(at(0.55f, 0.15f), at(0.55f, 0.85f), at(0.95f, 0.50f), color);
+            break;
+        case AbilityIcon::WHIRLWIND:
+            DrawRing(at(0.50f, 0.50f), size * 0.30f, size * 0.40f, 30.0f, 300.0f, 24, color);
+            DrawRing(at(0.50f, 0.50f), size * 0.12f, size * 0.20f, 210.0f, 480.0f, 16, color);
+            DrawTriangle(at(0.50f, 0.02f), at(0.68f, 0.22f), at(0.80f, 0.04f), color);
+            break;
+        case AbilityIcon::FLURRY:
+            for (int i = 0; i < 3; i++) {
+                float y = 0.20f + 0.25f * i;
+                DrawLineEx(at(0.15f, y + 0.12f), at(0.85f, y - 0.08f), size * 0.08f, color);
+            }
+            break;
+        case AbilityIcon::SHOCKWAVE:
+            DrawCircleV(at(0.50f, 0.50f), size * 0.12f, color);
+            DrawRing(at(0.50f, 0.50f), size * 0.22f, size * 0.28f, 0.0f, 360.0f, 24, color);
+            DrawRing(at(0.50f, 0.50f), size * 0.38f, size * 0.44f, 0.0f, 360.0f, 32, color);
+            break;
+    }
+}
 
 static Vector2 Center(const Player& player)
 {
@@ -131,7 +173,7 @@ void AbilitiesDrawHud(const Abilities& abilities, const Stats& stats)
             const Ability& ability = ABILITIES[slot.ability];
             bool affordable = stats.currentMana >= ability.manaCost;
 
-            DrawCircleV({ box.x + size / 2.0f, box.y + 30.0f }, 15.0f, affordable ? ability.color : DARKGRAY);
+            DrawAbilityIcon(slot.ability, { box.x + size / 2.0f, box.y + 30.0f }, 34.0f, affordable);
             DrawText(TextFormat("%d", slot.level), (int)box.x + 48, (int)box.y + 2, 20, WHITE);
             DrawText(ability.name, (int)(box.x + (size - MeasureText(ability.name, 10)) / 2.0f), (int)box.y + 51, 10, WHITE);
 
@@ -183,13 +225,13 @@ bool LearnAbility(Abilities& abilities, int ability)
     return false;
 }
 
-static Rectangle DrawMenuBox(int i, Color color)
+static Rectangle DrawMenuBox(int i, int ability)
 {
     Rectangle box = { (GetScreenWidth() - 640.0f) / 2.0f, 280.0f + i * 100.0f, 640.0f, 80.0f };
 
     DrawRectangleRec(box, Fade(DARKPURPLE, 0.85f));
     DrawRectangleLinesEx(box, 2.0f, WHITE);
-    DrawCircleV({ box.x + 44.0f, box.y + 40.0f }, 22.0f, color);
+    DrawAbilityIcon(ability, { box.x + 44.0f, box.y + 40.0f }, 52.0f, true);
     return box;
 }
 
@@ -206,7 +248,7 @@ void DrawAbilityMenu(const Run& run, const Abilities& abilities)
     for (int i = 0; i < UPGRADE_CHOICES; i++) {
         const Ability& ability = ABILITIES[run.choices[i]];
         const AbilitySlot* owned = FindAbility(abilities, run.choices[i]);
-        Rectangle box = DrawMenuBox(i, ability.color);
+        Rectangle box = DrawMenuBox(i, run.choices[i]);
 
         const char* title = owned ? TextFormat("[%d]  %s  level %d -> %d", i + 1, ability.name, owned->level, owned->level + 1) : TextFormat("[%d]  %s  (new)", i + 1, ability.name);
         DrawText(title, (int)box.x + 90, (int)box.y + 10, 30, WHITE);
@@ -220,7 +262,7 @@ void DrawReplaceMenu(const Run& run, const Abilities& abilities)
 
     for (int i = 0; i < ABILITY_SLOTS; i++) {
         const Ability& ability = ABILITIES[abilities.slots[i].ability];
-        Rectangle box = DrawMenuBox(i, ability.color);
+        Rectangle box = DrawMenuBox(i, abilities.slots[i].ability);
 
         DrawText(TextFormat("[%d]  %s  level %d", i + 1, ability.name, abilities.slots[i].level), (int)box.x + 90, (int)box.y + 10, 30, WHITE);
         DrawText(ability.description, (int)box.x + 90, (int)box.y + 48, 20, LIGHTGRAY);

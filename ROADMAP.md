@@ -5,7 +5,7 @@
 ## Reprendre ici
 Branches `melee` puis `crit-passive` (partie de `melee`), poussées sur GitHub et **pas encore fusionnées** dans `main`. Prochaines étapes :
 1. Choisir le sprite du personnage à distance et son passif, puis l'écran de sélection (section B).
-2. Vraies icônes de compétences, nouvelles compétences (section C).
+2. Nouvelles compétences (section C).
 3. Pull request `melee` vers `main`, quand elle est demandée.
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
@@ -44,7 +44,7 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [x] Mana, 3 emplacements A / Z / E, choix tous les 10 niveaux : apprendre, améliorer, remplacer
 - [x] 4 compétences : Dash, Whirlwind, Flurry, Shockwave (une ligne de tableau chacune dans `src/ability.cpp`)
 - [x] Ressenti et puissance validés en jouant (en simulation, elles ajoutent 6 à 13 % de survie)
-- [ ] Vraies icônes de compétences (cercles colorés pour l'instant)
+- [x] Icônes de compétences dessinées en code, comme celles des améliorations
 - [ ] D'autres compétences, sur le long terme. Les quatre actuelles frappent toutes un cercle : une compétence d'un autre genre (projectile, soin, invocation) demandera du code en plus
 - [ ] Vérifier les 60 FPS avec les compétences au plafond d'ennemis
 

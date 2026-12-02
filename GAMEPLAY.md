@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 11 (coups critiques et affichage du passif).
+Dernière mise à jour : étape 12 (icônes des compétences).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -159,7 +159,7 @@ Tous les 10 niveaux (`ABILITY_LEVELS`), après l'amélioration habituelle, 3 com
 
 ### Modèle pour une nouvelle compétence
 
-Une ligne à ajouter au tableau `ABILITIES` de `src/ability.cpp` (animation, couleur, mana, recharge, durée, intervalle, rayon, dégâts, recul, ruée, invulnérabilité), puis une ligne ci-dessus.
+Une ligne à ajouter au tableau `ABILITIES` de `src/ability.cpp` (animation, couleur, mana, recharge, durée, intervalle, rayon, dégâts, recul, ruée, invulnérabilité), son icône dans `ICONS` et `DrawAbilityIcon`, puis une ligne ci-dessus.
 
 ## Progression
 
@@ -266,7 +266,7 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 ## Monde et affichage
 
 - Sol plat et infini, caméra centrée sur le joueur horizontalement, décor à 7 couches en parallaxe.
-- **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements (niveau, recharge, gris si le mana manque). **En haut au centre** : chronomètre (mm:ss).
+- **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements : icône de la compétence (grise si le mana manque), niveau, recharge qui se vide. **En haut au centre** : chronomètre (mm:ss).
 - **Dégâts** : un nombre s'envole de chaque ennemi touché. Les coups rapprochés (0,4 s) sur un même ennemi s'additionnent et le nombre grossit. **Seul le critique a une couleur** (orange, avec « ! ») ; un coup qui tue est un peu plus gros. 48 nombres au maximum, les plus anciens cèdent leur place (`MAX_POPUPS`, `POPUP_*`). Avant l'étape 11, l'orange signalait 3 coups fusionnés et le doré un coup fatal, ce qui ressemblait à des critiques.
 - **Ennemi touché** : teinté en rouge pendant 0,12 s (`ENEMY_FLASH_TIME`).
 - Les rectangles vert, rouge et bleu sont des repères de débogage (sprite, hitbox, sol).
@@ -278,7 +278,7 @@ Rien de cette liste n'est dans le jeu.
 - **Équilibrage** : remesurer l'utilité de chaque amélioration avec les compétences.
 - **Personnages** : plusieurs personnages, classes mêlée et distance, un passif unique chacun.
 - **Joueur** : course avec Maj, animation de mort, nouveaux mouvements.
-- **Compétences** : beaucoup d'autres, de vraies icônes.
+- **Compétences** : beaucoup d'autres.
 - **Nouveaux mobs** : rapide et fragile, lent et résistant, tireur à distance.
 - Menus, sons, sauvegarde.
 
@@ -305,3 +305,4 @@ Rien de cette liste n'est dans le jeu.
 | 9 | Structure des personnages, vol de vie de l'épéiste |
 | 10 | Mana, 4 compétences actives, 3 emplacements, choix tous les 10 niveaux, Ability Haste |
 | 11 | Coups critiques, amélioration Precision, nombres de dégâts plus lisibles, badge et description du passif |
+| 12 | Icônes des compétences : flèche (Dash), tourbillon (Whirlwind), entailles (Flurry), ondes (Shockwave) |
