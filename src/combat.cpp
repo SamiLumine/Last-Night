@@ -45,7 +45,7 @@ static void DropGem(Combat& combat, Vector2 position)
     nearest->xp += ENEMY_XP;
 }
 
-static void AddPopup(Combat& combat, const Enemy& enemy, float damage, bool killed)
+static void AddPopup(Combat& combat, const Enemy& enemy, float damage, bool killed, bool crit)
 {
     Popup* slot = nullptr;
 
@@ -71,13 +71,18 @@ static void AddPopup(Combat& combat, const Enemy& enemy, float damage, bool kill
     slot->age = 0.0f;
     slot->hits++;
     slot->killed = killed;
+    slot->crit = slot->crit || crit;
 }
 
 void DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
 {
+    const Stats stats = player.getStats();
+    bool crit = GetRandomValue(0, 999) < (int)(stats.critChance * 1000.0f);
+    if (crit) damage *= stats.critDamage;
+
     enemy.health -= damage;
     enemy.flash = ENEMY_FLASH_TIME;
-    AddPopup(combat, enemy, damage, enemy.health <= 0.0f);
+    AddPopup(combat, enemy, damage, enemy.health <= 0.0f, crit);
 
     if (enemy.health <= 0.0f) {
         enemy.active = false;
@@ -178,6 +183,8 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
     }
 }
 
+static const Color CRIT_COLOR = { 255, 110, 30, 255 };
+
 void CombatDraw(const Combat& combat)
 {
     for (const Gem& gem : combat.gems) {
@@ -194,9 +201,11 @@ void CombatDraw(const Combat& combat)
     for (const Popup& popup : combat.popups) {
         if (!popup.active) continue;
 
-        const char* text = TextFormat("%.0f", popup.amount);
-        int fontSize = std::min(POPUP_FONT_MAX, POPUP_FONT_MIN + POPUP_FONT_STEP * (popup.hits - 1) + (popup.killed ? 2 * POPUP_FONT_STEP : 0));
-        Color color = popup.killed ? GOLD : (popup.hits > 2 ? ORANGE : WHITE);
+        // Only critical hits have a color: merged hits and kills just grow
+        const char* text = popup.crit ? TextFormat("%.0f!", popup.amount) : TextFormat("%.0f", popup.amount);
+        int bonus = (popup.killed ? 1 : 0) + (popup.crit ? 2 : 0);
+        int fontSize = std::min(POPUP_FONT_MAX, POPUP_FONT_MIN + POPUP_FONT_STEP * (popup.hits - 1 + bonus));
+        Color color = popup.crit ? CRIT_COLOR : WHITE;
         float alpha = 1.0f - popup.age / POPUP_LIFETIME;
         int x = (int)popup.position.x - MeasureText(text, fontSize) / 2;
         int y = (int)popup.position.y - fontSize;

@@ -27,6 +27,7 @@ struct Popup {
     float        age;    // seconds since the last hit
     int          hits;
     bool         killed;
+    bool         crit;   // at least one of the merged hits was critical
     bool         active;
 };
 

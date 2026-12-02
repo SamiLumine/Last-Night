@@ -86,7 +86,9 @@ int main()
         1.0f,
         PLAYER_MAX_MANA, PLAYER_MAX_MANA,
         PLAYER_MANA_REGEN,
-        1.0f
+        1.0f,
+        CRIT_CHANCE,
+        CRIT_DAMAGE
     };
 
     Player player(SWORDSMAN, PLAYER_START, {0.0f, 0.0f}, playerTexture, playerStats);
@@ -196,6 +198,7 @@ int main()
 
         DrawHealthBar(player.getStats());
         DrawXpBar(player);
+        DrawPassive(player.getCharacter(), player.getStats());
         DrawTakenUpgrades(run);
         AbilitiesDrawHud(abilities, player.getStats());
 

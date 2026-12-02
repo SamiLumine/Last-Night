@@ -29,7 +29,8 @@ enum class Icon {
     ARROWS,
     HEART,
     STAR,
-    ORB
+    ORB,
+    CROSSHAIR
 };
 
 struct Upgrade {
@@ -60,6 +61,9 @@ static const Upgrade UPGRADES[] = {
     { "Ability Haste", Icon::ORB, {
         { "ability speed", &Stats::abilityCooldown, UPGRADE_COOLDOWN, 0.0f, COOLDOWN_MIN, NO_LIMIT, Display::INVERSE },
         { "mana regen", &Stats::manaRegen, 1.0f, UPGRADE_MANA_REGEN, 0.0f, NO_LIMIT, Display::RATIO } }, true },
+    { "Precision", Icon::CROSSHAIR, {
+        { "crit chance", &Stats::critChance, 1.0f, UPGRADE_CRIT_CHANCE, 0.0f, CRIT_CHANCE_MAX, Display::PERCENT },
+        { "crit damage", &Stats::critDamage, 1.0f, UPGRADE_CRIT_DAMAGE, 0.0f, NO_LIMIT, Display::PERCENT } } },
 };
 static_assert(std::size(UPGRADES) == UPGRADE_COUNT, "UPGRADE_COUNT must match the table");
 
@@ -156,6 +160,13 @@ static void DrawIcon(Icon icon, float x, float y, float size)
         case Icon::ORB:
             DrawCircleV(at(0.50f, 0.50f), size * 0.40f, VIOLET);
             DrawCircleV(at(0.38f, 0.36f), size * 0.12f, WHITE);
+            break;
+        case Icon::CROSSHAIR:
+            DrawRing(at(0.50f, 0.50f), size * 0.26f, size * 0.36f, 0.0f, 360.0f, 24, ORANGE);
+            DrawLineEx(at(0.50f, 0.02f), at(0.50f, 0.30f), size * 0.08f, ORANGE);
+            DrawLineEx(at(0.50f, 0.70f), at(0.50f, 0.98f), size * 0.08f, ORANGE);
+            DrawLineEx(at(0.02f, 0.50f), at(0.30f, 0.50f), size * 0.08f, ORANGE);
+            DrawLineEx(at(0.70f, 0.50f), at(0.98f, 0.50f), size * 0.08f, ORANGE);
             break;
     }
 }

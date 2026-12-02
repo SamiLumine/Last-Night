@@ -3,7 +3,7 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Branche `melee`, poussée sur GitHub et **pas encore fusionnée** dans `main`. Prochaines étapes :
+Branches `melee` puis `crit-passive` (partie de `melee`), poussées sur GitHub et **pas encore fusionnées** dans `main`. Prochaines étapes :
 1. Choisir le sprite du personnage à distance et son passif, puis l'écran de sélection (section B).
 2. Vraies icônes de compétences, nouvelles compétences (section C).
 3. Pull request `melee` vers `main`, quand elle est demandée.
@@ -21,6 +21,13 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [x] Valeurs de dégâts qui s'affichent sur les mobs : effet gratifiant, mais ne doit pas noyer l'écran (pool fixe, regroupement des coups rapprochés sur un même ennemi)
 - [x] Améliorations affichées par **icônes** avec leur niveau, au lieu de longues lignes de pourcentages. Le détail chiffré reste dans le menu de niveau
 - [x] Haste séparée en **Attack Haste** (attaques automatiques, mêlée et distance) et **Ability Haste** (recharge et mana des compétences)
+
+## Notes de l'auteur (2 décembre 2026)
+- [x] Un passif unique par personnage, avec un **élément visuel** : badge à côté de la barre de vie, description au survol de la souris
+- [x] Mise à l'échelle du vol de vie : fixe par ennemi tué (il grandit avec la vitesse de destruction). Proportionnel aux PV max essayé puis écarté : parties sans fin avec Vitality
+- [x] « Coups critiques » observés : ce n'en était pas. L'orange signalait 3 coups fusionnés et le doré un coup fatal ; un « 40 orange » était un coup fatal en doré. Désormais, seul le vrai critique est coloré
+- [x] Vrais critiques : 5 % de chance, ×1,5 au départ, nouvelle amélioration **Precision** (+12 points de chance, plafonnée à 75 %, +25 points de dégâts)
+- [ ] Passifs liés aux critiques pour de futurs personnages (le tirage est centralisé dans `DamageEnemy`)
 
 ## B. Personnages
 - [ ] Plusieurs personnages, choisis au lancement. Première différence : la classe, **mêlée** ou **distance**
@@ -45,7 +52,7 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines de parties), puis confirmé en jouant. Objectifs :
 - aucune partie infinie ;
 - renoncer à n'importe quelle amélioration ne doit pas rapporter, et tout miser sur une seule doit coûter ;
-- survie médiane simulée avec l'épée : environ 5:20 / 5:10 / 4:05, compétences comprises (bon / moyen / faible).
+- survie médiane simulée avec l'épée : environ 5:05 / 4:40 / 4:00, compétences et critiques comprises (bon / moyen / faible).
 
 ## Plus tard
 - [ ] Nouveaux mobs : rapide et fragile, lent et résistant, tireur à distance (modèle de fiche dans `GAMEPLAY.md`)
@@ -56,7 +63,8 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 ## À vérifier ou corriger
 - [x] 60 FPS au plafond : remesuré, 59,97 avec 200 ennemis et 48 nombres de dégâts (hors à-coup ci-dessous)
 - [ ] Image isolée de 85 à 185 ms vers 30 s de jeu, cause inconnue : phase de dessin, avec ou sans ennemis, vue dès l'étape 3
-- [ ] Remesurer l'utilité des six améliorations avec les compétences et le vol de vie. Avant elles, Attack Haste était légèrement dispensable (+4 % sans elle)
+- [x] Utilité des sept améliorations remesurée avec compétences, vol de vie et critiques : de −13 % à +9 % de survie sans chacune
+- [ ] Ability Haste sort dispensable en simulation (+36 % sans elle), mais le robot lance ses compétences au hasard : à juger en jouant
 - [ ] Ennemis superposés quand le joueur est immobile
 - [ ] Pieds enfoncés de quelques pixels pendant une image à l'atterrissage
 - [ ] Gauche et droite ensemble : le joueur va à gauche

@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 10 (mana et compétences).
+Dernière mise à jour : étape 11 (coups critiques et affichage du passif).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -59,6 +59,10 @@ L'attaque de base est automatique, il n'y a pas de touche.
 |---|---|---|
 | Épéiste (Swordsman) | Mêlée | **Vol de vie** : chaque ennemi tué rend 0,3 PV (`LIFE_STEAL`) |
 
+Le passif est un badge à droite de la barre de vie ; sa description s'affiche quand la souris le survole.
+
+Le vol de vie est fixe par ennemi tué : il grandit avec la vitesse à laquelle on tue. Un soin proportionnel aux PV max a été essayé, puis écarté : combiné à Vitality, il rendait des parties sans fin en simulation.
+
 Chaque personnage a un passif unique. Un seul est jouable pour l'instant, il n'y a donc pas d'écran de sélection.
 
 ### Stats
@@ -73,6 +77,8 @@ Chaque personnage a un passif unique. Un seul est jouable pour l'instant, il n'y
 | Esquive | 0 % | `UPGRADE_DODGE` | Oui (maximum 80 %) |
 | Régénération | 0 PV/s | `UPGRADE_REGEN` | Oui |
 | Gain d'XP | 100 % | `UPGRADE_XP_GAIN` | Oui |
+| Chance de critique | 5 % | `CRIT_CHANCE` | Oui (maximum 75 %, `CRIT_CHANCE_MAX`) |
+| Dégâts critiques | 150 % | `CRIT_DAMAGE` | Oui |
 | Mana | 100 | `PLAYER_MAX_MANA` | Non |
 | Régénération de mana | 5 /s | `PLAYER_MANA_REGEN` | Oui |
 
@@ -86,6 +92,10 @@ Les soins viennent de l'amélioration Vitality et du vol de vie de l'épéiste.
 | Saut | Impulsion de 800 px/s, gravité 2000 px/s². Hauteur ≈ 153 px, durée ≈ 0,78 s. Pas de double saut. |
 | Coup d'épée automatique | Voir [Attaque](#attaque). |
 | Compétences | Voir [Compétences actives](#compétences-actives). |
+
+### Coups critiques
+
+Chaque coup, attaque de base ou compétence, a une chance d'être **critique** : ses dégâts sont alors multipliés par les dégâts critiques. Il s'affiche en orange, plus gros, suivi de « ! ».
 
 ### Subir des dégâts
 
@@ -182,12 +192,13 @@ L'XP en trop est conservée. Si elle suffit pour plusieurs niveaux, les choix s'
 | Vitality | +25 PV max (et soigne 25 PV), +0,4 PV/s | `UPGRADE_MAX_HEALTH`, `UPGRADE_REGEN` | Aucune |
 | Wisdom | +30 % d'XP, +50 px de ramassage | `UPGRADE_XP_GAIN`, `UPGRADE_PICKUP_RADIUS` | Aucune |
 | Ability Haste | Recharge × 0,88, soit environ +14 % de vitesse, +1,5 mana/s | `UPGRADE_COOLDOWN`, `UPGRADE_MANA_REGEN` | Recharge × 0,4 (`COOLDOWN_MIN`) |
+| Precision | +12 points de chance de critique, +25 points de dégâts critiques | `UPGRADE_CRIT_CHANCE`, `UPGRADE_CRIT_DAMAGE` | Chance 75 % |
 
 Ability Haste n'est proposée qu'à partir de la première compétence.
 
-À l'écran, chaque amélioration prise est une **icône** avec son niveau (épée, éclair, flèches, cœur, étoile, orbe). Le détail en pourcentage, par rapport au départ, n'apparaît que dans le menu de niveau.
+À l'écran, chaque amélioration prise est une **icône** avec son niveau (épée, éclair, flèches, cœur, étoile, orbe, viseur). Le détail en pourcentage, par rapport au départ, n'apparaît que dans le menu de niveau.
 
-Équilibrage (mesuré sur les cinq premières, avant le vol de vie, les compétences et Ability Haste) : en simulation, renoncer à une amélioration donne entre −22 % et +4 % de survie, et tout miser sur une seule entre −6 % et −37 %. **Varier paie.**
+Équilibrage (simulation, 7 améliorations, compétences et vol de vie compris) : renoncer à une amélioration change la survie de −13 % à +9 %, sauf Ability Haste (+36 % sans elle, mais le robot lance ses compétences au hasard : à vérifier en jouant). Tout miser sur une seule coûte de 8 à 18 %. **Varier paie.**
 
 Une amélioration arrivée à sa limite n'est plus proposée.
 
@@ -255,8 +266,8 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 ## Monde et affichage
 
 - Sol plat et infini, caméra centrée sur le joueur horizontalement, décor à 7 couches en parallaxe.
-- **En haut à gauche** : barre de PV, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements (niveau, recharge, gris si le mana manque). **En haut au centre** : chronomètre (mm:ss).
-- **Dégâts** : un nombre s'envole de chaque ennemi touché. Les coups rapprochés (0,4 s) sur un même ennemi s'additionnent et le nombre grossit ; blanc, orange à partir du 3ᵉ coup, doré et plus gros si le coup tue. 48 nombres au maximum, les plus anciens cèdent leur place (`MAX_POPUPS`, `POPUP_*`).
+- **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements (niveau, recharge, gris si le mana manque). **En haut au centre** : chronomètre (mm:ss).
+- **Dégâts** : un nombre s'envole de chaque ennemi touché. Les coups rapprochés (0,4 s) sur un même ennemi s'additionnent et le nombre grossit. **Seul le critique a une couleur** (orange, avec « ! ») ; un coup qui tue est un peu plus gros. 48 nombres au maximum, les plus anciens cèdent leur place (`MAX_POPUPS`, `POPUP_*`). Avant l'étape 11, l'orange signalait 3 coups fusionnés et le doré un coup fatal, ce qui ressemblait à des critiques.
 - **Ennemi touché** : teinté en rouge pendant 0,12 s (`ENEMY_FLASH_TIME`).
 - Les rectangles vert, rouge et bleu sont des repères de débogage (sprite, hitbox, sol).
 
@@ -293,3 +304,4 @@ Rien de cette liste n'est dans le jeu.
 | 8 | Ennemis touchés en rouge, nombres de dégâts, icônes d'améliorations, Haste renommée Attack Haste |
 | 9 | Structure des personnages, vol de vie de l'épéiste |
 | 10 | Mana, 4 compétences actives, 3 emplacements, choix tous les 10 niveaux, Ability Haste |
+| 11 | Coups critiques, amélioration Precision, nombres de dégâts plus lisibles, badge et description du passif |

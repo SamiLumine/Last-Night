@@ -64,7 +64,7 @@ void Player::Heal(float amount) {
 void Player::OnKill() {
     switch (character.passive) {
         case Passive::LIFE_STEAL:
-            if (isAlive()) Heal(LIFE_STEAL); // a hit taken in the same frame can be lethal
+            if (isAlive()) Heal(LifeStealHeal(getStats())); // a hit taken in the same frame can be lethal
             break;
     }
 }

@@ -121,6 +121,7 @@ public:
     void SpendMana(float amount);
     inline bool isFacingLeft() const { return facingLeft; }
     inline AttackClass getAttackClass() const { return character.attackClass; }
+    inline const Character& getCharacter() const { return character; }
 
     inline void AddXp(float amount) { xp += amount * getStats().xpGain; }
     inline float getXp() const { return xp; }

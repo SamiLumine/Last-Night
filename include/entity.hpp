@@ -18,6 +18,8 @@ struct Stats {
     float currentMana;
     float manaRegen;       // per second
     float abilityCooldown; // multiplier
+    float critChance;      // 0 to 1
+    float critDamage;      // damage multiplier
 };
 
 class Entity {
