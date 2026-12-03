@@ -33,6 +33,7 @@ static void SpawnEnemy(EnemyPool& pool, float cameraX, float maxY, float runTime
     slot->knockback = 0.0f;
     slot->flash = 0.0f;
     slot->health = ENEMY_HEALTH * exp2f(runTime / ENEMY_HEALTH_DOUBLING) * (1.0f + ENEMY_HEALTH_VARIATION * GetRandomValue(-100, 100) / 100.0f);
+    slot->armor = std::min(ENEMY_ARMOR_MAX, ENEMY_ARMOR_PER_MINUTE * runTime / 60.0f);
     slot->active = true;
 }
 

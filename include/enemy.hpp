@@ -10,6 +10,7 @@ struct Enemy {
     Vector2 aimOffset; // point aimed at, relative to the player center
     float   speed;
     float   health;
+    float   armor;     // share of the damage blocked
     float   knockback; // horizontal push, pixels per second
     float   flash;     // seconds of red tint left
     bool    active;

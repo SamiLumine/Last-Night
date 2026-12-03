@@ -3,10 +3,10 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Branches `melee`, puis `crit-passive`, puis `wizard` (chacune partie de la précédente), poussées sur GitHub et **pas encore fusionnées** dans `main`. Prochaines étapes :
-1. Essayer le mage en jouant (section B).
-2. Nouvelles compétences, dont des compétences propres au mage (section C).
-3. Pull request `melee` vers `main`, quand elle est demandée.
+Branches `melee`, puis `crit-passive`, `wizard` et `class-stats` (chacune partie de la précédente), poussées sur GitHub et **pas encore fusionnées** dans `main`. Prochaines étapes :
+1. Compétences propres au mage, à distance (section C), branche `wizard-spells`.
+2. Rejouer les deux héros après le patch d'équilibrage (section B).
+3. Pull request vers `main`, quand elle est demandée.
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
 
@@ -42,8 +42,15 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
   - Trop de critiques au départ : 3 % (épéiste) et 8 % (mage, contre 15 %), Precision +10 points ; Arcane Burst monte à 100 % pour compenser
   - Stats invisibles : panneau de stats (TAB, et pendant les choix)
 - [ ] **À rejouer** pour valider ces réglages
-- [ ] Sans plafond, le vol de vie laisse 3 à 5 % de parties sans fin en simulation (0,1 % : 4 à 10 %). À surveiller en jouant
+- [x] Patch d'équilibrage (étape 16) : vol de vie à 0,3 %, mage plus offensif (55 dégâts, 10 % de critique), croissance par niveau propre à chaque héros (épéiste : PV, armure ; mage : dégâts, critique), épéiste sans régénération, armure des monstres croissante (+10 points par minute, jusqu'à 70 %)
+- [ ] **À rejouer** : ressenti de la croissance et des monstres après 7 min
+- [ ] Vol de vie sans plafond : 4 % (robot moyen) et 20 % (robot faible) des parties de l'épéiste restent sans fin en simulation. À surveiller en jouant
+- [ ] Mini-boss et boss : l'armure des monstres plafonne déjà à 70 % ; leur donner plutôt des PV et des attaques propres, et peut-être une pénétration d'armure au joueur
+- [ ] Afficher la croissance par niveau quelque part (carte de sélection pleine)
+- [ ] Le soin du vol de vie ne se voit pas : quelques PV par sort, même sur un gros groupe. Piste : afficher le soin (chiffre vert cumulé au-dessus du joueur)
 - [ ] Armor reste un choix faible pour le robot (−5 % de survie à toujours la prendre, −9 % pour le mage). Plus fort (+15 ou +20 points, 60 %), il se cumule avec le vol de vie et rend jusqu'à 27 % des parties sans fin. Piste : un plafond commun esquive + armure, d'autres stats défensives pour une future classe tank
+- [x] Stats de départ propres à chaque héros (étape 15) : épéiste solide, mage rapide et mortel mais fragile. Une constante par stat et par héros (`SWORDSMAN_*`, `WIZARD_*`), profils affichés à la sélection. Une nouvelle classe = une ligne de `CHARACTERS` et son bloc de constantes
+- [ ] **À rejouer** : ressenti des deux profils
 - [ ] Le mage utilise les compétences de l'épéiste, qui frappent un cercle autour de lui : des compétences à distance lui iraient mieux
 - [ ] Style : le mage a des proportions plus réalistes que l'épéiste. Autres sprites CC0 du même auteur à garder en tête : [Huntress](https://luizmelo.itch.io/huntress), [Hero Knight](https://luizmelo.itch.io/hero-knight), [Martial Hero](https://luizmelo.itch.io/martial-hero), [Evil Wizard](https://luizmelo.itch.io/evil-wizard) (ennemi possible)
 

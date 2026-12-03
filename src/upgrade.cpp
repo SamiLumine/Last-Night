@@ -125,12 +125,13 @@ static const char* EffectText(const Effect& effect, const Stats& stats, const St
     }
 }
 
-static const char* UpgradeText(int upgrade, const Stats& stats, const Stats& base)
+static const char* UpgradeText(int upgrade, const Stats& stats, const Stats& base, bool canRegen)
 {
     const Effect* effects = UPGRADES[upgrade].effects;
     const char* text = EffectText(effects[0], stats, base);
+    bool second = effects[1].field && (canRegen || effects[1].field != &Stats::regen);
 
-    return effects[1].field ? TextFormat("%s, %s", text, EffectText(effects[1], stats, base)) : text;
+    return second ? TextFormat("%s, %s", text, EffectText(effects[1], stats, base)) : text;
 }
 
 // Icons are drawn in a 0..1 square. Triangles are listed counterclockwise, as Raylib requires.
@@ -197,7 +198,7 @@ void DrawTakenUpgrades(const Run& run)
     }
 }
 
-void DrawUpgradeMenu(const Run& run, const Stats& stats, const Stats& base)
+void DrawUpgradeMenu(const Run& run, const Stats& stats, const Stats& base, bool canRegen)
 {
     const float width = 640.0f;
     const float height = 80.0f;
@@ -216,6 +217,6 @@ void DrawUpgradeMenu(const Run& run, const Stats& stats, const Stats& base)
         DrawText(TextFormat("[%d]  %s %d", i + 1, UPGRADES[choice].label, run.taken[choice] + 1), (int)x + 90, (int)box.y + 10, 30, WHITE);
 
         // Total once taken
-        DrawText(UpgradeText(choice, ApplyUpgrade(choice, stats), base), (int)x + 90, (int)box.y + 48, 20, LIGHTGRAY);
+        DrawText(UpgradeText(choice, ApplyUpgrade(choice, stats), base, canRegen), (int)x + 90, (int)box.y + 48, 20, LIGHTGRAY);
     }
 }

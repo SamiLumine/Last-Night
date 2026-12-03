@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 14 (Dash, vol de vie en part des dégâts, armure et amélioration Armor, critiques, panneau de stats).
+Dernière mise à jour : étape 16 (croissance par niveau, armure des monstres, épéiste sans régénération).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -60,40 +60,58 @@ L'attaque de base est automatique, il n'y a pas de touche.
 
 | Personnage | Classe | Passif |
 |---|---|---|
-| Épéiste (Swordsman) | Mêlée | **Vol de vie** : chaque coup, compétences comprises, rend 0,05 % des dégâts infligés (`LIFE_STEAL`), sans plafond. Les dégâts au-delà des PV restants de l'ennemi ne comptent pas. **Armure** de départ : 20 % (`SWORDSMAN_ARMOR`) |
+| Épéiste (Swordsman) | Mêlée | **Vol de vie** : chaque coup, compétences comprises, rend 0,3 % des dégâts infligés (`LIFE_STEAL`), sans plafond. Les dégâts comptent en entier, même au-delà des PV restants de l'ennemi : un sort ou un coup d'épée qui touche un groupe soigne pour chaque ennemi touché. **Armure** de départ : 20 % (`SWORDSMAN_ARMOR`). **Contrepartie : aucune régénération de vie**, même avec Vitality (`canRegen` dans `CHARACTERS`) : ses soins ne viennent que du vol de vie |
 | Mage (Wizard) | Distance | **Arcane Burst** : un projectile critique explose et inflige 100 % des dégâts aux ennemis à moins de 110 px de sa cible (`ARCANE_BURST_DAMAGE`, `ARCANE_BURST_RADIUS`). Une explosion ne déclenche pas d'autre explosion |
 
 Le personnage se choisit au lancement (touche `1` ou `2`) et après un game over (touche `C`).
 
 Le passif est un badge à droite de la barre de vie ; sa description s'affiche quand la souris le survole.
 
-Le vol de vie grandit avec les dégâts, le nombre d'ennemis touchés et les compétences. Il est minuscule parce qu'il n'a pas de plafond : en fin de partie, les niveaux s'enchaînent, les dégâts du joueur explosent, et le soin avec eux. En simulation, 0,1 % rendait 4 à 10 % des parties sans fin, 0,05 % en rend 3 à 5 %. Écartés aussi : un soin proportionnel aux PV max (avec Vitality) et un plafond en PV par seconde.
+Le vol de vie grandit avec les dégâts, le nombre d'ennemis touchés et les compétences. Il n'a pas de plafond : en fin de partie, les niveaux s'enchaînent, les dégâts du joueur explosent, et le soin avec eux. Il compte les dégâts **après l'armure des monstres** (voir [Mobs](#mobs)), qui le freine en fin de partie. En simulation, 4 % (robot moyen) et 20 % (robot faible) des parties de l'épéiste deviennent sans fin. Écartés : un soin proportionnel aux PV max (avec Vitality) et un plafond en PV par seconde.
 
 Chaque personnage a un passif unique.
 
-**Différences de départ du mage** : 40 dégâts par tir, un tir toutes les 0,3 s, 8 % de critique (`WIZARD_DAMAGE`, `WIZARD_ATTACK_INTERVAL`, `WIZARD_CRIT_CHANCE`). Pas d'armure. Le reste est identique à l'épéiste. Survie simulée (médiane) : épéiste 4:58 / 4:07 / 3:19, mage 4:12 / 3:57 / 3:36 (bon / moyen / faible). 3 à 5 % des parties de l'épéiste atteignent la limite de 15 min.
+**Chaque héros a son profil de départ et sa croissance**, propres à lui et non à sa classe d'attaque : une future classe de mêlée pourra être fragile, une classe à distance solide. L'épéiste est **solide et posé** (plus de PV, armure) et devient plus robuste à chaque niveau ; le mage est **rapide et mortel, mais fragile** (moins de PV, plus de dégâts, de vitesse, d'esquive et de critique) et devient plus meurtrier. Les profils de départ s'affichent sur les cartes de sélection. Survie simulée (médiane) : épéiste 4:43 / 4:16 / 3:34, mage 4:53 / 4:39 / 4:14 (bon / moyen / faible).
 
 ### Stats
 
-Valeurs de l'épéiste (voir plus haut les différences du mage).
+Constantes `SWORDSMAN_*` et `WIZARD_*` dans `config.hpp`, une par stat et par héros.
+
+| Stat | Épéiste | Mage | Améliorable |
+|---|---|---|---|
+| PV max | 120 | 70 | Oui |
+| Vitesse | 300 px/s | 330 px/s | Oui |
+| Dégâts par coup | 40 | 55 | Oui |
+| Vitesse d'attaque | 3,57 coups/s (0,28 s) | 3,33 tirs/s (0,3 s) | Oui (maximum 10 par seconde) |
+| Esquive | 0 % | 10 % | Oui (maximum 80 %) |
+| Armure | 20 % | 0 % | Oui (maximum 50 %) |
+| Régénération | Jamais (même avec Vitality) | 0 PV/s | Oui, sauf l'épéiste |
+| Chance de critique | 3 % | 10 % | Oui (maximum 75 %, `CRIT_CHANCE_MAX`) |
+
+**Croissance à chaque niveau**, en plus de l'amélioration choisie (constantes `*_GROWTH_*`) :
+
+| Stat | Épéiste | Mage |
+|---|---|---|
+| PV max (et soigne d'autant) | +3 | +1 |
+| Armure | +0,5 point (dans la limite de 50 %) | 0 |
+| Dégâts | +1 | +2 |
+| Chance de critique | 0 | +0,3 point (dans la limite de 75 %) |
+
+Au niveau 20 : épéiste 177 PV, 29,5 % d'armure, 59 dégâts ; mage 89 PV, 93 dégâts, 15,7 % de critique, avant améliorations. Sans l'armure des monstres, cette croissance rendait 20 à 80 % des parties sans fin, mage compris.
+
+Communes à tous les héros :
 
 | Stat | Départ | Constante | Améliorable |
 |---|---|---|---|
-| PV max | 100 | `PLAYER_MAX_HEALTH` | Oui |
-| Vitesse | 300 px/s | `PLAYER_SPEED` | Oui |
-| Dégâts par coup | 40 | `PLAYER_DAMAGE` | Oui |
-| Vitesse d'attaque | 3,57 coups/s (un coup toutes les 0,28 s) | `ATTACK_INTERVAL` | Oui (maximum 10 coups/s) |
 | Rayon de ramassage | 90 px | `PICKUP_RADIUS` | Oui |
-| Esquive | 0 % | `UPGRADE_DODGE` | Oui (maximum 80 %) |
-| Armure | 20 % (mage : 0 %) | `SWORDSMAN_ARMOR` | Oui (maximum 50 %) |
-| Régénération | 0 PV/s | `UPGRADE_REGEN` | Oui |
-| Gain d'XP | 100 % | `UPGRADE_XP_GAIN` | Oui |
-| Chance de critique | 3 % | `CRIT_CHANCE` | Oui (maximum 75 %, `CRIT_CHANCE_MAX`) |
+| Gain d'XP | 100 % | | Oui |
 | Dégâts critiques | 150 % | `CRIT_DAMAGE` | Oui |
 | Mana | 100 | `PLAYER_MAX_MANA` | Non |
 | Régénération de mana | 5 /s | `PLAYER_MANA_REGEN` | Oui |
 
-Les soins viennent de l'amélioration Vitality et du vol de vie de l'épéiste.
+Une régénération de départ pour l'épéiste (0,5 PV/s) a été essayée : avec le vol de vie, jusqu'à 37 % des parties devenaient sans fin. Une vitesse plus basse (280) avait le même effet : le robot restait plus longtemps dans la foule.
+
+Les soins viennent de l'amélioration Vitality (sauf pour l'épéiste) et du vol de vie de l'épéiste. Pour l'épéiste, le menu de niveau n'affiche pas la régénération de Vitality, et le panneau de stats affiche « none ».
 
 ### Moveset actuel
 
@@ -214,7 +232,7 @@ L'XP en trop est conservée. Si elle suffit pour plusieurs niveaux, les choix s'
 | Strength | +25 % de dégâts (+10) | `UPGRADE_DAMAGE` | Aucune |
 | Attack Haste | Vitesse d'attaque ÷ 0,91, soit environ +10 % | `UPGRADE_ATTACK_FACTOR` | 10 coups/s, atteint à la 11ᵉ |
 | Agility | +5 % de vitesse, +20 points d'esquive | `UPGRADE_SPEED`, `UPGRADE_DODGE` | Esquive 80 % (`DODGE_MAX`), vitesse sans limite |
-| Vitality | +25 PV max (et soigne 25 PV), +0,4 PV/s | `UPGRADE_MAX_HEALTH`, `UPGRADE_REGEN` | Aucune |
+| Vitality | +25 PV max (et soigne 25 PV), +0,4 PV/s (sans effet pour l’épéiste, qui ne régénère pas) | `UPGRADE_MAX_HEALTH`, `UPGRADE_REGEN` | Aucune |
 | Wisdom | +30 % d'XP, +50 px de ramassage | `UPGRADE_XP_GAIN`, `UPGRADE_PICKUP_RADIUS` | Aucune |
 | Ability Haste | Recharge × 0,88, soit environ +14 % de vitesse, +1,5 mana/s | `UPGRADE_COOLDOWN`, `UPGRADE_MANA_REGEN` | Recharge × 0,4 (`COOLDOWN_MIN`) |
 | Precision | +10 points de chance de critique, +25 points de dégâts critiques | `UPGRADE_CRIT_CHANCE`, `UPGRADE_CRIT_DAMAGE` | Chance 75 % |
@@ -237,6 +255,7 @@ Une amélioration arrivée à sa limite n'est plus proposée.
 | Stat | Valeur | Constante |
 |---|---|---|
 | PV à l'apparition | 50 ± 30 %, doublés toutes les 110 s de partie | `ENEMY_HEALTH`, `ENEMY_HEALTH_VARIATION`, `ENEMY_HEALTH_DOUBLING` |
+| Armure | +10 points par minute de partie à l'apparition, jusqu'à 70 % (atteint à 7 min) | `ENEMY_ARMOR_PER_MINUTE`, `ENEMY_ARMOR_MAX` |
 | Dégâts au contact | 10, doublés toutes les 240 s de partie | `ENEMY_DAMAGE`, `ENEMY_DAMAGE_DOUBLING` |
 | Vitesse | 98 à 182 px/s (140 ± 30 %) | `ENEMY_SPEED`, `ENEMY_SPEED_VARIATION` |
 | Hitbox | Cercle de 20 px | `ENEMY_RADIUS` |
@@ -247,6 +266,8 @@ Une amélioration arrivée à sa limite n'est plus proposée.
 - **Point visé** : chaque chauve-souris vise un point légèrement décalé (± 40 px, `ENEMY_AIM_SPREAD`), pour ne pas toutes s'empiler au même endroit.
 - **Contact** : blesse le joueur tant qu'elle le touche, sans mourir.
 - **Limites** : ne descend pas sous le sol, n'a pas d'attaque à distance, n'est repoussée que par l'épée.
+
+L'armure réduit tous les dégâts reçus, coups critiques, compétences et explosions comprises, et donc aussi le vol de vie de l'épéiste. Les chiffres de dégâts affichés sont ceux après l'armure. Montée prudente : de futurs mini-boss et boss s'ajouteront aux chauves-souris.
 
 **Conseil de jeu** : même la plus rapide est plus lente que le joueur. Fuir est toujours possible, mais sans ramasser les cristaux on ne progresse pas.
 
@@ -335,3 +356,5 @@ Rien de cette liste n'est dans le jeu.
 | 12 | Icônes des compétences : flèche (Dash), tourbillon (Whirlwind), entailles (Flurry), ondes (Shockwave) |
 | 13 | Le mage (tir magique, passif Arcane Burst), écran de sélection des personnages |
 | 14 | Dash dans le sens de la flèche tenue ; vol de vie en part des dégâts (0,05 %, compétences comprises) ; armure (20 % pour l'épéiste) et amélioration Armor ; moins de critiques au départ (3 % et 8 %), Arcane Burst à 100 % ; panneau de stats |
+| 15 | Stats de départ propres à chaque héros : épéiste solide (120 PV, 20 % d'armure), mage rapide et mortel mais fragile (70 PV, 50 dégâts, vitesse 330, 10 % d'esquive) ; profils sur les cartes de sélection ; vol de vie sur la totalité des dégâts |
+| 16 | Croissance par niveau propre à chaque héros ; épéiste sans régénération ; vol de vie à 0,3 % ; mage plus offensif (55 dégâts, 10 % de critique) ; armure des monstres, +10 points par minute jusqu'à 70 % |

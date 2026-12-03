@@ -203,7 +203,7 @@ int main()
         int seconds = (int)run.time;
         DrawTextCentered(TextFormat("%02d:%02d", seconds / 60, seconds % 60), 20, 40, WHITE);
 
-        if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats(), player.getCharacter().base);
+        if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats(), player.getCharacter().base, player.getCharacter().canRegen);
         if (run.phase == RunPhase::SELECT) DrawCharacterSelect(characterTextures);
         if (run.phase == RunPhase::ABILITY) DrawAbilityMenu(run, abilities);
         if (run.phase == RunPhase::REPLACE) DrawReplaceMenu(run, abilities);

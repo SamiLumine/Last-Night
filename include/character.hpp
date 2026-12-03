@@ -51,6 +51,14 @@ struct SpriteSheet {
     Animation   animations[(int)PlayerAnimState::COUNT]; // in the order of PlayerAnimState
 };
 
+// Added to the stats at each level up, so that every hero grows its own way
+struct Growth {
+    float maxHealth;
+    float armor;
+    float attackDamage;
+    float critChance;
+};
+
 struct Character {
     const char*        name;
     const char*        className;
@@ -59,6 +67,8 @@ struct Character {
     const char*        passiveName;
     const SpriteSheet* sprite;
     Stats              base;
+    Growth             growth;
+    bool               canRegen; // false: no health regeneration at all, Vitality included
 };
 
 constexpr int CHARACTER_COUNT = 2;

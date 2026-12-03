@@ -13,4 +13,5 @@ Stats ApplyUpgrade(int upgrade, Stats stats);
 // Icons of the upgrades chosen so far, with their level
 void DrawTakenUpgrades(const Run& run);
 
-void DrawUpgradeMenu(const Run& run, const Stats& stats, const Stats& base);
+// canRegen: false hides the health regeneration, which the hero never gets
+void DrawUpgradeMenu(const Run& run, const Stats& stats, const Stats& base, bool canRegen);

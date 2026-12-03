@@ -2,28 +2,48 @@
 
 // Every balance constant of the game lives here.
 
-// Player
-constexpr float PLAYER_MAX_HEALTH = 100.0f;
-constexpr float PLAYER_SPEED      = 300.0f; // pixels per second
-constexpr float PLAYER_DAMAGE     = 40.0f;
-constexpr float ATTACK_INTERVAL   = 0.28f;  // seconds between two shots
+// Player, shared by every hero
 constexpr float PICKUP_RADIUS     = 90.0f;
-constexpr float LIFE_STEAL        = 0.0005f; // share of every damage dealt healed back, spells included. Passive of the swordsman.
-                                            // No cap, so it stays tiny: at 0.1 %, 4 to 10 % of simulated runs never ended
-constexpr float SWORDSMAN_ARMOR   = 0.2f;   // share of the damage blocked: melee heroes fight up close
-constexpr float CRIT_CHANCE       = 0.03f;  // base chance of a critical hit
-constexpr float WIZARD_DAMAGE          = 40.0f;
-constexpr float WIZARD_ATTACK_INTERVAL = 0.3f;
-constexpr float WIZARD_CRIT_CHANCE     = 0.08f;
-constexpr float WIZARD_CAST_TIME       = 0.3f;  // seconds, the cast animation of a bolt
-constexpr float ARCANE_BURST_DAMAGE    = 1.0f;  // ratio of the attack damage, passive of the wizard
-constexpr float ARCANE_BURST_RADIUS    = 110.0f;
-constexpr float ARCANE_BURST_TIME      = 0.25f; // seconds, drawing only
 constexpr float CRIT_DAMAGE       = 1.5f;   // base damage multiplier of a critical hit
 constexpr float INVULN_TIME       = 0.5f; // seconds without damage after a hit
 constexpr float BLINK_PERIOD      = 0.1f; // seconds, sprite hidden half of the period
 
-static_assert(PLAYER_MAX_HEALTH > 0.0f, "the player must start alive");
+// Base stats of each hero: its own profile, not tied to melee or ranged.
+// Swordsman: sturdy and steady
+constexpr float SWORDSMAN_MAX_HEALTH     = 120.0f;
+constexpr float SWORDSMAN_SPEED          = 300.0f; // pixels per second
+constexpr float SWORDSMAN_DODGE          = 0.0f;   // chance to ignore a hit
+constexpr float SWORDSMAN_DAMAGE         = 40.0f;
+constexpr float SWORDSMAN_ATTACK_INTERVAL = 0.28f; // seconds between two attacks
+constexpr float SWORDSMAN_REGEN          = 0.0f;   // health per second. More fed the life steal loop: endless runs
+constexpr float SWORDSMAN_CRIT_CHANCE    = 0.03f;
+constexpr float SWORDSMAN_ARMOR          = 0.2f;   // share of the damage blocked
+// Added at each level up: the swordsman grows sturdier
+constexpr float SWORDSMAN_GROWTH_HEALTH  = 3.0f;
+constexpr float SWORDSMAN_GROWTH_ARMOR   = 0.005f;
+constexpr float SWORDSMAN_GROWTH_DAMAGE  = 1.0f;
+constexpr float SWORDSMAN_GROWTH_CRIT    = 0.0f;
+constexpr float LIFE_STEAL        = 0.003f; // share of every damage dealt healed back, spells included. Passive of the swordsman.
+                                            // No cap: with the enemy armor, 4 to 20 % of simulated runs of weaker bots never end
+// Wizard: quick and deadly, but fragile
+constexpr float WIZARD_MAX_HEALTH        = 70.0f;
+constexpr float WIZARD_SPEED             = 330.0f;
+constexpr float WIZARD_DODGE             = 0.1f;
+constexpr float WIZARD_DAMAGE            = 55.0f;
+constexpr float WIZARD_ATTACK_INTERVAL   = 0.3f;
+constexpr float WIZARD_REGEN             = 0.0f;
+constexpr float WIZARD_CRIT_CHANCE       = 0.1f;
+constexpr float WIZARD_ARMOR             = 0.0f;
+// Added at each level up: the wizard grows deadlier
+constexpr float WIZARD_GROWTH_HEALTH     = 1.0f;
+constexpr float WIZARD_GROWTH_ARMOR      = 0.0f;
+constexpr float WIZARD_GROWTH_DAMAGE     = 2.0f;
+constexpr float WIZARD_GROWTH_CRIT       = 0.003f;
+constexpr float WIZARD_CAST_TIME       = 0.3f;  // seconds, the cast animation of a bolt
+constexpr float ARCANE_BURST_DAMAGE    = 1.0f;  // ratio of the attack damage, passive of the wizard
+constexpr float ARCANE_BURST_RADIUS    = 110.0f;
+constexpr float ARCANE_BURST_TIME      = 0.25f; // seconds, drawing only
+static_assert(SWORDSMAN_MAX_HEALTH > 0.0f && WIZARD_MAX_HEALTH > 0.0f, "every hero must start alive");
 static_assert(BLINK_PERIOD > 0.0f && BLINK_PERIOD <= INVULN_TIME, "the blink must fit in the invulnerability");
 
 // Enemies
@@ -37,6 +57,8 @@ constexpr float ENEMY_HEALTH          = 50.0f;
 constexpr float ENEMY_HEALTH_DOUBLING  = 110.0f; // seconds of run to double the health of new enemies
 constexpr float ENEMY_DAMAGE_DOUBLING  = 240.0f; // same, for the contact damage
 constexpr float ENEMY_HEALTH_VARIATION = 0.3f;  // +/- this ratio, so that any damage increase matters
+constexpr float ENEMY_ARMOR_PER_MINUTE = 0.1f;  // share of the damage blocked by new enemies, per minute of run
+constexpr float ENEMY_ARMOR_MAX        = 0.7f;  // reached at 7 min. Less let the life steal of the swordsman make runs endless
 constexpr int   ENEMY_XP              = 1;
 constexpr float ENEMY_FLASH_TIME       = 0.12f;   // seconds in red after a hit
 constexpr float ENEMY_DESPAWN_DISTANCE = 1500.0f; // farther enemies are recycled
@@ -71,7 +93,7 @@ constexpr float GEM_RADIUS          = 10.0f;
 constexpr float GEM_FALL_SPEED      = 300.0f;
 
 static_assert(MAX_PROJECTILES * ATTACK_INTERVAL_MIN > PROJECTILE_LIFETIME, "the projectile pool can run out");
-static_assert(ATTACK_INTERVAL >= ATTACK_INTERVAL_MIN, "invalid attack interval");
+static_assert(SWORDSMAN_ATTACK_INTERVAL >= ATTACK_INTERVAL_MIN && WIZARD_ATTACK_INTERVAL >= ATTACK_INTERVAL_MIN, "invalid attack interval");
 
 // Mana and abilities
 constexpr float PLAYER_MAX_MANA     = 100.0f;

@@ -80,8 +80,9 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
     const Stats stats = player.getStats();
     bool crit = GetRandomValue(0, 999) < (int)(stats.critChance * 1000.0f);
     if (crit) damage *= stats.critDamage;
+    damage *= 1.0f - enemy.armor; // before the life steal: it heals what really lands
 
-    player.OnHit(std::min(damage, std::max(0.0f, enemy.health))); // overkill heals nothing
+    player.OnHit(damage); // the whole damage counts, overkill included
     enemy.health -= damage;
     enemy.flash = ENEMY_FLASH_TIME;
     AddPopup(combat, enemy, damage, enemy.health <= 0.0f, crit);

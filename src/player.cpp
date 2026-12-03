@@ -91,6 +91,13 @@ int Player::XpForNextLevel() const {
 void Player::LevelUp(Stats upgraded) {
     xp -= XpForNextLevel();
     level++;
+
+    const Growth& growth = character.growth;
+    upgraded.maxHealth += growth.maxHealth;
+    upgraded.currentHealth += growth.maxHealth;
+    upgraded.armor = std::min(ARMOR_MAX, upgraded.armor + growth.armor);
+    upgraded.attackDamage += growth.attackDamage;
+    upgraded.critChance = std::min(CRIT_CHANCE_MAX, upgraded.critChance + growth.critChance);
     setStats(upgraded);
 }
 
@@ -99,7 +106,7 @@ void Player::Update(const World& world, float dt) {
     actionTimer = std::max(0.0f, actionTimer - dt);
     dashTimer = std::max(0.0f, dashTimer - dt);
 
-    Heal(getStats().regen * dt);
+    if (character.canRegen) Heal(getStats().regen * dt);
 
     Stats s = getStats();
     s.currentMana = std::min(s.maxMana, s.currentMana + s.manaRegen * dt);

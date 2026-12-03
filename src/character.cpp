@@ -21,18 +21,20 @@ static const SpriteSheet WIZARD_SHEET = {
 // maxMana, currentMana, manaRegen, abilityCooldown, critChance, critDamage, armor
 const Character CHARACTERS[CHARACTER_COUNT] = {
     { "Swordsman", "Melee", AttackClass::MELEE, Passive::LIFE_STEAL, "Life Steal", &SWORDSMAN_SHEET,
-      { PLAYER_MAX_HEALTH, PLAYER_MAX_HEALTH, PLAYER_SPEED, 0.0f, PLAYER_DAMAGE, ATTACK_INTERVAL, PICKUP_RADIUS, 0.0f, 1.0f,
-        PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, CRIT_CHANCE, CRIT_DAMAGE, SWORDSMAN_ARMOR } },
+      { SWORDSMAN_MAX_HEALTH, SWORDSMAN_MAX_HEALTH, SWORDSMAN_SPEED, SWORDSMAN_DODGE, SWORDSMAN_DAMAGE, SWORDSMAN_ATTACK_INTERVAL, PICKUP_RADIUS, SWORDSMAN_REGEN, 1.0f,
+        PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, SWORDSMAN_CRIT_CHANCE, CRIT_DAMAGE, SWORDSMAN_ARMOR },
+      { SWORDSMAN_GROWTH_HEALTH, SWORDSMAN_GROWTH_ARMOR, SWORDSMAN_GROWTH_DAMAGE, SWORDSMAN_GROWTH_CRIT }, false },
     { "Wizard", "Ranged", AttackClass::RANGED, Passive::ARCANE_BURST, "Arcane Burst", &WIZARD_SHEET,
-      { PLAYER_MAX_HEALTH, PLAYER_MAX_HEALTH, PLAYER_SPEED, 0.0f, WIZARD_DAMAGE, WIZARD_ATTACK_INTERVAL, PICKUP_RADIUS, 0.0f, 1.0f,
-        PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, WIZARD_CRIT_CHANCE, CRIT_DAMAGE, 0.0f } },
+      { WIZARD_MAX_HEALTH, WIZARD_MAX_HEALTH, WIZARD_SPEED, WIZARD_DODGE, WIZARD_DAMAGE, WIZARD_ATTACK_INTERVAL, PICKUP_RADIUS, WIZARD_REGEN, 1.0f,
+        PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, WIZARD_CRIT_CHANCE, CRIT_DAMAGE, WIZARD_ARMOR },
+      { WIZARD_GROWTH_HEALTH, WIZARD_GROWTH_ARMOR, WIZARD_GROWTH_DAMAGE, WIZARD_GROWTH_CRIT }, true },
 };
 
 const char* PassiveDescription(const Character& character)
 {
     switch (character.passive) {
         case Passive::LIFE_STEAL:
-            return TextFormat("Every hit, spells included, heals %.2f%% of the damage dealt.", LIFE_STEAL * 100.0f);
+            return TextFormat("Hits and spells heal %.2f%% of their damage.%s", LIFE_STEAL * 100.0f, character.canRegen ? "" : " No natural regen.");
         case Passive::ARCANE_BURST:
             return TextFormat("Critical bolts explode: %.0f%% damage to enemies nearby.", ARCANE_BURST_DAMAGE * 100.0f);
     }
@@ -117,6 +119,10 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT])
         DrawRectangle((int)card.x + 16, (int)card.y + 318, (int)width - 32, 1, Fade(WHITE, 0.4f));
         DrawText(TextFormat("%.*s", split, text), (int)card.x + 20, (int)card.y + 330, 20, WHITE);
         if (split < length) DrawText(text + split + 1, (int)card.x + 20, (int)card.y + 356, 20, WHITE);
+
+        const Stats& base = character.base;
+        DrawText(TextFormat("Health %.0f   Damage %.0f   Speed %.0f", base.maxHealth, base.attackDamage, base.speed), (int)card.x + 20, (int)card.y + 386, 18, LIGHTGRAY);
+        DrawText(TextFormat("Armor %.0f%%   Dodge %.0f%%   Crit %.0f%%", base.armor * 100.0f, base.dodge * 100.0f, base.critChance * 100.0f), (int)card.x + 20, (int)card.y + 406, 18, LIGHTGRAY);
     }
 
     DrawText("Press 1 or 2", (GetScreenWidth() - MeasureText("Press 1 or 2", 24)) / 2, 620, 24, LIGHTGRAY);
@@ -150,7 +156,7 @@ void DrawStatsPanel(const Character& character, const Stats& stats)
     line("Dodge", TextFormat("%.0f%%", stats.dodge * 100.0f));
     line("Armor", TextFormat("%.0f%%", stats.armor * 100.0f));
     line("Max health", TextFormat("%.0f", stats.maxHealth));
-    line("Health/s", TextFormat("%.1f", stats.regen));
+    line("Health/s", character.canRegen ? TextFormat("%.1f", stats.regen) : "none");
     line("Experience", TextFormat("%.0f%%", stats.xpGain * 100.0f));
     line("Pickup range", TextFormat("%.0f", stats.pickupRadius));
     line("Mana/s", TextFormat("%.1f", stats.manaRegen));
