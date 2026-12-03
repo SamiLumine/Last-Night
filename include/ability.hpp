@@ -1,0 +1,44 @@
+#pragma once
+
+#include "combat.hpp"
+#include "config.hpp"
+#include "enemy.hpp"
+#include "player.hpp"
+#include "run.hpp"
+
+constexpr int NO_ABILITY = -1;
+
+struct AbilitySlot {
+    int   ability  = NO_ABILITY;
+    int   level    = 0;
+    float cooldown = 0.0f; // seconds left
+};
+
+struct Abilities {
+    AbilitySlot slots[ABILITY_SLOTS];
+
+    // Ability being played
+    int   casting      = NO_ABILITY;
+    int   castingLevel = 0;
+    float castTimer    = 0.0f;
+    float tickTimer    = 0.0f;
+    Vector2 origin     = {}; // player center when cast
+    Vector2 target     = {}; // nearest enemy when cast, or a point ahead
+};
+
+bool HasAbility(const Abilities& abilities);
+
+// Casts with the A / Z / E keys, then applies the hits of the current ability
+void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, Player& player, float dt);
+void AbilitiesDraw(const Abilities& abilities, const Player& player);
+void AbilitiesDrawHud(const Abilities& abilities, const Stats& stats);
+
+// Fills run.choices with distinct abilities that this hero can learn
+void RollAbilities(Run& run, Hero hero);
+
+// Upgrades the ability when owned, else learns it. Returns false when a slot must be replaced first.
+bool LearnAbility(Abilities& abilities, int ability);
+void ReplaceAbility(Abilities& abilities, int slot, int ability);
+
+void DrawAbilityMenu(const Run& run, const Abilities& abilities);
+void DrawReplaceMenu(const Run& run, const Abilities& abilities);

@@ -3,33 +3,26 @@
 #include <algorithm>
 #include <cmath>
 
+static void SetHitboxFromSheet(Player& player, const SpriteSheet& sheet)
+{
+    player.setHitboxShape(sheet.hitbox.x * sheet.scale, sheet.hitbox.y * sheet.scale, sheet.hitbox.width * sheet.scale, sheet.hitbox.height * sheet.scale);
+}
 
-std::map<PlayerAnimState, Animation> Player::animations = {
-    { PlayerAnimState::IDLE,        {1, 10} },
-    { PlayerAnimState::WALKING,     {3, 10} },
-    { PlayerAnimState::RUNNING,     {6, 10} },
-    { PlayerAnimState::JUMP_START,  {10, 6} },
-    { PlayerAnimState::JUMP_AIR,    {11, 4} },
-    { PlayerAnimState::FALLING,     {12, 3} },
-    { PlayerAnimState::GRAB,        {15, 7} },
-    { PlayerAnimState::CLIMB,       {16, 11} },
-    { PlayerAnimState::ATTACK1,     {17, 3} },
-    { PlayerAnimState::ATTACK2,     {19, 6} },
-    { PlayerAnimState::ATTACK3,     {21, 12} },
-    { PlayerAnimState::HIT,         {23, 6} },
-    { PlayerAnimState::DEAD,        {24, 23} }
+Player::Player(const Character& c, Vector2 pos, Vector2 vel, Texture2D tex, Stats s) 
+    : Entity(pos, vel, tex, s), xp(0.0f), currentFrame(0), frameTime(0.0f), character(c), state(PlayerState::IDLE), animState(PlayerAnimState::IDLE){
+        SetHitboxFromSheet(*this, *c.sprite);
 };
 
-Player::Player(Vector2 pos, Vector2 vel, Texture2D tex, Stats s) 
-    : Entity(pos, vel, tex, s), xp(0), currentFrame(0), frameTime(0.0f), state(PlayerState::IDLE), animState(PlayerAnimState::IDLE){
-        setHitboxShape(HITBOX_OFFSET_X * PLAYER_SCALE, HITBOX_OFFSET_Y * PLAYER_SCALE, HITBOX_WIDTH * PLAYER_SCALE, HITBOX_HEIGHT * PLAYER_SCALE);
-};
-
-void Player::Reset(Vector2 pos, Stats s) {
+void Player::Reset(const Character& c, Texture2D tex, Vector2 pos) {
+    character = c;
+    setTexture(tex);
+    SetHitboxFromSheet(*this, *c.sprite);
     setPosition(pos);
     setVelocity({0.0f, 0.0f});
-    setStats(s);
-    xp = 0;
+    setStats(c.base);
+    xp = 0.0f;
+    actionTimer = 0.0f;
+    dashTimer = 0.0f;
     level = 1;
     isGrounded = false;
     facingLeft = false;
@@ -41,11 +34,54 @@ void Player::Reset(Vector2 pos, Stats s) {
 void Player::TakeDamage(float amount) {
     if (!isAlive() || invulnTimer > 0.0f) return;
 
-    Stats s = getStats();
-    s.currentHealth = std::max(0.0f, s.currentHealth - amount);
-    setStats(s);
+    // A dodge also starts the invulnerability, or a lasting contact would hit on the next frame
+    invulnTimer = getStats().invulnTime;
 
-    invulnTimer = INVULN_TIME;
+    Stats s = getStats();
+    if (GetRandomValue(0, 999) < (int)(s.dodge * 1000.0f)) return;
+
+    s.currentHealth = std::max(0.0f, s.currentHealth - amount * (1.0f - s.armor));
+    setStats(s);
+}
+
+void Player::Heal(float amount) {
+    Stats s = getStats();
+    s.currentHealth = std::min(s.maxHealth, s.currentHealth + amount);
+    setStats(s);
+}
+
+void Player::OnHit(float dealt) {
+    switch (character.passive) {
+        case Passive::LIFE_STEAL:
+            if (isAlive()) Heal(dealt * LIFE_STEAL); // a hit taken in the same frame can be lethal
+            break;
+        case Passive::ARCANE_BURST:
+            break; // handled by the projectiles
+    }
+}
+
+void Player::PlayAction(PlayerAnimState anim, bool left, float duration) {
+    facingLeft = left;
+    actionTimer = duration;
+    actionDuration = duration;
+    animState = anim;
+    currentFrame = 0;
+    frameTime = 0.0f;
+}
+
+void Player::Dash(float speed, float duration) {
+    dashSpeed = facingLeft ? -speed : speed;
+    dashTimer = duration;
+}
+
+void Player::MakeInvulnerable(float duration) {
+    invulnTimer = std::max(invulnTimer, duration);
+}
+
+void Player::SpendMana(float amount) {
+    Stats s = getStats();
+    s.currentMana = std::max(0.0f, s.currentMana - amount);
+    setStats(s);
 }
 
 int Player::XpForNextLevel() const {
@@ -55,11 +91,26 @@ int Player::XpForNextLevel() const {
 void Player::LevelUp(Stats upgraded) {
     xp -= XpForNextLevel();
     level++;
+
+    const Growth& growth = character.growth;
+    upgraded.maxHealth += growth.maxHealth;
+    upgraded.currentHealth += growth.maxHealth;
+    upgraded.armor = std::min(ARMOR_MAX, upgraded.armor + growth.armor);
+    upgraded.attackDamage += growth.attackDamage;
+    upgraded.critChance = std::min(CRIT_CHANCE_MAX, upgraded.critChance + growth.critChance);
     setStats(upgraded);
 }
 
 void Player::Update(const World& world, float dt) {
     invulnTimer = std::max(0.0f, invulnTimer - dt);
+    actionTimer = std::max(0.0f, actionTimer - dt);
+    dashTimer = std::max(0.0f, dashTimer - dt);
+
+    if (character.canRegen) Heal(getStats().regen * dt);
+
+    Stats s = getStats();
+    s.currentMana = std::min(s.maxMana, s.currentMana + s.manaRegen * dt);
+    setStats(s);
 
     UpdateState();
     UpdateAnimation(dt);
@@ -67,20 +118,21 @@ void Player::Update(const World& world, float dt) {
 }
 
 void Player::Draw() {
-    Animation anim = animations[animState];
+    const SpriteSheet& sheet = *character.sprite;
+    const Animation& anim = sheet.animations[(int)animState];
 
     Rectangle src = {
-        currentFrame * FRAME_SIZE,
-        anim.row * FRAME_SIZE,
-        facingLeft ? -FRAME_SIZE : FRAME_SIZE, // negative width flips the sprite
-        FRAME_SIZE
+        currentFrame * sheet.frameWidth,
+        anim.row * sheet.frameHeight,
+        facingLeft ? -sheet.frameWidth : sheet.frameWidth, // negative width flips the sprite
+        sheet.frameHeight
     };
 
     Rectangle dest = {
         getPosition().x,
         getPosition().y,
-        FRAME_SIZE * PLAYER_SCALE,
-        FRAME_SIZE * PLAYER_SCALE
+        sheet.frameWidth * sheet.scale,
+        sheet.frameHeight * sheet.scale
     };
 
     // Blink while invulnerable
@@ -103,11 +155,12 @@ void Player::Draw() {
 }
 
 void Player::UpdateAnimation(float dt) {
-    const Animation& anim = animations.at(animState);
+    const Animation& anim = character.sprite->animations[(int)animState];
 
     frameTime += dt;
 
-    const float frameDuration = 0.1f;
+    // The whole action fits in its duration
+    const float frameDuration = actionTimer > 0.0f ? actionDuration / anim.frameCount : 0.1f;
 
     if (frameTime >= frameDuration) {
         frameTime -= frameDuration;
@@ -135,6 +188,11 @@ void Player::UpdateState() {
     if (!isAlive()) {
         state = PlayerState::DEAD;
         SetAnimState(PlayerAnimState::DEAD);
+        return;
+    }
+
+    if (actionTimer > 0.0f) {
+        state = PlayerState::ATTACKING;
         return;
     }
 
@@ -188,7 +246,10 @@ void Player::UpdateMovement(const World& world, float dt) {
     if (IsKeyDown(KEY_RIGHT)) vel.x = getStats().speed;
     if (IsKeyDown(KEY_LEFT))  vel.x = -getStats().speed;
 
-    if (vel.x != 0.0f) facingLeft = vel.x < 0.0f;
+    if (dashTimer > 0.0f) vel.x = dashSpeed;
+
+    // The action decides the facing while it lasts
+    if (vel.x != 0.0f && actionTimer <= 0.0f) facingLeft = vel.x < 0.0f;
 
     // jump
     if (IsKeyPressed(KEY_SPACE) && isGrounded) {

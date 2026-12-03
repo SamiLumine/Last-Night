@@ -1,79 +1,184 @@
 #include "../include/enemy.hpp"
 #include <algorithm>
+#include <cmath>
 #include "raymath.h"
 
-// Sprite sheet layout: one row of flight frames
-static const float ENEMY_FRAME_SIZE  = 32.0f;
-static const int   ENEMY_FRAME_COUNT = 5;
-static const float ENEMY_ANIM_FPS    = 12.0f;
-static const float ENEMY_SCALE       = 2.0f;
+// The monster sheets have 150 px frames with the body in the middle: the pivot puts the feet of walkers at the bottom of their circle
+const EnemyType ENEMY_TYPES[ENEMY_TYPE_COUNT] = {
+    { "Bat", "assets/sprite-sheets/bat.png", 32.0f, 5, 12.0f, 2.0f, { 16.0f, 16.0f }, true, Movement::FLY,
+      BAT_RADIUS, BAT_HEALTH, BAT_DAMAGE, BAT_SPEED, BAT_XP, BAT_UNLOCK, BAT_WEIGHT },
+    { "Flying Eye", "assets/sprite-sheets/flying-eye.png", 150.0f, 8, 14.0f, 1.8f, { 76.0f, 76.0f }, false, Movement::FLY,
+      EYE_RADIUS, EYE_HEALTH, EYE_DAMAGE, EYE_SPEED, EYE_XP, EYE_UNLOCK, EYE_WEIGHT },
+    { "Skeleton", "assets/sprite-sheets/skeleton.png", 150.0f, 4, 6.0f, 2.2f, { 75.0f, 86.0f }, false, Movement::WALK,
+      SKELETON_RADIUS, SKELETON_HEALTH, SKELETON_DAMAGE, SKELETON_SPEED, SKELETON_XP, SKELETON_UNLOCK, SKELETON_WEIGHT },
+    { "Mushroom", "assets/sprite-sheets/mushroom.png", 150.0f, 8, 10.0f, 2.2f, { 75.0f, 89.0f }, false, Movement::SHOOT,
+      MUSHROOM_RADIUS, MUSHROOM_HEALTH, MUSHROOM_DAMAGE, MUSHROOM_SPEED, MUSHROOM_XP, MUSHROOM_UNLOCK, MUSHROOM_WEIGHT },
+};
 
-// Spawns off screen: left, right or above
-static void SpawnEnemy(EnemyPool& pool, float cameraX, float maxY)
+// Weighted draw among the types unlocked at this time of the run
+static int PickType(float runTime)
+{
+    int total = 0;
+    for (const EnemyType& type : ENEMY_TYPES) if (runTime >= type.unlock) total += type.weight;
+
+    int roll = GetRandomValue(0, total - 1);
+    for (int i = 0; i < ENEMY_TYPE_COUNT; i++) {
+        if (runTime < ENEMY_TYPES[i].unlock) continue;
+        roll -= ENEMY_TYPES[i].weight;
+        if (roll < 0) return i;
+    }
+    return 0;
+}
+
+static float GroundY(const World& world, const Enemy& enemy) { return world.ground.y - enemy.radius; }
+
+// Spawns off screen: flyers left, right or above, walkers left or right on the ground
+static void SpawnEnemy(EnemyPool& pool, const World& world, float cameraX, float runTime)
 {
     Enemy* slot = std::find_if(std::begin(pool.enemies), std::end(pool.enemies), [](const Enemy& e) { return !e.active; });
     if (slot == std::end(pool.enemies)) return;
 
+    *slot = {};
+    slot->type = PickType(runTime);
+    const EnemyType& type = ENEMY_TYPES[slot->type];
+    slot->radius = type.radius;
+
     float halfWidth = GetScreenWidth() / 2.0f;
-    int side = GetRandomValue(0, 2);
+    bool flies = type.movement == Movement::FLY;
+    int side = GetRandomValue(0, flies ? 2 : 1);
 
     if (side == 2) {
         slot->position = { cameraX + GetRandomValue((int)-halfWidth, (int)halfWidth), -SPAWN_MARGIN };
     } else {
         float direction = (side == 0) ? -1.0f : 1.0f;
-        slot->position = { cameraX + direction * (halfWidth + SPAWN_MARGIN), (float)GetRandomValue(0, (int)maxY) };
+        float y = flies ? (float)GetRandomValue(0, (int)GroundY(world, *slot)) : GroundY(world, *slot);
+        slot->position = { cameraX + direction * (halfWidth + SPAWN_MARGIN), y };
     }
 
     slot->aimOffset = {
         (float)GetRandomValue(-ENEMY_AIM_SPREAD, ENEMY_AIM_SPREAD),
         (float)GetRandomValue(-ENEMY_AIM_SPREAD, ENEMY_AIM_SPREAD)
     };
-    slot->speed = ENEMY_SPEED * (1.0f + ENEMY_SPEED_VARIATION * GetRandomValue(-100, 100) / 100.0f);
-    slot->health = ENEMY_HEALTH;
+    slot->speed = type.speed * (1.0f + ENEMY_SPEED_VARIATION * GetRandomValue(-100, 100) / 100.0f);
+    slot->health = type.health * exp2f(runTime / ENEMY_HEALTH_DOUBLING) * (1.0f + ENEMY_HEALTH_VARIATION * GetRandomValue(-100, 100) / 100.0f);
+    slot->armor = std::min(ENEMY_ARMOR_MAX, ENEMY_ARMOR_PER_MINUTE * runTime / 60.0f);
+    slot->reduction = ENEMY_REDUCTION_MAX * (1.0f - exp2f(-std::max(0.0f, runTime - ENEMY_REDUCTION_START) / ENEMY_REDUCTION_HALF_TIME));
+    slot->reload = SHOOTER_RELOAD;
+    slot->moving = true;
     slot->active = true;
+}
+
+static void Shoot(EnemyPool& pool, Vector2 from, Vector2 to, float damage)
+{
+    EnemyShot* slot = std::find_if(std::begin(pool.shots), std::end(pool.shots), [](const EnemyShot& s) { return !s.active; });
+    if (slot == std::end(pool.shots)) return;
+
+    Vector2 direction = Vector2Normalize(Vector2Subtract(to, from));
+    if (Vector2LengthSqr(direction) == 0.0f) direction = { 1.0f, 0.0f };
+    *slot = { from, Vector2Scale(direction, ENEMY_SHOT_SPEED), damage, ENEMY_SHOT_LIFETIME, true };
 }
 
 void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float runTime, float dt)
 {
     Rectangle hitbox = player.getHitbox();
     Vector2 center = { hitbox.x + hitbox.width / 2.0f, hitbox.y + hitbox.height / 2.0f };
-    float maxY = world.ground.y - ENEMY_RADIUS;
+    float damageScale = exp2f(runTime / ENEMY_DAMAGE_DOUBLING);
 
     pool.spawnTimer -= dt;
     if (pool.spawnTimer <= 0.0f) {
         pool.spawnTimer += 1.0f / (SPAWN_RATE_START + SPAWN_RATE_GROWTH * runTime + SPAWN_RATE_ACCEL * runTime * runTime);
-        SpawnEnemy(pool, center.x, maxY);
+        SpawnEnemy(pool, world, center.x, runTime);
     }
 
     for (Enemy& enemy : pool.enemies) {
         if (!enemy.active) continue;
 
-        enemy.position = Vector2MoveTowards(enemy.position, Vector2Add(center, enemy.aimOffset), enemy.speed * dt);
-        enemy.position.y = std::min(enemy.position.y, maxY);
+        const EnemyType& type = ENEMY_TYPES[enemy.type];
+        float speed = enemy.speed * (enemy.slow > 0.0f ? ENEMY_SLOW_FACTOR : 1.0f);
+        Vector2 aim = Vector2Add(center, enemy.aimOffset);
+
+        if (type.movement == Movement::FLY) {
+            enemy.position = Vector2MoveTowards(enemy.position, aim, speed * dt);
+        }
+        else {
+            float target = aim.x;
+            if (type.movement == Movement::SHOOT) {
+                // Stays between its two distances, on the side where it is
+                float gap = enemy.position.x - center.x;
+                float side = gap < 0.0f ? -1.0f : 1.0f;
+                float distance = fabsf(gap);
+                if (distance < SHOOTER_RANGE_MIN) target = center.x + side * SHOOTER_RANGE_MAX;
+                else if (distance > SHOOTER_RANGE_MAX) target = center.x + side * SHOOTER_RANGE_MIN;
+                else target = enemy.position.x;
+
+                enemy.reload -= dt;
+                if (enemy.reload <= 0.0f && Vector2Distance(enemy.position, center) <= SHOOTER_FIRE_RANGE) {
+                    Shoot(pool, enemy.position, center, type.damage * damageScale);
+                    enemy.reload = SHOOTER_RELOAD;
+                }
+            }
+            float before = enemy.position.x;
+            enemy.position.x = before + Clamp(target - before, -speed * dt, speed * dt);
+            enemy.moving = enemy.position.x != before;
+        }
+
+        enemy.flash = std::max(0.0f, enemy.flash - dt);
+        enemy.slow = std::max(0.0f, enemy.slow - dt);
+        enemy.position.x += enemy.knockback * dt;
+        enemy.knockback *= std::max(0.0f, 1.0f - KNOCKBACK_DAMPING * dt);
+        enemy.position.y = type.movement == Movement::FLY ? std::min(enemy.position.y, GroundY(world, enemy)) : GroundY(world, enemy);
 
         if (Vector2Distance(enemy.position, center) > ENEMY_DESPAWN_DISTANCE) {
             enemy.active = false;
             continue;
         }
 
-        if (CheckCollisionCircleRec(enemy.position, ENEMY_RADIUS, hitbox)) player.TakeDamage(ENEMY_DAMAGE);
+        if (CheckCollisionCircleRec(enemy.position, enemy.radius, hitbox)) player.TakeDamage(type.damage * damageScale);
+    }
+
+    for (EnemyShot& shot : pool.shots) {
+        if (!shot.active) continue;
+
+        shot.position = Vector2Add(shot.position, Vector2Scale(shot.velocity, dt));
+        shot.life -= dt;
+        if (shot.life <= 0.0f || shot.position.y > world.ground.y) shot.active = false;
+        else if (CheckCollisionCircleRec(shot.position, ENEMY_SHOT_RADIUS, hitbox)) {
+            player.TakeDamage(shot.damage);
+            shot.active = false;
+        }
     }
 }
 
-void EnemiesDraw(const EnemyPool& pool, Texture2D texture, float targetX, float animTime)
+static const Color SLOW_TINT  = { 140, 200, 255, 255 };
+static const Color SPORE_DARK = { 110, 20, 40, 255 };
+static const Color SPORE      = { 220, 70, 90, 255 };
+
+void EnemiesDraw(const EnemyPool& pool, const Texture2D textures[ENEMY_TYPE_COUNT], float targetX, float animTime)
 {
     for (int i = 0; i < MAX_ENEMIES; i++) {
         const Enemy& enemy = pool.enemies[i];
         if (!enemy.active) continue;
 
-        // The sheet faces left, a negative width flips it. The index shifts the flaps between enemies.
-        int frame = ((int)(animTime * ENEMY_ANIM_FPS) + i) % ENEMY_FRAME_COUNT;
-        Rectangle src = { frame * ENEMY_FRAME_SIZE, 0.0f, ENEMY_FRAME_SIZE, ENEMY_FRAME_SIZE };
-        if (targetX > enemy.position.x) src.width = -src.width;
+        const EnemyType& type = ENEMY_TYPES[enemy.type];
 
-        float size = ENEMY_FRAME_SIZE * ENEMY_SCALE;
-        Rectangle dest = { enemy.position.x - size / 2.0f, enemy.position.y - size / 2.0f, size, size };
+        // The index shifts the animation between enemies; a shooter standing still holds its first frame.
+        // shortcut: no attack, hit or death animation yet, the sheets have them (Attack.png, Take Hit.png, Death.png)
+        int frame = enemy.moving ? ((int)(animTime * type.animFps) + i) % type.frameCount : 0;
+        Rectangle src = { frame * type.frameSize, 0.0f, type.frameSize, type.frameSize };
+        bool faceRight = targetX > enemy.position.x;
+        if (faceRight == type.facesLeft) src.width = -src.width; // a negative width flips the frame
 
-        DrawTexturePro(texture, src, dest, { 0.0f, 0.0f }, 0.0f, WHITE);
+        float size = type.frameSize * type.scale;
+        float pivotX = src.width < 0.0f ? type.frameSize - type.pivot.x : type.pivot.x;
+        Rectangle dest = { enemy.position.x - pivotX * type.scale, enemy.position.y - type.pivot.y * type.scale, size, size };
+
+        Color tint = enemy.flash > 0.0f ? RED : enemy.slow > 0.0f ? SLOW_TINT : WHITE;
+        DrawTexturePro(textures[enemy.type], src, dest, { 0.0f, 0.0f }, 0.0f, tint);
+    }
+
+    for (const EnemyShot& shot : pool.shots) {
+        if (!shot.active) continue;
+        DrawCircleV(shot.position, ENEMY_SHOT_RADIUS, SPORE_DARK);
+        DrawCircleV(shot.position, ENEMY_SHOT_RADIUS * 0.6f, SPORE);
     }
 }

@@ -3,14 +3,18 @@
 #include "config.hpp"
 
 enum class RunPhase {
+    SELECT,   // paused, waiting for the character choice
     PLAYING,
     LEVEL_UP, // paused, waiting for an upgrade choice
+    ABILITY,  // paused, waiting for an ability choice
+    REPLACE,  // paused, waiting for the slot to replace
     GAME_OVER
 };
 
 struct Run {
-    RunPhase phase = RunPhase::PLAYING;
+    RunPhase phase = RunPhase::SELECT;
     float    time  = 0.0f; // seconds survived
-    int      choices[UPGRADE_CHOICES] = {}; // upgrades offered by LEVEL_UP
+    int      choices[UPGRADE_CHOICES] = {}; // upgrades or abilities offered
+    int      pendingAbility = 0;            // ability to put in the replaced slot
     int      taken[UPGRADE_COUNT] = {};     // times each upgrade was chosen
 };

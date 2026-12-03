@@ -8,10 +8,20 @@ struct Stats {
     float maxHealth;
     float currentHealth;
     float speed;
-    float defense;
+    float dodge;          // chance to ignore a hit, 0 to 1
     float attackDamage;
     float attackInterval; // seconds
     float pickupRadius;
+    float regen;          // health per second
+    float xpGain;         // experience multiplier
+    float maxMana;
+    float currentMana;
+    float manaRegen;       // per second
+    float abilityCooldown; // multiplier
+    float critChance;      // 0 to 1
+    float critDamage;      // damage multiplier
+    float armor;           // share of the damage blocked, 0 to 1
+    float invulnTime;      // seconds without damage after a hit
 };
 
 class Entity {

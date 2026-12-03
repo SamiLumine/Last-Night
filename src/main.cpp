@@ -1,4 +1,5 @@
 #include "raylib.h"
+#include "../include/ability.hpp"
 #include "../include/background.hpp"
 #include "../include/combat.hpp"
 #include "../include/config.hpp"
@@ -37,12 +38,25 @@ static void DrawXpBar(const Player& player)
 {
     const Rectangle frame = { 20.0f, 54.0f, 300.0f, 14.0f };
     Rectangle fill = frame;
-    fill.width *= std::min(1.0f, (float)player.getXp() / player.XpForNextLevel());
+    fill.width *= std::min(1.0f, player.getXp() / player.XpForNextLevel());
 
     DrawRectangleRec(frame, Fade(BLACK, 0.6f));
     DrawRectangleRec(fill, SKYBLUE);
     DrawRectangleLinesEx(frame, 2.0f, WHITE);
     DrawText(TextFormat("Level %d", player.getLevel()), 20, 74, 20, WHITE);
+    DrawText("TAB: stats", 110, 77, 16, LIGHTGRAY);
+}
+
+// Next level when there is enough experience, else back to the game
+static void Resume(Run& run, const Player& player, const Abilities& abilities)
+{
+    if (player.CanLevelUp()) {
+        RollUpgrades(run, player.getStats(), HasAbility(abilities));
+        run.phase = RunPhase::LEVEL_UP;
+    }
+    else {
+        run.phase = RunPhase::PLAYING;
+    }
 }
 
 int main()
@@ -59,47 +73,82 @@ int main()
     World world;
     InitWorld(world);
 
-    Texture2D playerTexture = LoadTexture("assets/sprite-sheets/main-character.png");
-    Texture2D enemyTexture = LoadTexture("assets/sprite-sheets/bat.png");
+    Texture2D characterTextures[CHARACTER_COUNT];
+    for (int i = 0; i < CHARACTER_COUNT; i++) characterTextures[i] = LoadTexture(CHARACTERS[i].sprite->path);
+    Texture2D enemyTextures[ENEMY_TYPE_COUNT];
+    for (int i = 0; i < ENEMY_TYPE_COUNT; i++) enemyTextures[i] = LoadTexture(ENEMY_TYPES[i].sprite);
 
-    Stats playerStats = {
-        PLAYER_MAX_HEALTH, PLAYER_MAX_HEALTH,
-        PLAYER_SPEED,
-        10.0f,
-        PLAYER_DAMAGE,
-        ATTACK_INTERVAL,
-        PICKUP_RADIUS
-    };
-
-    Player player(PLAYER_START, {0.0f, 0.0f}, playerTexture, playerStats);
+    int chosen = 0;
+    Player player(CHARACTERS[chosen], PLAYER_START, {0.0f, 0.0f}, characterTextures[chosen], CHARACTERS[chosen].base);
 
     Run run;
     EnemyPool enemies;
     Combat combat;
+    Abilities abilities;
 
     while (!WindowShouldClose())
     {
         float dt = std::min(GetFrameTime(), MAX_DT);
 
-        if (run.phase == RunPhase::GAME_OVER && IsKeyPressed(KEY_R)) {
-            run = Run{};
-            player.Reset(PLAYER_START, playerStats);
-            enemies = EnemyPool{};
-            combat = Combat{};
+        if (run.phase == RunPhase::GAME_OVER && IsKeyPressed(KEY_C)) run.phase = RunPhase::SELECT;
+
+        int start = -1; // character of the run to start
+        if (run.phase == RunPhase::GAME_OVER && IsKeyPressed(KEY_R)) start = chosen;
+        if (run.phase == RunPhase::SELECT) {
+            for (int i = 0; i < CHARACTER_COUNT; i++) {
+                if (IsKeyPressed(KEY_ONE + i)) start = i;
+            }
         }
 
-        if (run.phase == RunPhase::LEVEL_UP) {
+        if (start >= 0) {
+            chosen = start;
+            run = Run{};
+            run.phase = RunPhase::PLAYING;
+            player.Reset(CHARACTERS[chosen], characterTextures[chosen], PLAYER_START);
+            enemies = EnemyPool{};
+            combat = Combat{};
+            abilities = Abilities{};
+        }
+        else if (run.phase == RunPhase::LEVEL_UP) {
             for (int i = 0; i < UPGRADE_CHOICES; i++) {
                 if (!IsKeyPressed(KEY_ONE + i)) continue;
 
                 player.LevelUp(ApplyUpgrade(run.choices[i], player.getStats()));
                 run.taken[run.choices[i]]++;
 
-                // Enough XP left for another level: choose again
-                if (player.CanLevelUp()) RollUpgrades(run, player.getStats());
-                else run.phase = RunPhase::PLAYING;
+                if (player.getLevel() % ABILITY_LEVELS == 0) {
+                    RollAbilities(run, player.getCharacter().hero);
+                    run.phase = RunPhase::ABILITY;
+                }
+                else {
+                    Resume(run, player, abilities);
+                }
                 break;
             }
+        }
+        else if (run.phase == RunPhase::ABILITY) {
+            for (int i = 0; i < UPGRADE_CHOICES; i++) {
+                if (!IsKeyPressed(KEY_ONE + i)) continue;
+
+                if (LearnAbility(abilities, run.choices[i])) {
+                    Resume(run, player, abilities);
+                }
+                else {
+                    run.pendingAbility = run.choices[i];
+                    run.phase = RunPhase::REPLACE;
+                }
+                break;
+            }
+        }
+        else if (run.phase == RunPhase::REPLACE) {
+            for (int i = 0; i < ABILITY_SLOTS; i++) {
+                if (!IsKeyPressed(KEY_ONE + i)) continue;
+
+                ReplaceAbility(abilities, i, run.pendingAbility);
+                Resume(run, player, abilities);
+                break;
+            }
+            if (IsKeyPressed(KEY_FOUR)) run.phase = RunPhase::ABILITY;
         }
         else if (run.phase == RunPhase::PLAYING) {
             run.time += dt;
@@ -110,14 +159,15 @@ int main()
 
             EnemiesUpdate(enemies, player, world, run.time, dt);
 
-            CombatUpdate(combat, enemies, player, world, dt);
+            AbilitiesUpdate(abilities, combat, enemies, player, dt);
+
+            CombatUpdate(combat, enemies, player, world, abilities.casting == NO_ABILITY, dt);
 
             if (!player.isAlive()) {
                 run.phase = RunPhase::GAME_OVER;
             }
             else if (player.CanLevelUp()) {
-                RollUpgrades(run, player.getStats());
-                run.phase = RunPhase::LEVEL_UP;
+                Resume(run, player, abilities);
             }
         }
 
@@ -137,7 +187,8 @@ int main()
 
         BeginMode2D(camera);
         player.Draw();
-        EnemiesDraw(enemies, enemyTexture, camera.target.x, run.time);
+        EnemiesDraw(enemies, enemyTextures, camera.target.x, run.time);
+        AbilitiesDraw(abilities, player);
         CombatDraw(combat);
 
         // draw ground collision
@@ -146,25 +197,34 @@ int main()
 
         DrawHealthBar(player.getStats());
         DrawXpBar(player);
-        DrawTakenUpgrades(run, player.getStats());
+        DrawPassive(player.getCharacter());
+        DrawTakenUpgrades(run);
+        AbilitiesDrawHud(abilities, player.getStats());
 
         int seconds = (int)run.time;
         DrawTextCentered(TextFormat("%02d:%02d", seconds / 60, seconds % 60), 20, 40, WHITE);
 
-        if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats());
+        if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats(), player.getCharacter().base, player.getCharacter().canRegen);
+        if (run.phase == RunPhase::SELECT) DrawCharacterSelect(characterTextures);
+        if (run.phase == RunPhase::ABILITY) DrawAbilityMenu(run, abilities);
+        if (run.phase == RunPhase::REPLACE) DrawReplaceMenu(run, abilities);
+
+        // Stats help choosing: always shown during a choice, else while TAB is held
+        bool choosing = run.phase == RunPhase::LEVEL_UP || run.phase == RunPhase::ABILITY || run.phase == RunPhase::REPLACE;
+        if (choosing || (run.phase == RunPhase::PLAYING && IsKeyDown(KEY_TAB))) DrawStatsPanel(player.getCharacter(), player.getStats());
 
         if (run.phase == RunPhase::GAME_OVER) {
             DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
             DrawTextCentered("GAME OVER", 260, 80, RED);
             DrawTextCentered(TextFormat("Survived %02d:%02d", seconds / 60, seconds % 60), 360, 40, WHITE);
-            DrawTextCentered("Press R to restart", 430, 30, WHITE);
+            DrawTextCentered("Press R to restart, C to change hero", 430, 30, WHITE);
         }
 
         EndDrawing();
     }
 
-    UnloadTexture(playerTexture);
-    UnloadTexture(enemyTexture);
+    for (Texture2D texture : characterTextures) UnloadTexture(texture);
+    for (Texture2D texture : enemyTextures) UnloadTexture(texture);
     BackgroundUnload(layers, LAYER_COUNT);
 
     CloseWindow();

@@ -4,7 +4,7 @@
 #include "raymath.h"
 
 // Returns false when there was nothing to shoot at
-static bool FireAtNearest(Combat& combat, const EnemyPool& enemies, Vector2 origin)
+static bool FireAtNearest(Combat& combat, const EnemyPool& enemies, Player& player, Vector2 origin)
 {
     const Enemy* target = nullptr;
     float best = ATTACK_RANGE;
@@ -26,35 +26,142 @@ static bool FireAtNearest(Combat& combat, const EnemyPool& enemies, Vector2 orig
     if (Vector2LengthSqr(direction) == 0.0f) direction = { 1.0f, 0.0f };
 
     *slot = { origin, Vector2Scale(direction, PROJECTILE_SPEED), PROJECTILE_LIFETIME, true };
+    player.PlayAction(PlayerAnimState::ATTACK1, direction.x < 0.0f, std::min(WIZARD_CAST_TIME, player.getStats().attackInterval));
     return true;
 }
 
-static void DropGem(Combat& combat, Vector2 position)
+static void DropGem(Combat& combat, Vector2 position, int xp)
 {
     Gem* nearest = nullptr;
 
     for (Gem& gem : combat.gems) {
         if (!gem.active) {
-            gem = { position, ENEMY_XP, true };
+            gem = { position, xp, true };
             return;
         }
         if (!nearest || Vector2Distance(gem.position, position) < Vector2Distance(nearest->position, position)) nearest = &gem;
     }
 
     // Pool full: no XP is lost, the nearest gem absorbs it
-    nearest->xp += ENEMY_XP;
+    nearest->xp += xp;
 }
 
-void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const World& world, float dt)
+static void AddPopup(Combat& combat, const Enemy& enemy, float damage, bool killed, bool crit)
+{
+    Popup* slot = nullptr;
+
+    // Same enemy hit again: the number grows instead of adding another one
+    for (Popup& popup : combat.popups) {
+        if (popup.active && popup.target == &enemy && popup.age <= POPUP_MERGE_TIME) slot = &popup;
+    }
+
+    if (!slot) {
+        // Free slot, or the oldest number when the pool is full
+        slot = &combat.popups[0];
+        for (Popup& popup : combat.popups) {
+            if (!popup.active) { slot = &popup; break; }
+            if (popup.age > slot->age) slot = &popup;
+        }
+        *slot = {};
+        slot->active = true;
+    }
+
+    slot->position = { enemy.position.x, enemy.position.y - enemy.radius };
+    slot->target = killed ? nullptr : &enemy; // the slot of a dead enemy gets reused
+    slot->amount += damage;
+    slot->age = 0.0f;
+    slot->hits++;
+    slot->killed = killed;
+    slot->crit = slot->crit || crit;
+}
+
+bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
+{
+    const Stats stats = player.getStats();
+    bool crit = GetRandomValue(0, 999) < (int)(stats.critChance * 1000.0f);
+    if (crit) damage *= stats.critDamage;
+    damage *= (1.0f - enemy.armor) * (1.0f - enemy.reduction); // before the life steal: it heals what really lands
+
+    player.OnHit(damage); // the whole damage counts, overkill included
+    enemy.health -= damage;
+    enemy.flash = ENEMY_FLASH_TIME;
+    AddPopup(combat, enemy, damage, enemy.health <= 0.0f, crit);
+
+    if (enemy.health <= 0.0f) {
+        enemy.active = false;
+        DropGem(combat, enemy.position, ENEMY_TYPES[enemy.type].xp);
+    }
+    return crit;
+}
+
+// Passive of the wizard: hurts every other enemy around the one hit
+static void ArcaneBurst(Combat& combat, EnemyPool& enemies, Player& player, const Enemy& target)
+{
+    Vector2 center = target.position;
+    float damage = player.getStats().attackDamage * ARCANE_BURST_DAMAGE;
+
+    for (Enemy& enemy : enemies.enemies) {
+        if (&enemy == &target || !enemy.active || !CheckCollisionCircles(center, ARCANE_BURST_RADIUS, enemy.position, enemy.radius)) continue;
+        DamageEnemy(combat, player, enemy, damage); // a critical burst does not burst again
+    }
+
+    Burst* slot = std::find_if(std::begin(combat.bursts), std::end(combat.bursts), [](const Burst& b) { return !b.active; });
+    if (slot != std::end(combat.bursts)) *slot = { center, 0.0f, true };
+}
+
+// Hits every enemy on the side of the nearest one. Returns false when nobody is in reach.
+static bool SwingAtNearest(Combat& combat, EnemyPool& enemies, Player& player, Vector2 center)
+{
+    const float height = MELEE_TOP + MELEE_BOTTOM;
+    const float width = MELEE_REACH + MELEE_BACK;
+    const Rectangle areas[2] = {
+        { center.x - MELEE_BACK,  center.y - MELEE_TOP, width, height }, // right
+        { center.x - MELEE_REACH, center.y - MELEE_TOP, width, height }, // left
+    };
+
+    int side = -1;
+    float best = 0.0f;
+
+    for (const Enemy& enemy : enemies.enemies) {
+        int enemySide = enemy.position.x < center.x ? 1 : 0;
+        if (!enemy.active || !CheckCollisionCircleRec(enemy.position, enemy.radius, areas[enemySide])) continue;
+
+        float distance = Vector2Distance(center, enemy.position);
+        if (side < 0 || distance < best) {
+            best = distance;
+            side = enemySide;
+        }
+    }
+    if (side < 0) return false;
+
+    const Stats stats = player.getStats();
+    for (Enemy& enemy : enemies.enemies) {
+        if (!enemy.active || !CheckCollisionCircleRec(enemy.position, enemy.radius, areas[side])) continue;
+
+        enemy.knockback = (side == 1) ? -MELEE_KNOCKBACK : MELEE_KNOCKBACK;
+        DamageEnemy(combat, player, enemy, stats.attackDamage);
+    }
+
+    player.PlayAction(PlayerAnimState::ATTACK1, side == 1, std::min(MELEE_ANIM_TIME, stats.attackInterval));
+    return true;
+}
+
+void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const World& world, bool canAttack, float dt)
 {
     const Stats stats = player.getStats();
     Rectangle hitbox = player.getHitbox();
     Vector2 center = { hitbox.x + hitbox.width / 2.0f, hitbox.y + hitbox.height / 2.0f };
 
     combat.attackTimer -= dt;
-    if (combat.attackTimer <= 0.0f) {
+    if (!canAttack) combat.attackTimer = std::max(combat.attackTimer, 0.0f);
+
+    if (canAttack && combat.attackTimer <= 0.0f) {
         // Keep the remainder while firing, stay ready when there is no target
-        if (FireAtNearest(combat, enemies, center)) combat.attackTimer += stats.attackInterval;
+        bool attacked = player.getAttackClass() == AttackClass::MELEE
+            ? SwingAtNearest(combat, enemies, player, center)
+            : FireAtNearest(combat, enemies, player, center);
+
+        if (attacked) combat.attackTimer += stats.attackInterval;
         else combat.attackTimer = 0.0f;
     }
 
@@ -67,16 +174,25 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
 
         for (Enemy& enemy : enemies.enemies) {
             if (!projectile.active) break;
-            if (!enemy.active || !CheckCollisionCircles(projectile.position, PROJECTILE_RADIUS, enemy.position, ENEMY_RADIUS)) continue;
+            if (!enemy.active || !CheckCollisionCircles(projectile.position, PROJECTILE_RADIUS, enemy.position, enemy.radius)) continue;
 
             projectile.active = false;
-            enemy.health -= stats.attackDamage;
-
-            if (enemy.health <= 0.0f) {
-                enemy.active = false;
-                DropGem(combat, enemy.position);
-            }
+            bool crit = DamageEnemy(combat, player, enemy, stats.attackDamage);
+            if (crit && player.getCharacter().passive == Passive::ARCANE_BURST) ArcaneBurst(combat, enemies, player, enemy);
         }
+    }
+
+    for (Popup& popup : combat.popups) {
+        if (!popup.active) continue;
+
+        popup.age += dt;
+        popup.position.y -= POPUP_RISE_SPEED * dt;
+        if (popup.age >= POPUP_LIFETIME) popup.active = false;
+    }
+
+    for (Burst& burst : combat.bursts) {
+        burst.age += dt;
+        if (burst.age >= ARCANE_BURST_TIME) burst.active = false;
     }
 
     for (Gem& gem : combat.gems) {
@@ -86,10 +202,12 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
 
         if (Vector2Distance(gem.position, center) <= stats.pickupRadius) {
             gem.active = false;
-            player.AddXp(gem.xp);
+            player.AddXp((float)gem.xp);
         }
     }
 }
+
+static const Color CRIT_COLOR = { 255, 110, 30, 255 };
 
 void CombatDraw(const Combat& combat)
 {
@@ -101,7 +219,31 @@ void CombatDraw(const Combat& combat)
 
     for (const Projectile& projectile : combat.projectiles) {
         if (!projectile.active) continue;
-        DrawCircleV(projectile.position, PROJECTILE_RADIUS, ORANGE);
-        DrawCircleV(projectile.position, PROJECTILE_RADIUS * 0.5f, YELLOW);
+        DrawCircleV(projectile.position, PROJECTILE_RADIUS, VIOLET);
+        DrawCircleV(projectile.position, PROJECTILE_RADIUS * 0.5f, WHITE);
+    }
+
+    for (const Burst& burst : combat.bursts) {
+        if (!burst.active) continue;
+
+        float progress = burst.age / ARCANE_BURST_TIME;
+        float radius = ARCANE_BURST_RADIUS * (0.4f + 0.6f * progress);
+        DrawCircleV(burst.position, radius, Fade(VIOLET, 0.35f * (1.0f - progress)));
+        DrawRing(burst.position, radius - 5.0f, radius, 0.0f, 360.0f, 32, Fade(WHITE, 1.0f - progress));
+    }
+    for (const Popup& popup : combat.popups) {
+        if (!popup.active) continue;
+
+        // Only critical hits have a color: merged hits and kills just grow
+        const char* text = popup.crit ? TextFormat("%.0f!", popup.amount) : TextFormat("%.0f", popup.amount);
+        int bonus = (popup.killed ? 1 : 0) + (popup.crit ? 2 : 0);
+        int fontSize = std::min(POPUP_FONT_MAX, POPUP_FONT_MIN + POPUP_FONT_STEP * (popup.hits - 1 + bonus));
+        Color color = popup.crit ? CRIT_COLOR : WHITE;
+        float alpha = 1.0f - popup.age / POPUP_LIFETIME;
+        int x = (int)popup.position.x - MeasureText(text, fontSize) / 2;
+        int y = (int)popup.position.y - fontSize;
+
+        DrawText(text, x + 2, y + 2, fontSize, Fade(BLACK, alpha));
+        DrawText(text, x, y, fontSize, Fade(color, alpha));
     }
 }

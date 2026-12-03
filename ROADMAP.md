@@ -1,0 +1,103 @@
+# Feuille de route
+
+État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
+
+## Reprendre ici
+Branches `melee`, puis `crit-passive`, `wizard`, `class-stats`, `wizard-spells` et `new-mobs` (chacune partie de la précédente), poussées sur GitHub et **pas encore fusionnées** dans `main`. Prochaines étapes :
+1. Rejouer les deux héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux (section B).
+2. Pull request vers `main`, quand elle est demandée.
+
+Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
+
+## Fait
+- [x] Run, chronomètre, PV, chauves-souris, XP, niveaux
+- [x] Corps à corps de l'épéiste (épée automatique, recul), tir conservé pour la classe distance
+- [x] Refonte des stats (validée en jouant) : Strength, Attack Haste, Agility, Vitality, Wisdom, Ability Haste
+- [x] Compétences, flash rouge et nombres de dégâts (validés en jouant le 1er décembre 2026)
+
+## A. Ressenti et interface
+- [x] Ennemis teintés en rouge quand ils sont touchés
+- [x] Valeurs de dégâts qui s'affichent sur les mobs : effet gratifiant, mais ne doit pas noyer l'écran (pool fixe, regroupement des coups rapprochés sur un même ennemi)
+- [x] Améliorations affichées par **icônes** avec leur niveau, au lieu de longues lignes de pourcentages. Le détail chiffré reste dans le menu de niveau
+- [x] Haste séparée en **Attack Haste** (attaques automatiques, mêlée et distance) et **Ability Haste** (recharge et mana des compétences)
+
+## Notes de l'auteur (2 décembre 2026)
+- [x] Un passif unique par personnage, avec un **élément visuel** : badge à côté de la barre de vie, description au survol de la souris
+- [x] Mise à l'échelle du vol de vie : d'abord fixe par ennemi tué, puis (étape 14) 0,05 % de tous les dégâts infligés, compétences comprises, sans plafond. Proportionnel aux PV max essayé puis écarté : parties sans fin avec Vitality
+- [x] « Coups critiques » observés : ce n'en était pas. L'orange signalait 3 coups fusionnés et le doré un coup fatal ; un « 40 orange » était un coup fatal en doré. Désormais, seul le vrai critique est coloré
+- [x] Vrais critiques : 5 % de chance, ×1,5 au départ, nouvelle amélioration **Precision** (+12 points de chance, plafonnée à 75 %, +25 points de dégâts)
+- [ ] Passifs liés aux critiques pour de futurs personnages (le tirage est centralisé dans `DamageEnemy`)
+
+## B. Personnages
+- [x] Plusieurs personnages, choisis au lancement (touche `1` ou `2`) et après un game over (touche `C`)
+- [x] Structure `Character` : nom, classe, passif, feuille de sprite, stats de départ (`src/character.cpp`)
+- [x] Feuilles de sprite décrites par des données (`SpriteSheet` : taille d'image, échelle, hitbox, table d'animations)
+- [x] Épéiste : **vol de vie** (voir étape 14 pour sa forme actuelle)
+- [x] Mage, sprite [Wizard Pack](https://luizmelo.itch.io/wizard-pack) de LuizMelo (CC0, gratuit). Passif **Arcane Burst** : un projectile critique explose autour de sa cible
+- [x] Équilibré en simulation : même durée de survie que l'épéiste
+- [x] Essayé en jouant (2 décembre 2026). Retours traités :
+  - Dash parfois dans le mauvais sens : il suivait le regard, verrouillé vers la cible de l'attaque automatique. Il suit maintenant la flèche tenue
+  - Vol de vie fixe, trop faible face au mage qui progresse avec Precision. Second retour : l'épéiste restait plus faible. Le vol de vie rend maintenant 0,05 % de tous les dégâts, compétences comprises, sans plafond (à la demande) ; l'épéiste a 20 % d'armure, et l'amélioration Armor (+10 points, 50 % au plus) est ouverte à tous. Un plafond de 2 PV/s a été essayé puis retiré à la demande
+  - Trop de critiques au départ : 3 % (épéiste) et 8 % (mage, contre 15 %), Precision +10 points ; Arcane Burst monte à 100 % pour compenser
+  - Stats invisibles : panneau de stats (TAB, et pendant les choix)
+- [ ] **À rejouer** pour valider ces réglages
+- [x] Patch d'équilibrage (étape 16) : vol de vie à 0,3 %, mage plus offensif (55 dégâts, 10 % de critique), croissance par niveau propre à chaque héros (épéiste : PV, armure ; mage : dégâts, critique), épéiste sans régénération, armure des monstres croissante (+10 points par minute, jusqu'à 70 %)
+- [ ] **À rejouer** : ressenti de la croissance et des monstres après 7 min
+- [x] Vol de vie à 1 % essayé en jouant : bien en début de partie, trop fort en fin de partie. Ramené à 0,66 % (étape 19), avec une invulnérabilité de l'épéiste divisée par deux (0,25 s) et une **réduction des dégâts finaux** des monstres (0 avant 5 min, puis vers 95 %, demi-vie 5 min, à la demande pour l'étaler sur 20 à 30 min ; une première version à 97 % et 2 min coupait les parties vers 12 à 15 min). Simulation : aucune partie n'atteint 30 min, les 10 % les plus longues finissent vers 17 à 20 min (23 à 25 min sans la réduction)
+- [x] Rééquilibrage de l'étape 19 validé en jouant le 3 décembre 2026
+- [ ] Mini-boss et boss : l'armure des monstres plafonne déjà à 70 % et la réduction finale monte vers 95 % ; leur donner plutôt des PV et des attaques propres, et peut-être une pénétration d'armure au joueur (qui ne traverserait pas la réduction finale)
+- [ ] Afficher la croissance par niveau quelque part (carte de sélection pleine)
+- [ ] Le soin du vol de vie ne se voit pas : quelques PV par sort, même sur un gros groupe. Piste : afficher le soin (chiffre vert cumulé au-dessus du joueur)
+- [ ] Armor reste un choix faible pour le robot (−5 % de survie à toujours la prendre, −9 % pour le mage). Plus fort (+15 ou +20 points, 60 %), il se cumule avec le vol de vie et rend jusqu'à 27 % des parties sans fin. Piste : un plafond commun esquive + armure, d'autres stats défensives pour une future classe tank
+- [x] Stats de départ propres à chaque héros (étape 15) : épéiste solide, mage rapide et mortel mais fragile. Une constante par stat et par héros (`SWORDSMAN_*`, `WIZARD_*`), profils affichés à la sélection. Une nouvelle classe = une ligne de `CHARACTERS` et son bloc de constantes
+- [ ] **À rejouer** : ressenti des deux profils
+- [x] Sorts propres au mage (étape 17) : Arcane Ray, Fire Rain, Frost Nova, plus le Dash commun
+- [ ] Style : le mage a des proportions plus réalistes que l'épéiste. Autres sprites CC0 du même auteur à garder en tête : [Huntress](https://luizmelo.itch.io/huntress), [Hero Knight](https://luizmelo.itch.io/hero-knight), [Martial Hero](https://luizmelo.itch.io/martial-hero), [Evil Wizard](https://luizmelo.itch.io/evil-wizard) (ennemi possible)
+
+## C. Mana et compétences actives
+- [x] Mana, 3 emplacements A / Z / E, choix tous les 10 niveaux : apprendre, améliorer, remplacer
+- [x] 4 compétences : Dash, Whirlwind, Flurry, Shockwave (une ligne de tableau chacune dans `src/ability.cpp`)
+- [x] Ressenti et puissance validés en jouant (en simulation, elles ajoutent 6 à 13 % de survie)
+- [x] Icônes de compétences dessinées en code, comme celles des améliorations
+- [x] Une réserve de compétences par héros (champ `heroes`), trois formes de zone (autour, rayon, ciblée) et le ralentissement
+- [x] Sorts du mage essayés en jouant et validés le 3 décembre 2026 (le simulateur ne les départage pas : son robot ne lance ses sorts qu'au hasard)
+- [ ] D'autres compétences, sur le long terme : projectile, soin, invocation demanderont encore du code
+- [ ] Vérifier les 60 FPS avec les compétences au plafond d'ennemis
+
+## Équilibrage
+Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines de parties), puis confirmé en jouant. Objectifs :
+- aucune partie infinie ;
+- renoncer à n'importe quelle amélioration ne doit pas rapporter, et tout miser sur une seule doit coûter ;
+- survie médiane simulée avec l'épée : environ 5:05 / 4:40 / 4:00, compétences et critiques comprises (bon / moyen / faible).
+
+## Plus tard
+- [x] Nouveaux mobs (étape 18) : œil volant (rapide et fragile, 1:00), squelette (lent et résistant, au sol, 2:00), champignon (tireur de spores, 3:00), sprites CC0 de LuizMelo. Un tableau `ENEMY_TYPES`, une ligne par type
+- [x] Nouveaux mobs essayés en jouant (3 décembre 2026) : jeu jugé plus difficile, d'où l'étape 19 (vol de vie, mage 65 dégâts, champignon 6 dégâts). Mage simulé : 4:55 / 4:34 / 4:03, comme avant les nouveaux mobs
+- [x] Étape 19 validée en jouant le 3 décembre 2026. Avant elle, survie médiane épéiste 4:31 / 3:52 / 3:39, mage 4:10 / 4:00 / 3:40 ; le robot ne saute pas par-dessus les spores. Squelette et champignon coûtent chacun 20 à 40 s de survie ; l'XP du squelette relance vite les parties sans fin (4 XP : 22 à 42 %)
+- [ ] Animations d'attaque, de coup reçu et de mort des mobs (présentes dans le pack)
+- [ ] Mobs au sol empilés au même endroit quand le joueur ne bouge pas
+- [ ] Menus, sons, sauvegarde
+- [ ] Course avec Maj (animation seule aujourd'hui), animation de mort (ligne 24), coup reçu (ligne 23)
+- [ ] Séparer les ennemis entre eux, si leur nombre augmente : grille spatiale (voir les pistes du document technique)
+
+## À vérifier ou corriger
+- [x] 60 FPS au plafond : remesuré, 59,97 avec 200 ennemis et 48 nombres de dégâts (hors à-coup ci-dessous)
+- [ ] Image isolée de 85 à 185 ms vers 30 s de jeu, cause inconnue : phase de dessin, avec ou sans ennemis, vue dès l'étape 3
+- [x] Utilité des sept améliorations remesurée avec compétences, vol de vie et critiques : de −13 % à +9 % de survie sans chacune
+- [ ] Ability Haste sort dispensable en simulation (+36 % sans elle), mais le robot lance ses compétences au hasard : à juger en jouant
+- [ ] Ennemis superposés quand le joueur est immobile
+- [ ] Pieds enfoncés de quelques pixels pendant une image à l'atterrissage
+- [ ] Gauche et droite ensemble : le joueur va à gauche
+- [ ] Le décor garde son défilement après un redémarrage
+- [ ] Deux sauts manquants sur 23 lors d'un essai de l'étape 1, jamais reproduits ensuite (48 sur 48)
+- [ ] Rectangles de débogage toujours affichés, en Release aussi (gardés volontairement jusqu'ici)
+- [ ] Gravité et saut en dur dans `src/player.cpp`, hors de `config.hpp`
+- [ ] Chronomètre sans heures au-delà de 60:00
+- [ ] Auteurs du personnage et du décor à créditer dans `readme.md` (l'auteur du dépôt s'en charge). Piste non confirmée pour le décor : [Nature Landscapes](https://free-game-assets.itch.io/nature-landscapes-free-pixel-art), mêmes tailles
+- [ ] Build Linux non testé
+
+## Décisions à ne pas rediscuter
+- Vue de côté, sol infini, attaque de base automatique.
+- Assets **gratuits et libres de droit uniquement** (CC0) : ni payant, ni licence à attribution obligatoire. Licence vérifiée sur la page, auteur crédité dans `readme.md`. Meshy abandonné (payant).
+- Pourcentages réservés au menu de niveau, icônes à l'écran.
+- Les ennemis se renforcent par doublement : une croissance linéaire rendait le joueur immortel.

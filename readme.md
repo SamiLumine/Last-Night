@@ -64,4 +64,8 @@ The configure step failed. Fix its error first, then build again.
 The main character sprite sheet (`assets/sprite-sheets/main-character.png`) and the background layers (`assets/background/`) come from royalty-free assets found online and were not made for this project.
 Their original authors and licenses have not been identified yet and will be added here.
 
-The enemy (`assets/sprite-sheets/bat.png`) is [Bat (32x32)](https://opengameart.org/content/bat-32x32) by MoikMellah, licensed CC0. It was cropped to the brown flight frames and its background made transparent.
+The bat (`assets/sprite-sheets/bat.png`) is [Bat (32x32)](https://opengameart.org/content/bat-32x32) by MoikMellah, licensed CC0. It was cropped to the brown flight frames and its background made transparent.
+
+The flying eye, skeleton and mushroom (`assets/sprite-sheets/flying-eye.png`, `skeleton.png`, `mushroom.png`) come from [Monsters Creatures Fantasy](https://luizmelo.itch.io/monsters-creatures-fantasy) by LuizMelo, licensed CC0. They are its unchanged Flight, Walk and Run strips.
+
+The wizard (`assets/sprite-sheets/wizard.png`) is [Wizard Pack](https://luizmelo.itch.io/wizard-pack) by LuizMelo, licensed CC0. Its eight animation strips were assembled into one sheet.
