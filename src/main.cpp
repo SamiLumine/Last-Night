@@ -75,7 +75,8 @@ int main()
 
     Texture2D characterTextures[CHARACTER_COUNT];
     for (int i = 0; i < CHARACTER_COUNT; i++) characterTextures[i] = LoadTexture(CHARACTERS[i].sprite->path);
-    Texture2D enemyTexture = LoadTexture("assets/sprite-sheets/bat.png");
+    Texture2D enemyTextures[ENEMY_TYPE_COUNT];
+    for (int i = 0; i < ENEMY_TYPE_COUNT; i++) enemyTextures[i] = LoadTexture(ENEMY_TYPES[i].sprite);
 
     int chosen = 0;
     Player player(CHARACTERS[chosen], PLAYER_START, {0.0f, 0.0f}, characterTextures[chosen], CHARACTERS[chosen].base);
@@ -186,7 +187,7 @@ int main()
 
         BeginMode2D(camera);
         player.Draw();
-        EnemiesDraw(enemies, enemyTexture, camera.target.x, run.time);
+        EnemiesDraw(enemies, enemyTextures, camera.target.x, run.time);
         AbilitiesDraw(abilities, player);
         CombatDraw(combat);
 
@@ -223,7 +224,7 @@ int main()
     }
 
     for (Texture2D texture : characterTextures) UnloadTexture(texture);
-    UnloadTexture(enemyTexture);
+    for (Texture2D texture : enemyTextures) UnloadTexture(texture);
     BackgroundUnload(layers, LAYER_COUNT);
 
     CloseWindow();

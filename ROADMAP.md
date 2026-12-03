@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Branches `melee`, puis `crit-passive`, `wizard`, `class-stats` et `wizard-spells` (chacune partie de la précédente), poussées sur GitHub et **pas encore fusionnées** dans `main`. Prochaines étapes :
-1. Rejouer les deux héros après le patch d'équilibrage (section B).
+Branches `melee`, puis `crit-passive`, `wizard`, `class-stats`, `wizard-spells` et `new-mobs` (chacune partie de la précédente), poussées sur GitHub et **pas encore fusionnées** dans `main`. Prochaines étapes :
+1. Rejouer les deux héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux (section B).
 2. Pull request vers `main`, quand elle est demandée.
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
@@ -43,8 +43,9 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [ ] **À rejouer** pour valider ces réglages
 - [x] Patch d'équilibrage (étape 16) : vol de vie à 0,3 %, mage plus offensif (55 dégâts, 10 % de critique), croissance par niveau propre à chaque héros (épéiste : PV, armure ; mage : dégâts, critique), épéiste sans régénération, armure des monstres croissante (+10 points par minute, jusqu'à 70 %)
 - [ ] **À rejouer** : ressenti de la croissance et des monstres après 7 min
-- [ ] Vol de vie sans plafond : 4 % (robot moyen) et 20 % (robot faible) des parties de l'épéiste restent sans fin en simulation. À surveiller en jouant
-- [ ] Mini-boss et boss : l'armure des monstres plafonne déjà à 70 % ; leur donner plutôt des PV et des attaques propres, et peut-être une pénétration d'armure au joueur
+- [x] Vol de vie à 1 % essayé en jouant : bien en début de partie, trop fort en fin de partie. Ramené à 0,66 % (étape 19), avec une invulnérabilité de l'épéiste divisée par deux (0,25 s) et une **réduction des dégâts finaux** des monstres (0 avant 5 min, puis vers 95 %, demi-vie 5 min, à la demande pour l'étaler sur 20 à 30 min ; une première version à 97 % et 2 min coupait les parties vers 12 à 15 min). Simulation : aucune partie n'atteint 30 min, les 10 % les plus longues finissent vers 17 à 20 min (23 à 25 min sans la réduction)
+- [x] Rééquilibrage de l'étape 19 validé en jouant le 3 décembre 2026
+- [ ] Mini-boss et boss : l'armure des monstres plafonne déjà à 70 % et la réduction finale monte vers 95 % ; leur donner plutôt des PV et des attaques propres, et peut-être une pénétration d'armure au joueur (qui ne traverserait pas la réduction finale)
 - [ ] Afficher la croissance par niveau quelque part (carte de sélection pleine)
 - [ ] Le soin du vol de vie ne se voit pas : quelques PV par sort, même sur un gros groupe. Piste : afficher le soin (chiffre vert cumulé au-dessus du joueur)
 - [ ] Armor reste un choix faible pour le robot (−5 % de survie à toujours la prendre, −9 % pour le mage). Plus fort (+15 ou +20 points, 60 %), il se cumule avec le vol de vie et rend jusqu'à 27 % des parties sans fin. Piste : un plafond commun esquive + armure, d'autres stats défensives pour une future classe tank
@@ -70,7 +71,11 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - survie médiane simulée avec l'épée : environ 5:05 / 4:40 / 4:00, compétences et critiques comprises (bon / moyen / faible).
 
 ## Plus tard
-- [ ] Nouveaux mobs : rapide et fragile, lent et résistant, tireur à distance (modèle de fiche dans `GAMEPLAY.md`)
+- [x] Nouveaux mobs (étape 18) : œil volant (rapide et fragile, 1:00), squelette (lent et résistant, au sol, 2:00), champignon (tireur de spores, 3:00), sprites CC0 de LuizMelo. Un tableau `ENEMY_TYPES`, une ligne par type
+- [x] Nouveaux mobs essayés en jouant (3 décembre 2026) : jeu jugé plus difficile, d'où l'étape 19 (vol de vie, mage 65 dégâts, champignon 6 dégâts). Mage simulé : 4:55 / 4:34 / 4:03, comme avant les nouveaux mobs
+- [x] Étape 19 validée en jouant le 3 décembre 2026. Avant elle, survie médiane épéiste 4:31 / 3:52 / 3:39, mage 4:10 / 4:00 / 3:40 ; le robot ne saute pas par-dessus les spores. Squelette et champignon coûtent chacun 20 à 40 s de survie ; l'XP du squelette relance vite les parties sans fin (4 XP : 22 à 42 %)
+- [ ] Animations d'attaque, de coup reçu et de mort des mobs (présentes dans le pack)
+- [ ] Mobs au sol empilés au même endroit quand le joueur ne bouge pas
 - [ ] Menus, sons, sauvegarde
 - [ ] Course avec Maj (animation seule aujourd'hui), animation de mort (ligne 24), coup reçu (ligne 23)
 - [ ] Séparer les ennemis entre eux, si leur nombre augmente : grille spatiale (voir les pistes du document technique)

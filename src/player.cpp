@@ -35,7 +35,7 @@ void Player::TakeDamage(float amount) {
     if (!isAlive() || invulnTimer > 0.0f) return;
 
     // A dodge also starts the invulnerability, or a lasting contact would hit on the next frame
-    invulnTimer = INVULN_TIME;
+    invulnTimer = getStats().invulnTime;
 
     Stats s = getStats();
     if (GetRandomValue(0, 999) < (int)(s.dodge * 1000.0f)) return;

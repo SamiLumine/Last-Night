@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 17 (sorts du mage).
+Dernière mise à jour : étape 19 (rééquilibrage après les nouveaux mobs).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -60,18 +60,18 @@ L'attaque de base est automatique, il n'y a pas de touche.
 
 | Personnage | Classe | Passif |
 |---|---|---|
-| Épéiste (Swordsman) | Mêlée | **Vol de vie** : chaque coup, compétences comprises, rend 0,3 % des dégâts infligés (`LIFE_STEAL`), sans plafond. Les dégâts comptent en entier, même au-delà des PV restants de l'ennemi : un sort ou un coup d'épée qui touche un groupe soigne pour chaque ennemi touché. **Armure** de départ : 20 % (`SWORDSMAN_ARMOR`). **Contrepartie : aucune régénération de vie**, même avec Vitality (`canRegen` dans `CHARACTERS`) : ses soins ne viennent que du vol de vie |
+| Épéiste (Swordsman) | Mêlée | **Vol de vie** : chaque coup, compétences comprises, rend 0,66 % des dégâts infligés (`LIFE_STEAL`), sans plafond. Les dégâts comptent en entier, même au-delà des PV restants de l'ennemi : un sort ou un coup d'épée qui touche un groupe soigne pour chaque ennemi touché. **Armure** de départ : 20 % (`SWORDSMAN_ARMOR`). **Contreparties : invulnérabilité deux fois plus courte** après un coup (0,25 s) et **aucune régénération de vie**, même avec Vitality (`canRegen` dans `CHARACTERS`) : ses soins ne viennent que du vol de vie |
 | Mage (Wizard) | Distance | **Arcane Burst** : un projectile critique explose et inflige 100 % des dégâts aux ennemis à moins de 110 px de sa cible (`ARCANE_BURST_DAMAGE`, `ARCANE_BURST_RADIUS`). Une explosion ne déclenche pas d'autre explosion |
 
 Le personnage se choisit au lancement (touche `1` ou `2`) et après un game over (touche `C`).
 
 Le passif est un badge à droite de la barre de vie ; sa description s'affiche quand la souris le survole.
 
-Le vol de vie grandit avec les dégâts, le nombre d'ennemis touchés et les compétences. Il n'a pas de plafond : en fin de partie, les niveaux s'enchaînent, les dégâts du joueur explosent, et le soin avec eux. Il compte les dégâts **après l'armure des monstres** (voir [Mobs](#mobs)), qui le freine en fin de partie. En simulation, 4 % (robot moyen) et 20 % (robot faible) des parties de l'épéiste deviennent sans fin. Écartés : un soin proportionnel aux PV max (avec Vitality) et un plafond en PV par seconde.
+Le vol de vie grandit avec les dégâts, le nombre d'ennemis touchés et les compétences. Il n'a pas de plafond : en fin de partie, les niveaux s'enchaînent, les dégâts du joueur explosent, et le soin avec eux. Il compte les dégâts **après l'armure et la réduction des dégâts finaux des monstres** (voir [Mobs](#mobs)) : la réduction, qui monte lentement vers 95 % à partir de 5 min, l'éteint peu à peu entre 15 et 30 min. En simulation, aucune partie de l'épéiste n'atteint 30 min ; les 10 % les plus longues finissent vers 17 à 20 min (robot moyen et faible), contre 23 à 25 min sans la réduction. À 1 % sans réduction, c'était 11 / 66 / 93 %. Écartés : un soin proportionnel aux PV max (avec Vitality) et un plafond en PV par seconde.
 
 Chaque personnage a un passif unique.
 
-**Chaque héros a son profil de départ et sa croissance**, propres à lui et non à sa classe d'attaque : une future classe de mêlée pourra être fragile, une classe à distance solide. L'épéiste est **solide et posé** (plus de PV, armure) et devient plus robuste à chaque niveau ; le mage est **rapide et mortel, mais fragile** (moins de PV, plus de dégâts, de vitesse, d'esquive et de critique) et devient plus meurtrier. Les profils de départ s'affichent sur les cartes de sélection. Survie simulée (médiane) : épéiste 4:43 / 4:16 / 3:34, mage 4:53 / 4:39 / 4:14 (bon / moyen / faible).
+**Chaque héros a son profil de départ et sa croissance**, propres à lui et non à sa classe d'attaque : une future classe de mêlée pourra être fragile, une classe à distance solide. L'épéiste est **solide et posé** (plus de PV, armure) et devient plus robuste à chaque niveau ; le mage est **rapide et mortel, mais fragile** (moins de PV, plus de dégâts, de vitesse, d'esquive et de critique) et devient plus meurtrier. Les profils de départ s'affichent sur les cartes de sélection. Survie simulée (médiane, avec les quatre mobs) : épéiste 4:52 / 4:17 / 3:55, mage 4:55 / 4:34 / 4:03 (bon / moyen / faible). Le robot ne saute jamais par-dessus les spores : un joueur fait mieux, surtout avec le mage, plus fragile.
 
 ### Stats
 
@@ -81,10 +81,11 @@ Constantes `SWORDSMAN_*` et `WIZARD_*` dans `config.hpp`, une par stat et par h�
 |---|---|---|---|
 | PV max | 120 | 70 | Oui |
 | Vitesse | 300 px/s | 330 px/s | Oui |
-| Dégâts par coup | 40 | 55 | Oui |
+| Dégâts par coup | 40 | 65 | Oui |
 | Vitesse d'attaque | 3,57 coups/s (0,28 s) | 3,33 tirs/s (0,3 s) | Oui (maximum 10 par seconde) |
 | Esquive | 0 % | 10 % | Oui (maximum 80 %) |
 | Armure | 20 % | 0 % | Oui (maximum 50 %) |
+| Invulnérabilité après un coup | 0,25 s | 0,5 s | Non |
 | Régénération | Jamais (même avec Vitality) | 0 PV/s | Oui, sauf l'épéiste |
 | Chance de critique | 3 % | 10 % | Oui (maximum 75 %, `CRIT_CHANCE_MAX`) |
 
@@ -97,7 +98,7 @@ Constantes `SWORDSMAN_*` et `WIZARD_*` dans `config.hpp`, une par stat et par h�
 | Dégâts | +1 | +2 |
 | Chance de critique | 0 | +0,3 point (dans la limite de 75 %) |
 
-Au niveau 20 : épéiste 177 PV, 29,5 % d'armure, 59 dégâts ; mage 89 PV, 93 dégâts, 15,7 % de critique, avant améliorations. Sans l'armure des monstres, cette croissance rendait 20 à 80 % des parties sans fin, mage compris.
+Au niveau 20 : épéiste 177 PV, 29,5 % d'armure, 59 dégâts ; mage 89 PV, 103 dégâts, 15,7 % de critique, avant améliorations. Sans l'armure des monstres, cette croissance rendait 20 à 80 % des parties sans fin, mage compris.
 
 Communes à tous les héros :
 
@@ -128,8 +129,8 @@ Chaque coup, attaque de base ou compétence, a une chance d'être **critique** :
 
 ### Subir des dégâts
 
-- Après un coup, **0,5 s d'invulnérabilité** (`INVULN_TIME`) avec clignotement.
-- Le nombre d'ennemis au contact ne change rien : au plus un coup toutes les 0,5 s. Les dégâts du mob augmentent avec le temps (voir [Mobs](#mobs)).
+- Après un coup, une **invulnérabilité** propre au héros, avec clignotement : 0,25 s pour l'épéiste, 0,5 s pour le mage (`SWORDSMAN_INVULN_TIME`, `WIZARD_INVULN_TIME`). Elle s'affiche dans le panneau de stats.
+- Le nombre d'ennemis au contact ne change rien : au plus un coup par période d'invulnérabilité. Les dégâts du mob augmentent avec le temps (voir [Mobs](#mobs)).
 - **Esquive** : le coup est ignoré, mais l'invulnérabilité se déclenche quand même.
 - **Armure** : retire une part fixe de chaque coup reçu, après l'esquive. L'épéiste part à 20 % : les héros de mêlée combattent au contact.
 
@@ -227,7 +228,7 @@ Une ligne à ajouter au tableau `ABILITIES` de `src/ability.cpp` (animation, cou
 
 ### XP
 
-- Un ennemi tué lâche un **cristal de 1 XP** (`ENEMY_XP`), qui tombe au sol à 300 px/s.
+- Un ennemi tué lâche un **cristal** de 1 à 3 XP selon son type (`*_XP`, voir [Mobs](#mobs)), qui tombe au sol à 300 px/s.
 - Il est ramassé quand il entre dans le rayon de ramassage, mesuré depuis le centre du joueur.
 - Un cristal ne disparaît jamais. Au-delà de 256 cristaux au sol, l'XP s'ajoute au cristal le plus proche : elle n'est jamais perdue.
 
@@ -267,28 +268,113 @@ Une amélioration arrivée à sa limite n'est plus proposée.
 
 ## Mobs
 
+Quatre types, décrits par un tableau (`ENEMY_TYPES` dans `src/enemy.cpp`) et leurs constantes (`BAT_*`, `EYE_*`, `SKELETON_*`, `MUSHROOM_*`). Les nouveaux types arrivent au fil de la partie, puis se mêlent aux chauves-souris.
+
+### Règles communes
+- **PV** : valeur de la fiche à l'apparition, ± 30 %, doublés toutes les 110 s de partie (`ENEMY_HEALTH_VARIATION`, `ENEMY_HEALTH_DOUBLING`).
+- **Dégâts** (contact et spores) : valeur de la fiche, doublés toutes les 240 s de partie (`ENEMY_DAMAGE_DOUBLING`).
+- **Vitesse** : valeur de la fiche ± 30 % (`ENEMY_SPEED_VARIATION`), tirée à l'apparition. Même l'œil le plus rapide reste plus lent que les héros : fuir est toujours possible.
+- **Armure** : +10 points par minute de partie à l'apparition, jusqu'à 70 % à 7 min (`ENEMY_ARMOR_PER_MINUTE`, `ENEMY_ARMOR_MAX`). Elle réduit tous les dégâts reçus, coups critiques, compétences et explosions comprises, et donc aussi le vol de vie de l'épéiste. Les chiffres de dégâts affichés sont ceux après l'armure. Montée prudente : de futurs mini-boss et boss s'y ajouteront.
+- **Réduction des dégâts finaux** : à partir de 5 min de partie, les nouveaux mobs bloquent en plus une part des dégâts qui passent l'armure. Elle comble la moitié de l'écart avec 95 % toutes les 5 min (`ENEMY_REDUCTION_START`, `ENEMY_REDUCTION_HALF_TIME`, `ENEMY_REDUCTION_MAX`). Elle freine le vol de vie de fin de partie et empêche les parties sans fin ; une future pénétration d'armure ne la traversera pas.
+
+| Apparition à | Armure | Réduction finale | Part des dégâts qui passe |
+|---|---|---|---|
+| 3:00 | 30 % | 0 % | 70 % |
+| 5:00 | 50 % | 0 % | 50 % |
+| 7:00 | 70 % | 23 % | 23 % |
+| 10:00 | 70 % | 48 % | 16 % |
+| 15:00 | 70 % | 71 % | 8,6 % |
+| 20:00 | 70 % | 83 % | 5,1 % |
+| 25:00 | 70 % | 89 % | 3,3 % |
+| 30:00 | 70 % | 92 % | 2,4 % |
+
+- **Contact** : un mob blesse le joueur tant qu'il le touche, sans mourir.
+- **Point visé** : chaque mob vise un point légèrement décalé du joueur (± 40 px, `ENEMY_AIM_SPREAD`), pour ne pas tous s'empiler.
+- **Volants** : ils traversent les autres mobs, en ligne droite vers le joueur, et ne descendent pas sous le sol. **Marcheurs** : ils restent au sol et n'avancent qu'à l'horizontale ; sauter par-dessus les évite.
+- Tous sont repoussés par l'épée et les compétences, ralentis par Frost Nova, teintés en rouge quand ils sont touchés.
+
+### Apparition
+Chaque apparition tire un type parmi ceux déjà arrivés, selon son poids (`*_UNLOCK`, `*_WEIGHT`).
+
+| Type | Arrive à | Poids | Part des apparitions après 3:00 |
+|---|---|---|---|
+| Chauve-souris | 0:00 | 6 | 50 % |
+| Œil volant | 1:00 | 3 | 25 % |
+| Squelette | 2:00 | 2 | 17 % |
+| Champignon | 3:00 | 1 | 8 % |
+
 ### Fiche : chauve-souris
 
 ![Chauve-souris](assets/sprite-sheets/bat.png)
 
 | Stat | Valeur | Constante |
 |---|---|---|
-| PV à l'apparition | 50 ± 30 %, doublés toutes les 110 s de partie | `ENEMY_HEALTH`, `ENEMY_HEALTH_VARIATION`, `ENEMY_HEALTH_DOUBLING` |
-| Armure | +10 points par minute de partie à l'apparition, jusqu'à 70 % (atteint à 7 min) | `ENEMY_ARMOR_PER_MINUTE`, `ENEMY_ARMOR_MAX` |
-| Dégâts au contact | 10, doublés toutes les 240 s de partie | `ENEMY_DAMAGE`, `ENEMY_DAMAGE_DOUBLING` |
-| Vitesse | 98 à 182 px/s (140 ± 30 %) | `ENEMY_SPEED`, `ENEMY_SPEED_VARIATION` |
-| Hitbox | Cercle de 20 px | `ENEMY_RADIUS` |
-| Butin | 1 cristal de 1 XP | `ENEMY_XP` |
+| PV | 50 | `BAT_HEALTH` |
+| Dégâts au contact | 10 | `BAT_DAMAGE` |
+| Vitesse | 140 px/s (98 à 182) | `BAT_SPEED` |
+| Hitbox | Cercle de 20 px | `BAT_RADIUS` |
+| Butin | 1 XP | `BAT_XP` |
 
 **Moveset**
-- **Poursuite aérienne** : vole en ligne droite vers le joueur, à travers les autres ennemis. Sa vitesse est tirée à l'apparition et ne change plus.
-- **Point visé** : chaque chauve-souris vise un point légèrement décalé (± 40 px, `ENEMY_AIM_SPREAD`), pour ne pas toutes s'empiler au même endroit.
-- **Contact** : blesse le joueur tant qu'elle le touche, sans mourir.
-- **Limites** : ne descend pas sous le sol, n'a pas d'attaque à distance, n'est repoussée que par l'épée.
+- **Poursuite aérienne** : vole droit vers le joueur. Pas d'attaque à distance.
 
-L'armure réduit tous les dégâts reçus, coups critiques, compétences et explosions comprises, et donc aussi le vol de vie de l'épéiste. Les chiffres de dégâts affichés sont ceux après l'armure. Montée prudente : de futurs mini-boss et boss s'ajouteront aux chauves-souris.
+**Apparition** : dès le début. **Sprite** : `bat.png`, MoikMellah, CC0.
 
-**Conseil de jeu** : même la plus rapide est plus lente que le joueur. Fuir est toujours possible, mais sans ramasser les cristaux on ne progresse pas.
+### Fiche : œil volant (rapide et fragile)
+
+![Œil volant](assets/sprite-sheets/flying-eye.png)
+
+| Stat | Valeur | Constante |
+|---|---|---|
+| PV | 25 | `EYE_HEALTH` |
+| Dégâts au contact | 7 | `EYE_DAMAGE` |
+| Vitesse | 220 px/s (154 à 286) | `EYE_SPEED` |
+| Hitbox | Cercle de 20 px | `EYE_RADIUS` |
+| Butin | 1 XP | `EYE_XP` |
+
+**Moveset**
+- **Poursuite aérienne** rapide, comme la chauve-souris : il rattrape un joueur qui s'arrête, meurt en un ou deux coups.
+
+**Apparition** : à partir de 1:00. **Sprite** : `flying-eye.png` (Flight), Monsters Creatures Fantasy, LuizMelo, CC0.
+
+### Fiche : squelette (lent et résistant)
+
+![Squelette](assets/sprite-sheets/skeleton.png)
+
+| Stat | Valeur | Constante |
+|---|---|---|
+| PV | 150 | `SKELETON_HEALTH` |
+| Dégâts au contact | 12 | `SKELETON_DAMAGE` |
+| Vitesse | 70 px/s (49 à 91) | `SKELETON_SPEED` |
+| Hitbox | Cercle de 30 px | `SKELETON_RADIUS` |
+| Butin | 3 XP | `SKELETON_XP` |
+
+**Moveset**
+- **Marche** vers le joueur, au sol. Se contourne en sautant ; bloque le passage quand ils sont plusieurs.
+
+**Apparition** : à partir de 2:00. **Sprite** : `skeleton.png` (Walk), Monsters Creatures Fantasy, LuizMelo, CC0.
+
+Plus d'XP le rend trop rentable : avec 4 XP, jusqu'à 42 % des parties simulées de l'épéiste deviennent sans fin.
+
+### Fiche : champignon (tireur)
+
+![Champignon](assets/sprite-sheets/mushroom.png)
+
+| Stat | Valeur | Constante |
+|---|---|---|
+| PV | 75 | `MUSHROOM_HEALTH` |
+| Dégâts au contact et par spore | 6 | `MUSHROOM_DAMAGE` |
+| Vitesse | 100 px/s (70 à 130) | `MUSHROOM_SPEED` |
+| Hitbox | Cercle de 24 px | `MUSHROOM_RADIUS` |
+| Butin | 2 XP | `MUSHROOM_XP` |
+
+**Moveset**
+- **Garde ses distances** : marche au sol, recule quand le joueur est à moins de 300 px, se rapproche au-delà de 450 px, et s'arrête entre les deux (`SHOOTER_RANGE_MIN`, `SHOOTER_RANGE_MAX`).
+- **Spore** : toutes les 3,5 s (`SHOOTER_RELOAD`), si le joueur est à moins de 650 px (`SHOOTER_FIRE_RANGE`), lance une spore rouge droit vers la position du joueur, à 320 px/s (`ENEMY_SHOT_SPEED`). Elle disparaît au premier contact, au sol ou après 3 s. **Pour l'esquiver** : sauter, ou s'écarter de sa trajectoire. Les attaques du joueur ne la détruisent pas.
+
+**Apparition** : à partir de 3:00. **Sprite** : `mushroom.png` (Run), Monsters Creatures Fantasy, LuizMelo, CC0.
+
+Les mobs n'ont qu'une animation de déplacement : le pack contient aussi attaque, coup reçu et mort, pas encore utilisés.
 
 ### Modèle pour un nouveau mob
 
@@ -311,7 +397,7 @@ L'armure réduit tous les dégâts reçus, coups critiques, compétences et expl
 
 ## Vagues
 
-- Les ennemis apparaissent **hors écran**, à 60 px du bord : à gauche, à droite ou en haut, à chances égales.
+- Les ennemis apparaissent **hors écran**, à 60 px du bord : à gauche, à droite ou en haut (volants seulement), à chances égales. Leur type est tiré à chaque apparition (voir [Mobs](#mobs)).
 - Ils arrivent **un par un**, à un débit qui augmente sans palier et de plus en plus vite : `0,5 + 0,003 × t + 0,00002 × t²` ennemis par seconde (`t` en secondes).
 
 | Temps | Ennemis par seconde |
@@ -343,10 +429,10 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 Rien de cette liste n'est dans le jeu.
 
 - **Équilibrage** : remesurer l'utilité de chaque amélioration avec les compétences.
-- **Personnages** : d'autres personnages, chacun avec son passif ; des compétences propres au mage.
+- **Personnages** : d'autres personnages, chacun avec son passif.
 - **Joueur** : course avec Maj, animation de mort, nouveaux mouvements.
 - **Compétences** : beaucoup d'autres.
-- **Nouveaux mobs** : rapide et fragile, lent et résistant, tireur à distance.
+- **Mobs** : mini-boss et boss ; animations d'attaque, de coup reçu et de mort.
 - Menus, sons, sauvegarde.
 
 ## Tenir ce document à jour
@@ -378,3 +464,5 @@ Rien de cette liste n'est dans le jeu.
 | 15 | Stats de départ propres à chaque héros : épéiste solide (120 PV, 20 % d'armure), mage rapide et mortel mais fragile (70 PV, 50 dégâts, vitesse 330, 10 % d'esquive) ; profils sur les cartes de sélection ; vol de vie sur la totalité des dégâts |
 | 16 | Croissance par niveau propre à chaque héros ; épéiste sans régénération ; vol de vie à 0,3 % ; mage plus offensif (55 dégâts, 10 % de critique) ; armure des monstres, +10 points par minute jusqu'à 70 % |
 | 17 | Sorts du mage : Arcane Ray (rayon), Fire Rain (zone ciblée), Frost Nova (ralentissement) ; une réserve de compétences par héros |
+| 18 | Trois nouveaux mobs : œil volant (rapide et fragile, 1:00), squelette (lent et résistant, au sol, 2:00), champignon (tireur de spores, 3:00) |
+| 19 | Rééquilibrage : vol de vie à 0,66 %, mage à 65 dégâts, champignon à 6 dégâts ; invulnérabilité propre à chaque héros (épéiste 0,25 s) ; réduction des dégâts finaux des monstres, vers 95 % à partir de 5 min, étalée sur 20 à 30 min |

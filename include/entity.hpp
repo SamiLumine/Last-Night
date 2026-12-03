@@ -21,6 +21,7 @@ struct Stats {
     float critChance;      // 0 to 1
     float critDamage;      // damage multiplier
     float armor;           // share of the damage blocked, 0 to 1
+    float invulnTime;      // seconds without damage after a hit
 };
 
 class Entity {

@@ -5,7 +5,6 @@
 // Player, shared by every hero
 constexpr float PICKUP_RADIUS     = 90.0f;
 constexpr float CRIT_DAMAGE       = 1.5f;   // base damage multiplier of a critical hit
-constexpr float INVULN_TIME       = 0.5f; // seconds without damage after a hit
 constexpr float BLINK_PERIOD      = 0.1f; // seconds, sprite hidden half of the period
 
 // Base stats of each hero: its own profile, not tied to melee or ranged.
@@ -18,22 +17,24 @@ constexpr float SWORDSMAN_ATTACK_INTERVAL = 0.28f; // seconds between two attack
 constexpr float SWORDSMAN_REGEN          = 0.0f;   // health per second. More fed the life steal loop: endless runs
 constexpr float SWORDSMAN_CRIT_CHANCE    = 0.03f;
 constexpr float SWORDSMAN_ARMOR          = 0.2f;   // share of the damage blocked
+constexpr float SWORDSMAN_INVULN_TIME    = 0.25f;  // seconds without damage after a hit: short, the life steal heals between hits
 // Added at each level up: the swordsman grows sturdier
 constexpr float SWORDSMAN_GROWTH_HEALTH  = 3.0f;
 constexpr float SWORDSMAN_GROWTH_ARMOR   = 0.005f;
 constexpr float SWORDSMAN_GROWTH_DAMAGE  = 1.0f;
 constexpr float SWORDSMAN_GROWTH_CRIT    = 0.0f;
-constexpr float LIFE_STEAL        = 0.003f; // share of every damage dealt healed back, spells included. Passive of the swordsman.
-                                            // No cap: with the enemy armor, 4 to 20 % of simulated runs of weaker bots never end
+constexpr float LIFE_STEAL        = 0.0066f; // share of every damage dealt healed back, spells included. Passive of the swordsman.
+                                             // No cap: the final damage reduction of late enemies stops it from making runs endless
 // Wizard: quick and deadly, but fragile
 constexpr float WIZARD_MAX_HEALTH        = 70.0f;
 constexpr float WIZARD_SPEED             = 330.0f;
 constexpr float WIZARD_DODGE             = 0.1f;
-constexpr float WIZARD_DAMAGE            = 55.0f;
+constexpr float WIZARD_DAMAGE            = 65.0f;
 constexpr float WIZARD_ATTACK_INTERVAL   = 0.3f;
 constexpr float WIZARD_REGEN             = 0.0f;
 constexpr float WIZARD_CRIT_CHANCE       = 0.1f;
 constexpr float WIZARD_ARMOR             = 0.0f;
+constexpr float WIZARD_INVULN_TIME       = 0.5f;
 // Added at each level up: the wizard grows deadlier
 constexpr float WIZARD_GROWTH_HEALTH     = 1.0f;
 constexpr float WIZARD_GROWTH_ARMOR      = 0.0f;
@@ -44,24 +45,73 @@ constexpr float ARCANE_BURST_DAMAGE    = 1.0f;  // ratio of the attack damage, p
 constexpr float ARCANE_BURST_RADIUS    = 110.0f;
 constexpr float ARCANE_BURST_TIME      = 0.25f; // seconds, drawing only
 static_assert(SWORDSMAN_MAX_HEALTH > 0.0f && WIZARD_MAX_HEALTH > 0.0f, "every hero must start alive");
-static_assert(BLINK_PERIOD > 0.0f && BLINK_PERIOD <= INVULN_TIME, "the blink must fit in the invulnerability");
+static_assert(BLINK_PERIOD > 0.0f && BLINK_PERIOD <= SWORDSMAN_INVULN_TIME && BLINK_PERIOD <= WIZARD_INVULN_TIME, "the blink must fit in the invulnerability");
 
 // Enemies
 constexpr int   MAX_ENEMIES           = 200;
-constexpr float ENEMY_RADIUS          = 20.0f;
-constexpr float ENEMY_SPEED           = 140.0f; // pixels per second
 constexpr float ENEMY_SPEED_VARIATION = 0.3f;   // each enemy gets +/- this ratio
 constexpr int   ENEMY_AIM_SPREAD      = 40;     // pixels around the player center, avoids a single stack
-constexpr float ENEMY_DAMAGE          = 10.0f;
-constexpr float ENEMY_HEALTH          = 50.0f;
 constexpr float ENEMY_HEALTH_DOUBLING  = 110.0f; // seconds of run to double the health of new enemies
 constexpr float ENEMY_DAMAGE_DOUBLING  = 240.0f; // same, for the contact damage
 constexpr float ENEMY_HEALTH_VARIATION = 0.3f;  // +/- this ratio, so that any damage increase matters
 constexpr float ENEMY_ARMOR_PER_MINUTE = 0.1f;  // share of the damage blocked by new enemies, per minute of run
 constexpr float ENEMY_ARMOR_MAX        = 0.7f;  // reached at 7 min. Less let the life steal of the swordsman make runs endless
-constexpr int   ENEMY_XP              = 1;
+// Final damage reduction of new enemies, applied after the armor: none before START, then it closes half of the gap to MAX
+// every HALF_TIME seconds. Late runs end even when the player damage explodes (a future armor penetration will not touch it).
+constexpr float ENEMY_REDUCTION_START     = 300.0f;
+constexpr float ENEMY_REDUCTION_HALF_TIME = 300.0f;
+constexpr float ENEMY_REDUCTION_MAX       = 0.95f;
+static_assert(ENEMY_REDUCTION_MAX >= 0.0f && ENEMY_REDUCTION_MAX < 1.0f && ENEMY_REDUCTION_HALF_TIME > 0.0f, "every hit must still deal damage");
 constexpr float ENEMY_FLASH_TIME       = 0.12f;   // seconds in red after a hit
 constexpr float ENEMY_DESPAWN_DISTANCE = 1500.0f; // farther enemies are recycled
+
+// Enemy types, at the start of a run: health and contact damage then double with time.
+// UNLOCK: seconds of run before the type appears. WEIGHT: share of the spawns among the unlocked types.
+constexpr float BAT_RADIUS        = 20.0f;
+constexpr float BAT_HEALTH        = 50.0f;
+constexpr float BAT_DAMAGE        = 10.0f;
+constexpr float BAT_SPEED         = 140.0f;
+constexpr int   BAT_XP            = 1;
+constexpr int   BAT_WEIGHT        = 6;
+constexpr float BAT_UNLOCK        = 0.0f;
+// Flying eye: fast and fragile, still slower than every hero
+constexpr float EYE_RADIUS        = 20.0f;
+constexpr float EYE_HEALTH        = 25.0f;
+constexpr float EYE_DAMAGE        = 7.0f;
+constexpr float EYE_SPEED         = 220.0f;
+constexpr int   EYE_XP            = 1;
+constexpr int   EYE_WEIGHT        = 3;
+constexpr float EYE_UNLOCK        = 60.0f;
+// Skeleton: slow and tough, walks on the ground
+constexpr float SKELETON_RADIUS   = 30.0f;
+constexpr float SKELETON_HEALTH   = 150.0f;
+constexpr float SKELETON_DAMAGE   = 12.0f;
+constexpr float SKELETON_SPEED    = 70.0f;
+constexpr int   SKELETON_XP       = 3;
+constexpr int   SKELETON_WEIGHT   = 2;
+constexpr float SKELETON_UNLOCK   = 120.0f;
+// Mushroom: walks on the ground, keeps its distance and throws spores
+constexpr float MUSHROOM_RADIUS   = 24.0f;
+constexpr float MUSHROOM_HEALTH   = 75.0f;
+constexpr float MUSHROOM_DAMAGE   = 6.0f;
+constexpr float MUSHROOM_SPEED    = 100.0f;
+constexpr int   MUSHROOM_XP       = 2;
+constexpr int   MUSHROOM_WEIGHT   = 1;
+constexpr float MUSHROOM_UNLOCK   = 180.0f;
+constexpr float SHOOTER_RANGE_MIN   = 300.0f; // backs off when the player is closer
+constexpr float SHOOTER_RANGE_MAX   = 450.0f; // walks closer when the player is farther
+constexpr float SHOOTER_FIRE_RANGE  = 650.0f;
+constexpr float SHOOTER_RELOAD    = 3.5f;    // seconds between two spores
+constexpr int   MAX_ENEMY_SHOTS   = 48;
+constexpr float ENEMY_SHOT_SPEED  = 320.0f; // pixels per second, straight at where the player was
+constexpr float ENEMY_SHOT_RADIUS = 9.0f;
+constexpr float ENEMY_SHOT_LIFETIME = 3.0f;
+constexpr float ENEMY_RADIUS_MAX  = SKELETON_RADIUS;
+
+static_assert(BAT_UNLOCK == 0.0f, "the first type must be there from the start");
+static_assert(EYE_SPEED * (1.0f + ENEMY_SPEED_VARIATION) < SWORDSMAN_SPEED, "fleeing must stay possible");
+static_assert(SHOOTER_RANGE_MIN < SHOOTER_RANGE_MAX && SHOOTER_RANGE_MAX < SHOOTER_FIRE_RANGE, "a shooter must fire from where it stops");
+static_assert(MAX_ENEMY_SHOTS * SHOOTER_RELOAD > ENEMY_SHOT_LIFETIME * 20.0f, "the shot pool can run out with 20 shooters");
 
 // Spawner: enemies per second = START + GROWTH * time + ACCEL * time * time
 constexpr float SPAWN_RATE_START  = 0.5f;
@@ -70,7 +120,7 @@ constexpr float SPAWN_RATE_ACCEL  = 0.00002f; // keeps late runs dangerous as th
 constexpr float SPAWN_MARGIN      = 60.0f; // pixels outside the screen
 
 static_assert(SPAWN_RATE_START > 0.0f && SPAWN_RATE_GROWTH >= 0.0f && SPAWN_RATE_ACCEL >= 0.0f, "invalid spawn rate");
-static_assert(SPAWN_MARGIN > ENEMY_RADIUS, "enemies must appear off screen");
+static_assert(SPAWN_MARGIN > ENEMY_RADIUS_MAX, "enemies must appear off screen");
 static_assert(ENEMY_SPEED_VARIATION >= 0.0f && ENEMY_SPEED_VARIATION < 1.0f, "every enemy must move forward");
 
 // Combat

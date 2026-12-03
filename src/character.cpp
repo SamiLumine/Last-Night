@@ -18,15 +18,15 @@ static const SpriteSheet WIZARD_SHEET = {
 };
 
 // maxHealth, currentHealth, speed, dodge, attackDamage, attackInterval, pickupRadius, regen, xpGain,
-// maxMana, currentMana, manaRegen, abilityCooldown, critChance, critDamage, armor
+// maxMana, currentMana, manaRegen, abilityCooldown, critChance, critDamage, armor, invulnTime
 const Character CHARACTERS[CHARACTER_COUNT] = {
     { Hero::SWORDSMAN, "Swordsman", "Melee", AttackClass::MELEE, Passive::LIFE_STEAL, "Life Steal", &SWORDSMAN_SHEET,
       { SWORDSMAN_MAX_HEALTH, SWORDSMAN_MAX_HEALTH, SWORDSMAN_SPEED, SWORDSMAN_DODGE, SWORDSMAN_DAMAGE, SWORDSMAN_ATTACK_INTERVAL, PICKUP_RADIUS, SWORDSMAN_REGEN, 1.0f,
-        PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, SWORDSMAN_CRIT_CHANCE, CRIT_DAMAGE, SWORDSMAN_ARMOR },
+        PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, SWORDSMAN_CRIT_CHANCE, CRIT_DAMAGE, SWORDSMAN_ARMOR, SWORDSMAN_INVULN_TIME },
       { SWORDSMAN_GROWTH_HEALTH, SWORDSMAN_GROWTH_ARMOR, SWORDSMAN_GROWTH_DAMAGE, SWORDSMAN_GROWTH_CRIT }, false },
     { Hero::WIZARD, "Wizard", "Ranged", AttackClass::RANGED, Passive::ARCANE_BURST, "Arcane Burst", &WIZARD_SHEET,
       { WIZARD_MAX_HEALTH, WIZARD_MAX_HEALTH, WIZARD_SPEED, WIZARD_DODGE, WIZARD_DAMAGE, WIZARD_ATTACK_INTERVAL, PICKUP_RADIUS, WIZARD_REGEN, 1.0f,
-        PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, WIZARD_CRIT_CHANCE, CRIT_DAMAGE, WIZARD_ARMOR },
+        PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, WIZARD_CRIT_CHANCE, CRIT_DAMAGE, WIZARD_ARMOR, WIZARD_INVULN_TIME },
       { WIZARD_GROWTH_HEALTH, WIZARD_GROWTH_ARMOR, WIZARD_GROWTH_DAMAGE, WIZARD_GROWTH_CRIT }, true },
 };
 
@@ -130,7 +130,7 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT])
 
 void DrawStatsPanel(const Character& character, const Stats& stats)
 {
-    const int count = 14;
+    const int count = 15;
     const float width = 230.0f;
     const float x = GetScreenWidth() - width - 20.0f;
     const float y = 100.0f;
@@ -155,6 +155,7 @@ void DrawStatsPanel(const Character& character, const Stats& stats)
     line("Move speed", TextFormat("%.0f", stats.speed));
     line("Dodge", TextFormat("%.0f%%", stats.dodge * 100.0f));
     line("Armor", TextFormat("%.0f%%", stats.armor * 100.0f));
+    line("Invulnerability", TextFormat("%.2f s", stats.invulnTime));
     line("Max health", TextFormat("%.0f", stats.maxHealth));
     line("Health/s", character.canRegen ? TextFormat("%.1f", stats.regen) : "none");
     line("Experience", TextFormat("%.0f%%", stats.xpGain * 100.0f));

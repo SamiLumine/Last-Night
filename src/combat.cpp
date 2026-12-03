@@ -30,20 +30,20 @@ static bool FireAtNearest(Combat& combat, const EnemyPool& enemies, Player& play
     return true;
 }
 
-static void DropGem(Combat& combat, Vector2 position)
+static void DropGem(Combat& combat, Vector2 position, int xp)
 {
     Gem* nearest = nullptr;
 
     for (Gem& gem : combat.gems) {
         if (!gem.active) {
-            gem = { position, ENEMY_XP, true };
+            gem = { position, xp, true };
             return;
         }
         if (!nearest || Vector2Distance(gem.position, position) < Vector2Distance(nearest->position, position)) nearest = &gem;
     }
 
     // Pool full: no XP is lost, the nearest gem absorbs it
-    nearest->xp += ENEMY_XP;
+    nearest->xp += xp;
 }
 
 static void AddPopup(Combat& combat, const Enemy& enemy, float damage, bool killed, bool crit)
@@ -66,7 +66,7 @@ static void AddPopup(Combat& combat, const Enemy& enemy, float damage, bool kill
         slot->active = true;
     }
 
-    slot->position = { enemy.position.x, enemy.position.y - ENEMY_RADIUS };
+    slot->position = { enemy.position.x, enemy.position.y - enemy.radius };
     slot->target = killed ? nullptr : &enemy; // the slot of a dead enemy gets reused
     slot->amount += damage;
     slot->age = 0.0f;
@@ -80,7 +80,7 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
     const Stats stats = player.getStats();
     bool crit = GetRandomValue(0, 999) < (int)(stats.critChance * 1000.0f);
     if (crit) damage *= stats.critDamage;
-    damage *= 1.0f - enemy.armor; // before the life steal: it heals what really lands
+    damage *= (1.0f - enemy.armor) * (1.0f - enemy.reduction); // before the life steal: it heals what really lands
 
     player.OnHit(damage); // the whole damage counts, overkill included
     enemy.health -= damage;
@@ -89,7 +89,7 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
 
     if (enemy.health <= 0.0f) {
         enemy.active = false;
-        DropGem(combat, enemy.position);
+        DropGem(combat, enemy.position, ENEMY_TYPES[enemy.type].xp);
     }
     return crit;
 }
@@ -101,7 +101,7 @@ static void ArcaneBurst(Combat& combat, EnemyPool& enemies, Player& player, cons
     float damage = player.getStats().attackDamage * ARCANE_BURST_DAMAGE;
 
     for (Enemy& enemy : enemies.enemies) {
-        if (&enemy == &target || !enemy.active || !CheckCollisionCircles(center, ARCANE_BURST_RADIUS, enemy.position, ENEMY_RADIUS)) continue;
+        if (&enemy == &target || !enemy.active || !CheckCollisionCircles(center, ARCANE_BURST_RADIUS, enemy.position, enemy.radius)) continue;
         DamageEnemy(combat, player, enemy, damage); // a critical burst does not burst again
     }
 
@@ -124,7 +124,7 @@ static bool SwingAtNearest(Combat& combat, EnemyPool& enemies, Player& player, V
 
     for (const Enemy& enemy : enemies.enemies) {
         int enemySide = enemy.position.x < center.x ? 1 : 0;
-        if (!enemy.active || !CheckCollisionCircleRec(enemy.position, ENEMY_RADIUS, areas[enemySide])) continue;
+        if (!enemy.active || !CheckCollisionCircleRec(enemy.position, enemy.radius, areas[enemySide])) continue;
 
         float distance = Vector2Distance(center, enemy.position);
         if (side < 0 || distance < best) {
@@ -136,7 +136,7 @@ static bool SwingAtNearest(Combat& combat, EnemyPool& enemies, Player& player, V
 
     const Stats stats = player.getStats();
     for (Enemy& enemy : enemies.enemies) {
-        if (!enemy.active || !CheckCollisionCircleRec(enemy.position, ENEMY_RADIUS, areas[side])) continue;
+        if (!enemy.active || !CheckCollisionCircleRec(enemy.position, enemy.radius, areas[side])) continue;
 
         enemy.knockback = (side == 1) ? -MELEE_KNOCKBACK : MELEE_KNOCKBACK;
         DamageEnemy(combat, player, enemy, stats.attackDamage);
@@ -174,7 +174,7 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
 
         for (Enemy& enemy : enemies.enemies) {
             if (!projectile.active) break;
-            if (!enemy.active || !CheckCollisionCircles(projectile.position, PROJECTILE_RADIUS, enemy.position, ENEMY_RADIUS)) continue;
+            if (!enemy.active || !CheckCollisionCircles(projectile.position, PROJECTILE_RADIUS, enemy.position, enemy.radius)) continue;
 
             projectile.active = false;
             bool crit = DamageEnemy(combat, player, enemy, stats.attackDamage);

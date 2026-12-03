@@ -156,14 +156,14 @@ static Vector2 BeamEnd(const Abilities& abilities, const Ability& ability)
     return Vector2Add(abilities.origin, Vector2Scale(direction, ability.radius));
 }
 
-static bool InArea(const Abilities& abilities, const Ability& ability, Vector2 playerCenter, Vector2 position)
+static bool InArea(const Abilities& abilities, const Ability& ability, Vector2 playerCenter, Vector2 position, float radius)
 {
     switch (ability.shape) {
-        case AbilityShape::BEAM:   return CheckCollisionCircleLine(position, ENEMY_RADIUS + ABILITY_BEAM_WIDTH / 2.0f, abilities.origin, BeamEnd(abilities, ability));
-        case AbilityShape::TARGET: return CheckCollisionCircles(abilities.target, ability.radius, position, ENEMY_RADIUS);
+        case AbilityShape::BEAM:   return CheckCollisionCircleLine(position, radius + ABILITY_BEAM_WIDTH / 2.0f, abilities.origin, BeamEnd(abilities, ability));
+        case AbilityShape::TARGET: return CheckCollisionCircles(abilities.target, ability.radius, position, radius);
         case AbilityShape::AROUND: break;
     }
-    return CheckCollisionCircles(playerCenter, ability.radius, position, ENEMY_RADIUS);
+    return CheckCollisionCircles(playerCenter, ability.radius, position, radius);
 }
 
 static void Cast(Abilities& abilities, AbilitySlot& slot, Player& player, const EnemyPool& enemies)
@@ -213,7 +213,7 @@ void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, P
         float damage = player.getStats().attackDamage * ability.damage * (1.0f + ABILITY_LEVEL_BONUS * (abilities.castingLevel - 1));
 
         for (Enemy& enemy : enemies.enemies) {
-            if (!enemy.active || !InArea(abilities, ability, playerCenter, enemy.position)) continue;
+            if (!enemy.active || !InArea(abilities, ability, playerCenter, enemy.position, enemy.radius)) continue;
 
             enemy.knockback = enemy.position.x < center.x ? -ability.knockback : ability.knockback;
             enemy.slow = std::max(enemy.slow, ability.slow);
