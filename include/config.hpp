@@ -99,6 +99,8 @@ static_assert(SWORDSMAN_ATTACK_INTERVAL >= ATTACK_INTERVAL_MIN && WIZARD_ATTACK_
 constexpr float PLAYER_MAX_MANA     = 100.0f;
 constexpr float PLAYER_MANA_REGEN   = 5.0f; // per second
 constexpr int   ABILITY_SLOTS       = 3;
+constexpr float ABILITY_BEAM_WIDTH  = 40.0f; // pixels, abilities shaped as a beam
+constexpr float ENEMY_SLOW_FACTOR   = 0.4f;  // speed multiplier of a slowed enemy
 constexpr int   ABILITY_LEVELS      = 10;   // an ability choice every this many levels
 constexpr float ABILITY_LEVEL_BONUS = 0.4f; // damage added by each ability level, as a ratio
 

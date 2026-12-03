@@ -3,19 +3,29 @@
 #include <iterator>
 #include "raymath.h"
 
-// An ability hits a circle around the player, once or repeatedly while it lasts
+// Where an ability hits
+enum class AbilityShape {
+    AROUND, // a circle around the player
+    BEAM,   // a line from the player toward the nearest enemy, radius long
+    TARGET  // a circle on the nearest enemy
+};
+
+// An ability hits its area once, or repeatedly while it lasts
 struct Ability {
     const char*     name;
     const char*     description;
+    unsigned        heroes;       // who can learn it, HeroBit values
+    AbilityShape    shape;
     PlayerAnimState anim;
     Color           color;
     float           manaCost;
     float           cooldown;     // seconds
     float           duration;     // seconds
     float           tickInterval; // seconds between two hits
-    float           radius;
+    float           radius;       // length of a beam
     float           damage;       // ratio of the attack damage
     float           knockback;
+    float           slow;         // seconds at reduced speed for the enemies hit
     float           dashSpeed;    // 0: the player moves freely
     bool            invulnerable;
 };
@@ -24,20 +34,38 @@ enum class AbilityIcon {
     DASH,
     WHIRLWIND,
     FLURRY,
-    SHOCKWAVE
+    SHOCKWAVE,
+    BEAM,
+    FIRE_RAIN,
+    FROST_NOVA
 };
 
-static const AbilityIcon ICONS[] = { AbilityIcon::DASH, AbilityIcon::WHIRLWIND, AbilityIcon::FLURRY, AbilityIcon::SHOCKWAVE };
+static const AbilityIcon ICONS[] = { AbilityIcon::DASH, AbilityIcon::WHIRLWIND, AbilityIcon::FLURRY, AbilityIcon::SHOCKWAVE,
+                                     AbilityIcon::BEAM, AbilityIcon::FIRE_RAIN, AbilityIcon::FROST_NOVA };
 
-static const Ability ABILITIES[] = {
-    { "Dash",       "Rush forward, untouchable",   PlayerAnimState::DASH,    SKYBLUE, 20.0f, 4.0f,  0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  1100.0f, true  },
-    { "Whirlwind",  "One heavy blow all around",   PlayerAnimState::ATTACK2, ORANGE,  30.0f, 5.0f,  0.35f, 1.00f, 210.0f, 2.0f, 700.0f,  0.0f,    false },
-    { "Flurry",     "A storm of blows",            PlayerAnimState::ATTACK3, GOLD,    40.0f, 8.0f,  1.00f, 0.16f, 160.0f, 0.8f, 150.0f,  0.0f,    false },
-    { "Shockwave",  "Pushes everything far away",  PlayerAnimState::LANDING, VIOLET,  30.0f, 10.0f, 0.40f, 1.00f, 340.0f, 0.7f, 2200.0f, 0.0f,    true  },
+static constexpr unsigned SWORDSMAN = HeroBit(Hero::SWORDSMAN);
+static constexpr unsigned WIZARD = HeroBit(Hero::WIZARD);
+
+// name, description, heroes, shape, animation, color, mana, cooldown, duration, tick, radius, damage, knockback, slow, dash speed, invulnerable
+static constexpr Ability ABILITIES[] = {
+    { "Dash",        "Rush forward, untouchable",         SWORDSMAN | WIZARD, AbilityShape::AROUND, PlayerAnimState::DASH,    SKYBLUE,                 20.0f, 4.0f,  0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  0.0f, 1100.0f, true  },
+    { "Whirlwind",   "One heavy blow all around",         SWORDSMAN,          AbilityShape::AROUND, PlayerAnimState::ATTACK2, ORANGE,                  30.0f, 5.0f,  0.35f, 1.00f, 210.0f, 2.0f, 700.0f,  0.0f, 0.0f,    false },
+    { "Flurry",      "A storm of blows",                  SWORDSMAN,          AbilityShape::AROUND, PlayerAnimState::ATTACK3, GOLD,                    40.0f, 8.0f,  1.00f, 0.16f, 160.0f, 0.8f, 150.0f,  0.0f, 0.0f,    false },
+    { "Shockwave",   "Pushes everything far away",        SWORDSMAN,          AbilityShape::AROUND, PlayerAnimState::LANDING, VIOLET,                  30.0f, 10.0f, 0.40f, 1.00f, 340.0f, 0.7f, 2200.0f, 0.0f, 0.0f,    true  },
+    { "Arcane Ray",  "A ray through every enemy in line", WIZARD,             AbilityShape::BEAM,   PlayerAnimState::ATTACK3, Color{ 230, 90, 255, 255 },  30.0f, 6.0f,  0.60f, 0.20f, 700.0f, 1.2f, 150.0f,  0.0f, 0.0f,    false },
+    { "Fire Rain",   "Burns the nearest crowd",           WIZARD,             AbilityShape::TARGET, PlayerAnimState::ATTACK2, Color{ 255, 100, 40, 255 },  40.0f, 9.0f,  1.50f, 0.30f, 150.0f, 0.9f, 0.0f,    0.0f, 0.0f,    false },
+    { "Frost Nova",  "Pushes back and slows all around",  WIZARD,             AbilityShape::AROUND, PlayerAnimState::LANDING, Color{ 140, 200, 255, 255 }, 30.0f, 10.0f, 0.40f, 1.00f, 280.0f, 0.6f, 900.0f,  3.0f, 0.0f,    false },
 };
 static const int ABILITY_COUNT = (int)std::size(ABILITIES);
 static_assert(std::size(ICONS) == std::size(ABILITIES), "one icon per ability");
-static_assert(std::size(ABILITIES) >= UPGRADE_CHOICES, "not enough abilities to choose from");
+
+static constexpr int CountAbilities(unsigned hero)
+{
+    int count = 0;
+    for (const Ability& ability : ABILITIES) count += (ability.heroes & hero) != 0;
+    return count;
+}
+static_assert(CountAbilities(SWORDSMAN) >= UPGRADE_CHOICES && CountAbilities(WIZARD) >= UPGRADE_CHOICES, "not enough abilities to choose from");
 
 // Physical keys: A, Z and E on an AZERTY keyboard
 static const int  SLOT_KEYS[ABILITY_SLOTS]   = { KEY_Q, KEY_W, KEY_E };
@@ -72,6 +100,27 @@ static void DrawAbilityIcon(int ability, Vector2 center, float size, bool enable
             DrawRing(at(0.50f, 0.50f), size * 0.22f, size * 0.28f, 0.0f, 360.0f, 24, color);
             DrawRing(at(0.50f, 0.50f), size * 0.38f, size * 0.44f, 0.0f, 360.0f, 32, color);
             break;
+        case AbilityIcon::BEAM:
+            DrawLineEx(at(0.10f, 0.85f), at(0.95f, 0.15f), size * 0.16f, color);
+            DrawLineEx(at(0.10f, 0.85f), at(0.95f, 0.15f), size * 0.05f, Fade(WHITE, enabled ? 1.0f : 0.3f));
+            DrawCircleV(at(0.12f, 0.83f), size * 0.13f, color);
+            break;
+        case AbilityIcon::FIRE_RAIN:
+            for (int i = 0; i < 3; i++) {
+                float x = 0.25f + 0.25f * i;
+                float y = i == 1 ? 0.15f : 0.30f;
+                DrawLineEx(at(x + 0.10f, y), at(x, y + 0.45f), size * 0.06f, color);
+                DrawCircleV(at(x, y + 0.50f), size * 0.09f, color);
+            }
+            break;
+        case AbilityIcon::FROST_NOVA:
+            for (int i = 0; i < 3; i++) {
+                float angle = i * PI / 3.0f;
+                Vector2 d = { cosf(angle) * 0.42f, sinf(angle) * 0.42f };
+                DrawLineEx(at(0.50f - d.x, 0.50f - d.y), at(0.50f + d.x, 0.50f + d.y), size * 0.08f, color);
+            }
+            DrawCircleV(at(0.50f, 0.50f), size * 0.12f, color);
+            break;
     }
 }
 
@@ -86,7 +135,38 @@ bool HasAbility(const Abilities& abilities)
     return std::any_of(std::begin(abilities.slots), std::end(abilities.slots), [](const AbilitySlot& s) { return s.ability != NO_ABILITY; });
 }
 
-static void Cast(Abilities& abilities, AbilitySlot& slot, Player& player)
+// The nearest enemy in reach, else a point ahead of the player
+static Vector2 AimPoint(const EnemyPool& enemies, Vector2 origin, bool left)
+{
+    Vector2 aim = { origin.x + (left ? -300.0f : 300.0f), origin.y };
+    float best = ATTACK_RANGE;
+
+    for (const Enemy& enemy : enemies.enemies) {
+        float distance = Vector2Distance(origin, enemy.position);
+        if (!enemy.active || distance >= best) continue;
+        best = distance;
+        aim = enemy.position;
+    }
+    return aim;
+}
+
+static Vector2 BeamEnd(const Abilities& abilities, const Ability& ability)
+{
+    Vector2 direction = Vector2Normalize(Vector2Subtract(abilities.target, abilities.origin));
+    return Vector2Add(abilities.origin, Vector2Scale(direction, ability.radius));
+}
+
+static bool InArea(const Abilities& abilities, const Ability& ability, Vector2 playerCenter, Vector2 position)
+{
+    switch (ability.shape) {
+        case AbilityShape::BEAM:   return CheckCollisionCircleLine(position, ENEMY_RADIUS + ABILITY_BEAM_WIDTH / 2.0f, abilities.origin, BeamEnd(abilities, ability));
+        case AbilityShape::TARGET: return CheckCollisionCircles(abilities.target, ability.radius, position, ENEMY_RADIUS);
+        case AbilityShape::AROUND: break;
+    }
+    return CheckCollisionCircles(playerCenter, ability.radius, position, ENEMY_RADIUS);
+}
+
+static void Cast(Abilities& abilities, AbilitySlot& slot, Player& player, const EnemyPool& enemies)
 {
     const Ability& ability = ABILITIES[slot.ability];
 
@@ -102,6 +182,10 @@ static void Cast(Abilities& abilities, AbilitySlot& slot, Player& player)
     bool left = player.isFacingLeft();
     if (IsKeyDown(KEY_LEFT) != IsKeyDown(KEY_RIGHT)) left = IsKeyDown(KEY_LEFT);
 
+    abilities.origin = Center(player);
+    abilities.target = AimPoint(enemies, abilities.origin, left);
+    if (ability.shape != AbilityShape::AROUND) left = abilities.target.x < abilities.origin.x; // aimed spells face their target
+
     player.PlayAction(ability.anim, left, ability.duration);
     if (ability.dashSpeed > 0.0f) player.Dash(ability.dashSpeed, ability.duration);
     if (ability.invulnerable) player.MakeInvulnerable(ability.duration);
@@ -114,7 +198,7 @@ void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, P
         slot.cooldown = std::max(0.0f, slot.cooldown - dt);
 
         bool ready = slot.ability != NO_ABILITY && slot.cooldown <= 0.0f && abilities.casting == NO_ABILITY;
-        if (ready && IsKeyPressed(SLOT_KEYS[i]) && player.getStats().currentMana >= ABILITIES[slot.ability].manaCost) Cast(abilities, slot, player);
+        if (ready && IsKeyPressed(SLOT_KEYS[i]) && player.getStats().currentMana >= ABILITIES[slot.ability].manaCost) Cast(abilities, slot, player, enemies);
     }
 
     if (abilities.casting == NO_ABILITY) return;
@@ -124,13 +208,15 @@ void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, P
     if (abilities.tickTimer <= 0.0f) {
         abilities.tickTimer += ability.tickInterval;
 
-        Vector2 center = Center(player);
+        Vector2 playerCenter = Center(player);
+        Vector2 center = ability.shape == AbilityShape::TARGET ? abilities.target : playerCenter; // pushed away from it
         float damage = player.getStats().attackDamage * ability.damage * (1.0f + ABILITY_LEVEL_BONUS * (abilities.castingLevel - 1));
 
         for (Enemy& enemy : enemies.enemies) {
-            if (!enemy.active || !CheckCollisionCircles(center, ability.radius, enemy.position, ENEMY_RADIUS)) continue;
+            if (!enemy.active || !InArea(abilities, ability, playerCenter, enemy.position)) continue;
 
             enemy.knockback = enemy.position.x < center.x ? -ability.knockback : ability.knockback;
+            enemy.slow = std::max(enemy.slow, ability.slow);
             DamageEnemy(combat, player, enemy, damage);
         }
     }
@@ -146,10 +232,25 @@ void AbilitiesDraw(const Abilities& abilities, const Player& player)
 
     const Ability& ability = ABILITIES[abilities.casting];
     float progress = 1.0f - abilities.castTimer / ability.duration;
-    Vector2 center = Center(player);
 
-    DrawCircleV(center, ability.radius * progress, Fade(ability.color, 0.25f * (1.0f - progress)));
-    DrawRing(center, ability.radius * progress - 6.0f, ability.radius * progress, 0.0f, 360.0f, 48, Fade(ability.color, 1.0f - progress));
+    switch (ability.shape) {
+        case AbilityShape::BEAM: {
+            Vector2 end = BeamEnd(abilities, ability);
+            DrawLineEx(abilities.origin, end, ABILITY_BEAM_WIDTH * (1.0f - 0.5f * progress), Fade(ability.color, 0.8f * (1.0f - progress)));
+            DrawLineEx(abilities.origin, end, ABILITY_BEAM_WIDTH * 0.25f, Fade(WHITE, 1.0f - progress));
+            break;
+        }
+        case AbilityShape::TARGET: // a lasting zone, pulsing with each hit
+            DrawCircleV(abilities.target, ability.radius, Fade(ability.color, 0.15f + 0.2f * abilities.tickTimer / ability.tickInterval));
+            DrawRing(abilities.target, ability.radius - 6.0f, ability.radius, 0.0f, 360.0f, 48, Fade(ability.color, 0.9f));
+            break;
+        case AbilityShape::AROUND: {
+            Vector2 center = Center(player);
+            DrawCircleV(center, ability.radius * progress, Fade(ability.color, 0.25f * (1.0f - progress)));
+            DrawRing(center, ability.radius * progress - 6.0f, ability.radius * progress, 0.0f, 360.0f, 48, Fade(ability.color, 1.0f - progress));
+            break;
+        }
+    }
 }
 
 void AbilitiesDrawHud(const Abilities& abilities, const Stats& stats)
@@ -190,13 +291,16 @@ void AbilitiesDrawHud(const Abilities& abilities, const Stats& stats)
     }
 }
 
-void RollAbilities(Run& run)
+void RollAbilities(Run& run, Hero hero)
 {
     int available[ABILITY_COUNT];
-    for (int i = 0; i < ABILITY_COUNT; i++) available[i] = i;
+    int count = 0;
+    for (int i = 0; i < ABILITY_COUNT; i++) {
+        if (ABILITIES[i].heroes & HeroBit(hero)) available[count++] = i;
+    }
 
     for (int i = 0; i < UPGRADE_CHOICES; i++) {
-        std::swap(available[i], available[GetRandomValue(i, ABILITY_COUNT - 1)]);
+        std::swap(available[i], available[GetRandomValue(i, count - 1)]);
         run.choices[i] = available[i];
     }
 }

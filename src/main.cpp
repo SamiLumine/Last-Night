@@ -116,7 +116,7 @@ int main()
                 run.taken[run.choices[i]]++;
 
                 if (player.getLevel() % ABILITY_LEVELS == 0) {
-                    RollAbilities(run);
+                    RollAbilities(run, player.getCharacter().hero);
                     run.phase = RunPhase::ABILITY;
                 }
                 else {

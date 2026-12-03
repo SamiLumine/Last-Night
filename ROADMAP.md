@@ -3,10 +3,9 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Branches `melee`, puis `crit-passive`, `wizard` et `class-stats` (chacune partie de la précédente), poussées sur GitHub et **pas encore fusionnées** dans `main`. Prochaines étapes :
-1. Compétences propres au mage, à distance (section C), branche `wizard-spells`.
-2. Rejouer les deux héros après le patch d'équilibrage (section B).
-3. Pull request vers `main`, quand elle est demandée.
+Branches `melee`, puis `crit-passive`, `wizard`, `class-stats` et `wizard-spells` (chacune partie de la précédente), poussées sur GitHub et **pas encore fusionnées** dans `main`. Prochaines étapes :
+1. Rejouer les deux héros après le patch d'équilibrage (section B).
+2. Pull request vers `main`, quand elle est demandée.
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
 
@@ -51,7 +50,7 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [ ] Armor reste un choix faible pour le robot (−5 % de survie à toujours la prendre, −9 % pour le mage). Plus fort (+15 ou +20 points, 60 %), il se cumule avec le vol de vie et rend jusqu'à 27 % des parties sans fin. Piste : un plafond commun esquive + armure, d'autres stats défensives pour une future classe tank
 - [x] Stats de départ propres à chaque héros (étape 15) : épéiste solide, mage rapide et mortel mais fragile. Une constante par stat et par héros (`SWORDSMAN_*`, `WIZARD_*`), profils affichés à la sélection. Une nouvelle classe = une ligne de `CHARACTERS` et son bloc de constantes
 - [ ] **À rejouer** : ressenti des deux profils
-- [ ] Le mage utilise les compétences de l'épéiste, qui frappent un cercle autour de lui : des compétences à distance lui iraient mieux
+- [x] Sorts propres au mage (étape 17) : Arcane Ray, Fire Rain, Frost Nova, plus le Dash commun
 - [ ] Style : le mage a des proportions plus réalistes que l'épéiste. Autres sprites CC0 du même auteur à garder en tête : [Huntress](https://luizmelo.itch.io/huntress), [Hero Knight](https://luizmelo.itch.io/hero-knight), [Martial Hero](https://luizmelo.itch.io/martial-hero), [Evil Wizard](https://luizmelo.itch.io/evil-wizard) (ennemi possible)
 
 ## C. Mana et compétences actives
@@ -59,7 +58,9 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [x] 4 compétences : Dash, Whirlwind, Flurry, Shockwave (une ligne de tableau chacune dans `src/ability.cpp`)
 - [x] Ressenti et puissance validés en jouant (en simulation, elles ajoutent 6 à 13 % de survie)
 - [x] Icônes de compétences dessinées en code, comme celles des améliorations
-- [ ] D'autres compétences, sur le long terme. Les quatre actuelles frappent toutes un cercle : une compétence d'un autre genre (projectile, soin, invocation) demandera du code en plus
+- [x] Une réserve de compétences par héros (champ `heroes`), trois formes de zone (autour, rayon, ciblée) et le ralentissement
+- [x] Sorts du mage essayés en jouant et validés le 3 décembre 2026 (le simulateur ne les départage pas : son robot ne lance ses sorts qu'au hasard)
+- [ ] D'autres compétences, sur le long terme : projectile, soin, invocation demanderont encore du code
 - [ ] Vérifier les 60 FPS avec les compétences au plafond d'ennemis
 
 ## Équilibrage

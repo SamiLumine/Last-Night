@@ -13,6 +13,7 @@ struct Enemy {
     float   armor;     // share of the damage blocked
     float   knockback; // horizontal push, pixels per second
     float   flash;     // seconds of red tint left
+    float   slow;      // seconds left at reduced speed
     bool    active;
 };
 

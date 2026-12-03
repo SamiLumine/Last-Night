@@ -59,7 +59,16 @@ struct Growth {
     float critChance;
 };
 
+// Who a hero is, for what only some heroes can have (abilities)
+enum class Hero {
+    SWORDSMAN,
+    WIZARD
+};
+
+constexpr unsigned HeroBit(Hero hero) { return 1u << (int)hero; }
+
 struct Character {
+    Hero               hero;
     const char*        name;
     const char*        className;
     AttackClass        attackClass;

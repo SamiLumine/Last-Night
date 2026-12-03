@@ -22,6 +22,8 @@ struct Abilities {
     int   castingLevel = 0;
     float castTimer    = 0.0f;
     float tickTimer    = 0.0f;
+    Vector2 origin     = {}; // player center when cast
+    Vector2 target     = {}; // nearest enemy when cast, or a point ahead
 };
 
 bool HasAbility(const Abilities& abilities);
@@ -31,8 +33,8 @@ void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, P
 void AbilitiesDraw(const Abilities& abilities, const Player& player);
 void AbilitiesDrawHud(const Abilities& abilities, const Stats& stats);
 
-// Fills run.choices with distinct abilities
-void RollAbilities(Run& run);
+// Fills run.choices with distinct abilities that this hero can learn
+void RollAbilities(Run& run, Hero hero);
 
 // Upgrades the ability when owned, else learns it. Returns false when a slot must be replaced first.
 bool LearnAbility(Abilities& abilities, int ability);

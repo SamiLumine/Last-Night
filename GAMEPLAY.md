@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 16 (croissance par niveau, armure des monstres, épéiste sans régénération).
+Dernière mise à jour : étape 17 (sorts du mage).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -184,7 +184,18 @@ Les compétences sont les mêmes pour les deux personnages. Le mage les joue ave
 
 ## Compétences actives
 
-Coûtent du **mana** et ont un **temps de recharge**. 3 emplacements (`ABILITY_SLOTS`). Toutes frappent un cercle autour du joueur ; l'attaque automatique est suspendue pendant leur durée.
+Coûtent du **mana** et ont un **temps de recharge**. 3 emplacements (`ABILITY_SLOTS`). L'attaque automatique est suspendue pendant leur durée.
+
+Chaque héros a **sa propre réserve** : seules ses compétences lui sont proposées. Le Dash est commun aux deux.
+
+Trois formes de zone :
+- **autour** du joueur, un cercle ;
+- **rayon** : une ligne de 40 px de large (`ABILITY_BEAM_WIDTH`) vers l'ennemi le plus proche, qui traverse tous les ennemis alignés ;
+- **ciblée** : un cercle posé sur l'ennemi le plus proche (dans les 700 px), qui ne suit pas le joueur.
+
+Sans ennemi à portée, un sort visé part devant le joueur. Le joueur se tourne vers sa cible.
+
+**Épéiste** (toutes autour de lui) :
 
 | Compétence | Mana | Recharge | Rayon | Dégâts | Effet |
 |---|---|---|---|---|---|
@@ -192,6 +203,14 @@ Coûtent du **mana** et ont un **temps de recharge**. 3 emplacements (`ABILITY_S
 | Whirlwind | 30 | 5 s | 210 px | 200 % | Un coup lourd tout autour |
 | Flurry | 40 | 8 s | 160 px | 80 % × 7 impacts | Rafale de 1 s, en mouvement |
 | Shockwave | 30 | 10 s | 340 px | 70 % | Repousse très loin, invulnérable 0,4 s |
+
+**Mage** (Dash, plus trois sorts) :
+
+| Compétence | Mana | Recharge | Zone | Dégâts | Effet |
+|---|---|---|---|---|---|
+| Arcane Ray | 30 | 6 s | Rayon de 700 px | 120 % × 3 impacts | Traverse tous les ennemis alignés |
+| Fire Rain | 40 | 9 s | Cercle de 150 px, ciblé | 90 % × 5 impacts | Pluie de feu de 1,5 s sur le groupe le plus proche |
+| Frost Nova | 30 | 10 s | Cercle de 280 px, autour | 60 % | Repousse et **ralentit** 3 s : vitesse × 0,4 (`ENEMY_SLOW_FACTOR`), ennemi teinté en bleu |
 
 Les dégâts sont en pourcentage de ceux de l'attaque. Chaque niveau de compétence ajoute 40 % (`ABILITY_LEVEL_BONUS`).
 
@@ -358,3 +377,4 @@ Rien de cette liste n'est dans le jeu.
 | 14 | Dash dans le sens de la flèche tenue ; vol de vie en part des dégâts (0,05 %, compétences comprises) ; armure (20 % pour l'épéiste) et amélioration Armor ; moins de critiques au départ (3 % et 8 %), Arcane Burst à 100 % ; panneau de stats |
 | 15 | Stats de départ propres à chaque héros : épéiste solide (120 PV, 20 % d'armure), mage rapide et mortel mais fragile (70 PV, 50 dégâts, vitesse 330, 10 % d'esquive) ; profils sur les cartes de sélection ; vol de vie sur la totalité des dégâts |
 | 16 | Croissance par niveau propre à chaque héros ; épéiste sans régénération ; vol de vie à 0,3 % ; mage plus offensif (55 dégâts, 10 % de critique) ; armure des monstres, +10 points par minute jusqu'à 70 % |
+| 17 | Sorts du mage : Arcane Ray (rayon), Fire Rain (zone ciblée), Frost Nova (ralentissement) ; une réserve de compétences par héros |
