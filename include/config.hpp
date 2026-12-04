@@ -51,6 +51,7 @@ static_assert(BLINK_PERIOD > 0.0f && BLINK_PERIOD <= SWORDSMAN_INVULN_TIME && BL
 constexpr int   MAX_ENEMIES           = 200;
 constexpr float ENEMY_SPEED_VARIATION = 0.3f;   // each enemy gets +/- this ratio
 constexpr int   ENEMY_AIM_SPREAD      = 40;     // pixels around the player center, avoids a single stack
+constexpr float ENEMY_GROUND_SPACING  = 0.8f;   // ground enemies keep this share of their two radii between them
 constexpr float ENEMY_HEALTH_DOUBLING  = 110.0f; // seconds of run to double the health of new enemies
 constexpr float ENEMY_DAMAGE_DOUBLING  = 240.0f; // same, for the contact damage
 constexpr float ENEMY_HEALTH_VARIATION = 0.3f;  // +/- this ratio, so that any damage increase matters

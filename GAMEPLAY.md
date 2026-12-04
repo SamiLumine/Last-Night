@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 21 (élites et boss).
+Dernière mise à jour : étape 22 (mobs au sol séparés).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -290,7 +290,7 @@ Quatre types, décrits par un tableau (`ENEMY_TYPES` dans `src/enemy.cpp`) et le
 
 - **Contact** : un mob blesse le joueur tant qu'il le touche, sans mourir.
 - **Point visé** : chaque mob vise un point légèrement décalé du joueur (± 40 px, `ENEMY_AIM_SPREAD`), pour ne pas tous s'empiler.
-- **Volants** : ils traversent les autres mobs, en ligne droite vers le joueur, et ne descendent pas sous le sol. **Marcheurs** : ils restent au sol et n'avancent qu'à l'horizontale ; sauter par-dessus les évite.
+- **Volants** : ils traversent les autres mobs, en ligne droite vers le joueur, et ne descendent pas sous le sol. **Marcheurs** (squelette, champignon, boss) : ils restent au sol et n'avancent qu'à l'horizontale ; sauter par-dessus les évite. Ils se poussent entre eux pour ne pas s'empiler : deux marcheurs gardent au moins 80 % de la somme de leurs rayons entre leurs centres (`ENEMY_GROUND_SPACING`), le plus gros bouge moins. Face à un joueur immobile, ils forment une file au lieu d'un tas.
 - Tous sont repoussés par l'épée et les compétences, ralentis par Frost Nova, teintés en rouge quand ils sont touchés.
 
 ### Apparition
@@ -519,3 +519,4 @@ Rien de cette liste n'est dans le jeu.
 | 19 | Rééquilibrage : vol de vie à 0,66 %, mage à 65 dégâts, champignon à 6 dégâts ; invulnérabilité propre à chaque héros (épéiste 0,25 s) ; réduction des dégâts finaux des monstres, vers 95 % à partir de 5 min, étalée sur 20 à 30 min |
 | 20 | Animations des mobs (repos, attaque, coup reçu, mort) ; élan de 0,5 s avant chaque spore ; chiffre vert du vol de vie ; croissance par niveau sur les cartes de sélection ; vol de vie à 1,25 % |
 | 21 | Élites toutes les 90 s (×12 PV, ×1,5 dégâts et taille, 10 XP) ; boss Goblin Warlord toutes les 5 min, avec une charge à esquiver en sautant, une barre de PV et son nom à l'écran |
+| 22 | Les mobs au sol se poussent entre eux et forment une file au lieu de s'empiler |
