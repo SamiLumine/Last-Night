@@ -30,6 +30,8 @@ private:
     Character       character;
     float           actionTimer = 0.0f;   // seconds of attack or ability animation left
     float           actionDuration = 0.0f;
+    PlayerAnimState actionAnim = PlayerAnimState::IDLE; // animation of the running action
+    float           hitTimer = 0.0f;    // seconds of hit animation left
     float           dashTimer = 0.0f;
     float           dashSpeed = 0.0f;
     float           sprintTimer = 0.0f;    // seconds of sprint left

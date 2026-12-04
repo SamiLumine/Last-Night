@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 25 (le sprint, l'animation de mort).
+Dernière mise à jour : étape 26 (l'animation de coup reçu).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -136,7 +136,8 @@ Chaque coup, attaque de base ou compétence, a une chance d'être **critique** :
 
 ### Subir des dégâts
 
-- Après un coup, une **invulnérabilité** propre au héros, avec clignotement : 0,25 s pour l'épéiste, 0,5 s pour le mage et l'archère (`SWORDSMAN_INVULN_TIME`, `WIZARD_INVULN_TIME`, `ARCHER_INVULN_TIME`). Elle s'affiche dans le panneau de stats.
+- Chaque coup encaissé (ni esquivé, ni mortel) joue l'**animation de coup reçu** du héros pendant 0,3 s (`PLAYER_HIT_TIME`). Elle est seulement visuelle : le héros continue de bouger, de sauter et d'attaquer. Elle passe avant toute autre animation sauf la mort ; une attaque lancée pendant ce temps garde son minutage et reprend son animation à la fin du recul.
+- Après un coup, une **invulnérabilité** propre au héros, avec clignotement (le héros passe à 35 % d'opacité une demi-période sur deux, `BLINK_ALPHA`, au lieu de disparaître) : 0,25 s pour l'épéiste, 0,5 s pour le mage et l'archère (`SWORDSMAN_INVULN_TIME`, `WIZARD_INVULN_TIME`, `ARCHER_INVULN_TIME`). Elle s'affiche dans le panneau de stats.
 - Le nombre d'ennemis au contact ne change rien : au plus un coup par période d'invulnérabilité. Les dégâts du mob augmentent avec le temps (voir [Mobs](#mobs)).
 - **Esquive** : le coup est ignoré, mais l'invulnérabilité se déclenche quand même.
 - **Armure** : retire une part fixe de chaque coup reçu, après l'esquive. L'épéiste part à 20 % : les héros de mêlée combattent au contact.
@@ -153,9 +154,8 @@ Ces animations existent déjà et peuvent servir à de futures mécaniques :
 | 15 / 16 | S'agripper / grimper | 7 / 11 |
 | 18 | Fin d'attaque 1 (l'attaque 1, ligne 17, est le coup d'épée actuel) | 4 |
 | 20 / 22 | Fins des attaques 2 et 3 | 4 / 6 |
-| 23 | Coup reçu | 6 |
 
-Déjà utilisées : ligne 17 (coup d'épée), 5 (Dash), 8 (Shockwave), 19 (Whirlwind), 21 (Flurry), 24 (mort).
+Déjà utilisées : ligne 17 (coup d'épée), 5 (Dash), 8 (Shockwave), 19 (Whirlwind), 21 (Flurry), 23 (coup reçu), 24 (mort).
 
 ## Attaque
 
@@ -542,3 +542,4 @@ Rien de cette liste n'est dans le jeu.
 | 23 | Corrections : gauche et droite ensemble s'annulent, pieds jamais dans le sol à l'atterrissage, décor remis à zéro au redémarrage, repères de débogage sur `F1`, chronomètre avec les heures |
 | 24 | Nouvelle héroïne, l'archère : flèches, critiques à 200 %, passif Explosive Arrows (repris du mage), sorts Piercing Arrow et Arrow Rain. Le mage devient lanceur de sorts : passif Arcane Mastery (sorts ×3, mana rendu par ses orbes), 90 PV, 80 dégâts |
 | 25 | Sprint sur `Maj gauche` pour tous les héros (×1,6 pendant 1,5 s, recharge de 8 s réduite par Agility, 3 s au minimum) et sa case dans le HUD ; animation de mort jouée avant l'écran de game over |
+| 26 | Animation de coup reçu des trois héros (0,3 s, visuelle seulement) ; le clignotement d'invulnérabilité atténue le héros au lieu de le cacher |
