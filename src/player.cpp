@@ -170,9 +170,10 @@ void Player::Draw() {
         DrawText(text, x, y, HEAL_NUMBER_FONT, Fade(HEAL_COLOR, alpha));
     }
 
-    // DEBUGGING SECTION //
-    DrawRectangleLinesEx(dest, 1.0f, GREEN);
-    DrawRectangleLinesEx(getHitbox(), 1.0f, RED);
+    if (showDebug) {
+        DrawRectangleLinesEx(dest, 1.0f, GREEN);
+        DrawRectangleLinesEx(getHitbox(), 1.0f, RED);
+    }
 }
 
 void Player::UpdateAnimation(float dt) {
@@ -202,7 +203,7 @@ void Player::SetAnimState(PlayerAnimState newAnimState) {
 }
 
 void Player::UpdateState() {
-    bool moving = IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_LEFT);
+    bool moving = IsKeyDown(KEY_RIGHT) != IsKeyDown(KEY_LEFT);
     bool running = IsKeyDown(KEY_LEFT_SHIFT);
     bool jumping = IsKeyPressed(KEY_SPACE);
 
@@ -247,9 +248,31 @@ void Player::UpdateState() {
 
 void Player::UpdateMovement(const World& world, float dt) {
     Vector2 vel = getVelocity();
-    vel.x = 0.0f;
+    // Both arrows cancel out
+    vel.x = (float)(IsKeyDown(KEY_RIGHT) - IsKeyDown(KEY_LEFT)) * getStats().speed;
 
-    // Collision with ground: height only, the ground is infinite
+    if (dashTimer > 0.0f) vel.x = dashSpeed;
+
+    // The action decides the facing while it lasts
+    if (vel.x != 0.0f && actionTimer <= 0.0f) facingLeft = vel.x < 0.0f;
+
+    // jump
+    if (IsKeyPressed(KEY_SPACE) && isGrounded) {
+        vel.y = -JUMP_SPEED;
+        isGrounded = false;
+    }
+
+    // gravity
+    if(!isGrounded) vel.y += GRAVITY * dt;
+
+    // apply movement
+    setPosition({
+        getPosition().x + vel.x * dt,
+        getPosition().y + vel.y * dt
+    });
+
+    // Collision with ground after the move, so that a landing frame is never drawn in the ground.
+    // Height only, the ground is infinite.
     Rectangle hb = getHitbox();
     float depth = hb.y + hb.height - world.ground.y;
 
@@ -263,29 +286,5 @@ void Player::UpdateMovement(const World& world, float dt) {
         vel.y = 0.0f;
     }
 
-    // Find a formula for speed
-    if (IsKeyDown(KEY_RIGHT)) vel.x = getStats().speed;
-    if (IsKeyDown(KEY_LEFT))  vel.x = -getStats().speed;
-
-    if (dashTimer > 0.0f) vel.x = dashSpeed;
-
-    // The action decides the facing while it lasts
-    if (vel.x != 0.0f && actionTimer <= 0.0f) facingLeft = vel.x < 0.0f;
-
-    // jump
-    if (IsKeyPressed(KEY_SPACE) && isGrounded) {
-        vel.y = -800.0f;
-        isGrounded = false;
-    }
-
-    // gravity
-    if(!isGrounded) vel.y += 2000.0f * dt;
-
     setVelocity(vel);
-
-    // apply movement
-    setPosition({
-        getPosition().x + vel.x * dt,
-        getPosition().y + vel.y * dt
-    });
 }

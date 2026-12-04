@@ -9,6 +9,7 @@
 #include "../include/upgrade.hpp"
 #include "../include/world.hpp"
 #include <algorithm>
+#include <cstdio>
 
 static const int LAYER_COUNT = 7;
 
@@ -90,6 +91,7 @@ int main()
     {
         float dt = std::min(GetFrameTime(), MAX_DT);
 
+        if (IsKeyPressed(KEY_F1)) showDebug = !showDebug;
         if (run.phase == RunPhase::GAME_OVER && IsKeyPressed(KEY_C)) run.phase = RunPhase::SELECT;
 
         int start = -1; // character of the run to start
@@ -108,6 +110,7 @@ int main()
             enemies = EnemyPool{};
             combat = Combat{};
             abilities = Abilities{};
+            for (ParallaxLayer& layer : layers) layer.offsetX = 0.0f;
         }
         else if (run.phase == RunPhase::LEVEL_UP) {
             for (int i = 0; i < UPGRADE_CHOICES; i++) {
@@ -191,8 +194,7 @@ int main()
         AbilitiesDraw(abilities, player);
         CombatDraw(combat);
 
-        // draw ground collision
-        DrawRectangleLinesEx(world.ground, 1.0f, BLUE);
+        if (showDebug) DrawRectangleLinesEx(world.ground, 1.0f, BLUE);
         EndMode2D();
 
         DrawHealthBar(player.getStats());
@@ -203,7 +205,10 @@ int main()
         DrawBossHud(enemies);
 
         int seconds = (int)run.time;
-        DrawTextCentered(TextFormat("%02d:%02d", seconds / 60, seconds % 60), 20, 40, WHITE);
+        char clock[16]; // own buffer: TextFormat recycles its few buffers before the game over text
+        if (seconds >= 3600) snprintf(clock, sizeof clock, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
+        else snprintf(clock, sizeof clock, "%02d:%02d", seconds / 60, seconds % 60);
+        DrawTextCentered(clock, 20, 40, WHITE);
 
         if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats(), player.getCharacter().base, player.getCharacter().canRegen);
         if (run.phase == RunPhase::SELECT) DrawCharacterSelect(characterTextures);
@@ -217,7 +222,7 @@ int main()
         if (run.phase == RunPhase::GAME_OVER) {
             DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
             DrawTextCentered("GAME OVER", 260, 80, RED);
-            DrawTextCentered(TextFormat("Survived %02d:%02d", seconds / 60, seconds % 60), 360, 40, WHITE);
+            DrawTextCentered(TextFormat("Survived %s", clock), 360, 40, WHITE);
             DrawTextCentered("Press R to restart, C to change hero", 430, 30, WHITE);
         }
 

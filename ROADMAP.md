@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 21 est fusionné dans `main` (pull request #5, 4 décembre 2026). L'étape 22 (mobs au sol séparés), validée en jouant, est sur la branche `ground-spacing`, poussée, pas encore fusionnée. Prochaines étapes :
-1. Pull request de `ground-spacing` vers `main`.
+Tout le travail jusqu'à l'étape 21 est fusionné dans `main` (pull request #5, 4 décembre 2026). Tout le travail jusqu'à l'étape 22 est fusionné dans `main` (pull request #6, 4 décembre 2026). L'étape 23 (petites corrections), validée en jouant, est sur la branche `small-fixes`, poussée, pas encore fusionnée. Prochaines étapes :
+1. Pull request de `small-fixes` vers `main`.
 2. Rejouer les deux héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
@@ -90,13 +90,13 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [x] Utilité des sept améliorations remesurée avec compétences, vol de vie et critiques : de −13 % à +9 % de survie sans chacune
 - [ ] Ability Haste sort dispensable en simulation (+36 % sans elle), mais le robot lance ses compétences au hasard : à juger en jouant
 - [x] Ennemis au sol superposés quand le joueur est immobile (étape 22) ; les volants se superposent encore
-- [ ] Pieds enfoncés de quelques pixels pendant une image à l'atterrissage
-- [ ] Gauche et droite ensemble : le joueur va à gauche
-- [ ] Le décor garde son défilement après un redémarrage
+- [x] Pieds enfoncés de quelques pixels pendant une image à l'atterrissage : la collision avec le sol se fait maintenant après le déplacement (étape 23)
+- [x] Gauche et droite ensemble : elles s'annulent (étape 23)
+- [x] Le décor garde son défilement après un redémarrage (étape 23)
 - [ ] Deux sauts manquants sur 23 lors d'un essai de l'étape 1, jamais reproduits ensuite (48 sur 48)
-- [ ] Rectangles de débogage toujours affichés, en Release aussi (gardés volontairement jusqu'ici)
-- [ ] Gravité et saut en dur dans `src/player.cpp`, hors de `config.hpp`
-- [ ] Chronomètre sans heures au-delà de 60:00
+- [x] Rectangles de débogage : masqués par défaut, `F1` pour les afficher (étape 23)
+- [x] Gravité et saut dans `config.hpp` (`GRAVITY`, `JUMP_SPEED`), avec un `static_assert` : le saut doit passer au-dessus du boss (étape 23)
+- [x] Chronomètre avec les heures au-delà de 60:00 (étape 23)
 - [ ] Auteurs du personnage et du décor à créditer dans `readme.md` (l'auteur du dépôt s'en charge). Piste non confirmée pour le décor : [Nature Landscapes](https://free-game-assets.itch.io/nature-landscapes-free-pixel-art), mêmes tailles
 - [ ] Build Linux non testé
 
