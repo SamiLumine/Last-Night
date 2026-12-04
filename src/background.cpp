@@ -1,17 +1,22 @@
 #include "../include/background.hpp"
 #include <cmath>
 
+// GothicVania Cemetery by ansimuz. The first layer fills the screen height and sets the scale of all;
+// every layer sits on the bottom of the screen. The ground strip, cut from the pack's tileset,
+// puts its grass at the height of the world's ground and moves with it.
 static const char* LAYER_PATHS[] = {
-    "assets/background/1.png",
-    "assets/background/2.png",
-    "assets/background/3.png",
-    "assets/background/5.png",
-    "assets/background/6.png",
-    "assets/background/7.png",
-    "assets/background/8.png",
+    "assets/cemetery/sky.png",
+    "assets/cemetery/mountains.png",
+    "assets/cemetery/graveyard.png",
+    "assets/cemetery/ground.png",
 };
 
-static const float LAYER_SPEEDS[] = { 0.0f, 0.1f, 0.2f, 0.4f, 0.6f, 0.8f, 1.0f };
+static const float LAYER_SPEEDS[] = { 0.05f, 0.2f, 0.5f, 1.0f };
+
+static float Scale(const ParallaxLayer layers[])
+{
+    return GetScreenHeight() / (float)layers[0].texture.height;
+}
 
 void BackgroundLoad(ParallaxLayer layers[], int count)
 {
@@ -27,8 +32,7 @@ void BackgroundUpdate(ParallaxLayer layers[], int count, float playerVelocityX, 
     for (int i = 0; i < count; i++) {
         layers[i].offsetX += playerVelocityX * layers[i].scrollSpeed * dt;
 
-        float scale = GetScreenHeight() / (float)layers[i].texture.height;
-        float drawW = layers[i].texture.width * scale;
+        float drawW = layers[i].texture.width * Scale(layers);
 
         // Guard : keeping offsetX in [-drawW, drawW]
         if (layers[i].offsetX > drawW)  layers[i].offsetX -= drawW;
@@ -41,9 +45,11 @@ void BackgroundDraw(const ParallaxLayer layers[], int count)
     int screenW = GetScreenWidth();
     int screenH = GetScreenHeight();
 
+    const float scale = Scale(layers);
+
     for (int i = 0; i < count; i++) {
-        float scale = screenH / (float)layers[i].texture.height;
         float drawW = layers[i].texture.width * scale;
+        float y = screenH - layers[i].texture.height * scale;
 
         // In case of offsetX modified by another source or guard removed in Update function
         float x = fmodf(-layers[i].offsetX, drawW);
@@ -51,7 +57,7 @@ void BackgroundDraw(const ParallaxLayer layers[], int count)
         if (x > 0) x -= drawW;
 
         while (x < screenW) {
-            DrawTextureEx(layers[i].texture, { x, 0 }, 0.0f, scale, WHITE);
+            DrawTextureEx(layers[i].texture, { x, y }, 0.0f, scale, WHITE);
             x += drawW;
         }
     }

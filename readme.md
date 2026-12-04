@@ -61,8 +61,8 @@ The configure step failed. Fix its error first, then build again.
 
 ## Credits
 
-The main character sprite sheet (`assets/sprite-sheets/main-character.png`) and the background layers (`assets/background/`) come from royalty-free assets found online and were not made for this project.
-Their original authors and licenses have not been identified yet and will be added here.
+The main character sprite sheet (`assets/sprite-sheets/main-character.png`) comes from royalty-free assets found online and was not made for this project.
+Its original author and license have not been identified yet and will be added here.
 
 The bat (`assets/sprite-sheets/bat.png`) is [Bat (32x32)](https://opengameart.org/content/bat-32x32) by MoikMellah, licensed CC0. It was cropped to the brown flight frames and its background made transparent.
 
@@ -75,3 +75,5 @@ The archer and her arrow (`assets/sprite-sheets/archer.png`, `arrow.png`) are [H
 The sound effects (`assets/sounds/`) come from [512 Sound Effects (8-bit style)](https://opengameart.org/content/512-sound-effects-8-bit-style) by Juhani Junkala (SubspaceAudio), licensed CC0. Thirteen of them are used, unchanged, under their original file names.
 
 The music (`assets/music/level1.qoa`) is "Level 1" from [5 Chiptunes (Action)](https://opengameart.org/content/5-chiptunes-action) by Juhani Junkala (SubspaceAudio), licensed CC0. It was re-encoded from WAV to raylib's QOA format to make it five times smaller.
+
+The background (`assets/cemetery/`) comes from [GothicVania Cemetery Pack](https://opengameart.org/content/gothicvania-cemetery-pack) by Luis Zuno ([ansimuz](https://www.patreon.com/ansimuz)). The page lists it as CC0, while the license file in the pack says CC-BY 3.0: this credit covers both. `sky.png`, `mountains.png` and `graveyard.png` are the pack's background layers, unchanged; `ground.png` is a strip cut from its tileset.

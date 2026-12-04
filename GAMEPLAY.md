@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 27 (les sons et la musique).
+Dernière mise à jour : étape 28 (le cimetière de nuit).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -488,7 +488,7 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 
 ## Monde et affichage
 
-- Sol plat et infini, caméra centrée sur le joueur horizontalement, décor à 7 couches en parallaxe.
+- Sol plat et infini, caméra centrée sur le joueur horizontalement. Décor : un **cimetière de nuit** sous une lune rose, en 4 couches de parallaxe : ciel et lune (5 % de la vitesse du joueur), montagnes (20 %), cimetière (50 %), et une bande d'herbe et de terre qui défile avec le sol (100 %). L'herbe est à la hauteur du sol du jeu. Voir `readme.md` pour l'auteur.
 - **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements : icône de la compétence (grise si le mana manque), niveau, recharge qui se vide. À leur gauche, toujours affiché : la case du sprint (`Shift`, flèche blanche, dorée pendant le sprint, grise et voilée pendant la recharge). **En haut au centre** : chronomètre (mm:ss, puis h:mm:ss après une heure).
 - **Dégâts** : un nombre s'envole de chaque ennemi touché. Les coups rapprochés (0,4 s) sur un même ennemi s'additionnent et le nombre grossit. **Seul le critique a une couleur** (orange, avec « ! ») ; un coup qui tue est un peu plus gros. 48 nombres au maximum, les plus anciens cèdent leur place (`MAX_POPUPS`, `POPUP_*`). Avant l'étape 11, l'orange signalait 3 coups fusionnés et le doré un coup fatal, ce qui ressemblait à des critiques.
 - **Panneau de stats** : toutes les stats et la valeur du passif, en colonne à droite. Affiché pendant les choix (niveau, compétence, remplacement), sinon en maintenant `TAB`.
@@ -569,3 +569,4 @@ Rien de cette liste n'est dans le jeu.
 | 25 | Sprint sur `Maj gauche` pour tous les héros (×1,6 pendant 1,5 s, recharge de 8 s réduite par Agility, 3 s au minimum) et sa case dans le HUD ; animation de mort jouée avant l'écran de game over |
 | 26 | Animation de coup reçu des trois héros (0,3 s, visuelle seulement) ; le clignotement d'invulnérabilité atténue le héros au lieu de le cacher |
 | 27 | Sons : treize effets rétro (attaques des trois héros, coups et morts, saut, ramassage, niveau, explosion, compétences, menus) et une musique chiptune en boucle pendant la partie |
+| 28 | Nouveau décor : cimetière de nuit en 4 couches de parallaxe, plus en accord avec les chauves-souris, squelettes et gobelins et avec la musique |

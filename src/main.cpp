@@ -12,7 +12,7 @@
 #include <algorithm>
 #include <cstdio>
 
-static const int LAYER_COUNT = 7;
+static const int LAYER_COUNT = 4;
 
 // Longest simulated step: a frozen window must not produce a huge jump
 static const float MAX_DT = 0.05f;
