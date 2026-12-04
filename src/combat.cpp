@@ -96,7 +96,7 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
     if (enemy.health <= 0.0f) {
         enemy.active = false;
         enemy.dying = ENEMY_DEATH_TIME; // only drawn from now on
-        DropGem(combat, enemy.position, enemy.xp);
+        if (enemy.xp > 0) DropGem(combat, enemy.position, enemy.xp); // summoned bats leave nothing
     }
     return crit;
 }

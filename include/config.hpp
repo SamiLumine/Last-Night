@@ -141,6 +141,19 @@ constexpr int   MAX_ENEMY_SHOTS   = 48;
 constexpr float ENEMY_SHOT_SPEED  = 320.0f; // pixels per second, straight at where the player was
 constexpr float ENEMY_SHOT_RADIUS = 9.0f;
 constexpr float ENEMY_SHOT_LIFETIME = 3.0f;
+// Summoner (evil wizard): walks on the ground, keeps its distance like the mushroom and calls bats around itself
+constexpr float SUMMONER_RADIUS   = 28.0f;
+constexpr float SUMMONER_HEALTH   = 120.0f;
+constexpr float SUMMONER_DAMAGE   = 10.0f;  // contact only
+constexpr float SUMMONER_SPEED    = 90.0f;
+constexpr int   SUMMONER_XP       = 4;
+constexpr int   SUMMONER_WEIGHT   = 1;
+constexpr float SUMMONER_UNLOCK   = 240.0f;
+constexpr float SUMMON_RELOAD     = 6.0f;   // seconds between two calls
+constexpr float SUMMON_WINDUP     = 0.4f;   // seconds of cast animation before the bats appear, standing still
+constexpr int   SUMMON_COUNT      = 3;      // bats per call
+constexpr float SUMMON_SPREAD     = 60.0f;  // the bats appear up to this far around it
+static_assert(SUMMON_WINDUP > 0.0f && SUMMON_WINDUP < SUMMON_RELOAD, "a summoner must call before its next reload");
 // Elites (mini-bosses): a bigger copy of a monster of the moment, every ELITE_INTERVAL seconds
 constexpr float ELITE_FIRST       = 90.0f;
 constexpr float ELITE_INTERVAL    = 90.0f;
