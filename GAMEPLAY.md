@@ -46,15 +46,19 @@ Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qu
 | `Espace` | Sauter (au sol uniquement) |
 | `1` `2` `3` | Choisir le personnage (écran de sélection), une amélioration, une compétence, ou l'emplacement à remplacer (touches du haut du clavier) |
 | `4` | Revenir au choix de compétence, depuis le remplacement |
-| `C` | Changer de personnage, après un game over (une fois l'animation de mort finie) |
+| `C` | Changer de personnage, en pause ou après un game over (une fois l'animation de mort finie) |
 | `TAB` (maintenue) | Afficher le panneau de stats |
 | `A` `Z` `E` | Lancer la compétence de l'emplacement 1, 2 ou 3 (positions physiques d'un clavier AZERTY) |
-| `R` | Recommencer, après un game over (une fois l'animation de mort finie) |
+| `R` | Recommencer, en pause ou après un game over (une fois l'animation de mort finie) |
 | `Maj gauche` | Sprint, voir [Moveset actuel](#moveset-actuel) |
 | `F1` | Afficher ou masquer les repères de débogage |
-| `Échap` | Quitter |
+| `Échap` | Mettre en pause ou reprendre pendant la partie ; quitter depuis l'écran de choix du héros |
+| `Q` | Quitter, depuis la pause (position physique d'un clavier AZERTY) |
+| `M` | Couper ou remettre le son, à tout moment (position physique d'un clavier AZERTY) |
 
 L'attaque de base est automatique, il n'y a pas de touche.
+
+**Pause** : le jeu, le chronomètre et la musique s'arrêtent ; un voile sombre affiche les touches. `Échap` ne met en pause que pendant le jeu lui-même, pas dans les menus de niveau ni après la mort.
 
 ## Joueur
 
@@ -498,9 +502,9 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 
 ## Sons et musique
 
-**Musique** : « Level 1 » de Juhani Junkala (CC0, voir `readme.md`), un morceau chiptune de 74 s qui boucle sans coupure, à 35 % du volume, sous les effets. Elle démarre du début à chaque partie et s'arrête à la mort ; l'écran de sélection est silencieux.
+**Musique** : « Level 1 » de Juhani Junkala (CC0, voir `readme.md`), un morceau chiptune de 74 s qui boucle sans coupure, à 35 % du volume, sous les effets. Elle démarre du début à chaque partie et s'arrête à la mort ; l'écran de sélection est silencieux. En pause, elle s'arrête et reprend au même endroit.
 
-Treize effets rétro 8 bits, un par événement (pack CC0 de Juhani Junkala, voir `readme.md`). Les sons fréquents sont plus faibles. Un son déjà en cours repart du début au lieu de s'empiler : dix ennemis touchés dans la même image ne font qu'un son. Pas de réglage du volume pour l'instant.
+Treize effets rétro 8 bits, un par événement (pack CC0 de Juhani Junkala, voir `readme.md`). Les sons fréquents sont plus faibles. Un son déjà en cours repart du début au lieu de s'empiler : dix ennemis touchés dans la même image ne font qu'un son. `M` coupe ou remet tout le son, effets et musique ; « Muted (M) » reste affiché en haut à droite tant qu'il est coupé. Pas de réglage plus fin du volume.
 
 | Événement | Fichier (`assets/sounds/`) | Volume |
 |---|---|---|
@@ -528,7 +532,7 @@ Rien de cette liste n'est dans le jeu.
 - **Personnages** : d'autres personnages, chacun avec son passif.
 - **Joueur** : nouveaux mouvements.
 - **Compétences** : beaucoup d'autres.
-- Menus, réglage du volume, sauvegarde.
+- Réglage fin du volume, sauvegarde.
 
 ## Tenir ce document à jour
 
@@ -570,3 +574,4 @@ Rien de cette liste n'est dans le jeu.
 | 26 | Animation de coup reçu des trois héros (0,3 s, visuelle seulement) ; le clignotement d'invulnérabilité atténue le héros au lieu de le cacher |
 | 27 | Sons : treize effets rétro (attaques des trois héros, coups et morts, saut, ramassage, niveau, explosion, compétences, menus) et une musique chiptune en boucle pendant la partie |
 | 28 | Nouveau décor : cimetière de nuit en 4 couches de parallaxe, plus en accord avec les chauves-souris, squelettes et gobelins et avec la musique |
+| 29 | Pause (`Échap` : reprendre, recommencer, changer de héros, quitter) au lieu de fermer la fenêtre ; `M` coupe ou remet le son |

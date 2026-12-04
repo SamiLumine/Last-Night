@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 26 est fusionné dans `main` (pull request #10, 4 décembre 2026). L'étape 27 (sons et musique), validée en jouant, est sur la branche `sounds`, poussée. L'étape 28 (décor de cimetière), validée en jouant, est sur la branche `night-background`, partie de `sounds`, poussée. Prochaines étapes :
-1. Pull request de `night-background` vers `main` (elle contient aussi `sounds`, qui n'a pas encore de pull request).
+Tout le travail jusqu'à l'étape 28 est fusionné dans `main` (pull request #11, 4 décembre 2026). L'étape 29 (pause et coupure du son), validée en jouant, est sur la branche `pause-volume`, poussée. Prochaines étapes :
+1. Pull request de `pause-volume` vers `main`.
 2. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
@@ -85,7 +85,8 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [x] Sons (étape 27, à la demande) : treize effets du pack CC0 [512 Sound Effects (8-bit style)](https://opengameart.org/content/512-sound-effects-8-bit-style) de Juhani Junkala, choisis sur leur nom et leur durée (courts pour les sons fréquents), sans les avoir écoutés. **À écouter en jouant** : choix et volumes, surtout la flèche (un « single shot » d'arme à feu rétro) et le sort (un son de portail de 0,9 s). Le reste du pack (512 sons) peut fournir des remplaçants. Sons validés en jouant
 - [x] Musique (étape 27, à la demande) : « Level 1 » de [5 Chiptunes (Action)](https://opengameart.org/content/5-chiptunes-action), même auteur, CC0, réencodée en QOA (2,6 Mo au lieu de 13). Les quatre autres morceaux du pack (dont un écran titre de 11 s et une fin) pourront servir à des menus
 - [x] Décor de cimetière de nuit (étape 28, à la demande : la plaine de jour ne collait ni aux chauves-souris et squelettes ni à la musique). [GothicVania Cemetery](https://opengameart.org/content/gothicvania-cemetery-pack) d'ansimuz : ciel, montagnes et cimetière du pack, plus une bande d'herbe découpée dans sa planche de tuiles, calée sur le sol du jeu. **À juger en jouant** : lisibilité des ennemis bruns (chauve-souris, gobelin) sur le fond sombre
-- [ ] Menus, réglage du volume (ou touche pour couper le son), sauvegarde
+- [x] Pause et coupure du son (étape 29) : `Échap` met en pause (reprendre, `R` recommencer, `C` changer de héros, `Q` quitter) au lieu de fermer la fenêtre, et quitte depuis le choix du héros ; `M` coupe ou remet tout le son. Touches aux positions AZERTY, comme `A Z E`
+- [ ] Réglage fin du volume, sauvegarde
 - [x] Sprint et animation de mort (étape 25, à la demande : « une compétence que tout le monde a, avec un cooldown réduit par Agility »). `Maj gauche` : ×1,6 pendant 1,5 s, recharge de 8 s, −0,6 s par Agility, 3 s au minimum ; case dans le HUD. À la mort, l'animation dure 1,2 s avant l'écran de game over, qui s'assombrit progressivement. **À juger en jouant** : durée et recharge du sprint. Le pilote de test ne peut pas envoyer `Maj` (voir le README des outils)
 - [x] Animation de coup reçu (étape 26) pour les trois héros, 0,3 s, visuelle seulement. Le clignotement cachait la moitié de l'animation : il atténue maintenant le héros (35 % d'opacité). **À juger en jouant** : lisibilité au milieu des ennemis
 - [ ] Séparer les ennemis entre eux, si leur nombre augmente : grille spatiale (voir les pistes du document technique)
@@ -103,11 +104,11 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [x] Rectangles de débogage : masqués par défaut, `F1` pour les afficher (étape 23)
 - [x] Gravité et saut dans `config.hpp` (`GRAVITY`, `JUMP_SPEED`), avec un `static_assert` : le saut doit passer au-dessus du boss (étape 23)
 - [x] Chronomètre avec les heures au-delà de 60:00 (étape 23)
-- [ ] Auteur du personnage à créditer dans `readme.md` (l'auteur du dépôt s'en charge). L'ancien décor de plaine a été retiré à l'étape 28
+- [x] Épéiste crédité dans `readme.md` : Fantasy Character d'Ozzbit Games (bebocipriano), version gratuite
 - [ ] Build Linux non testé
 
 ## Décisions à ne pas rediscuter
 - Vue de côté, sol infini, attaque de base automatique.
-- Assets **gratuits et libres de droit uniquement** (CC0) : ni payant, ni licence à attribution obligatoire. Licence vérifiée sur la page, auteur crédité dans `readme.md`. Meshy abandonné (payant). Exception acceptée le 4 décembre 2026 : le décor GothicVania Cemetery, CC0 sur sa page mais CC-BY 3.0 dans le fichier du pack ; le crédit dans `readme.md` couvre les deux.
+- Assets **gratuits et libres de droit uniquement** (CC0) : ni payant, ni licence à attribution obligatoire. Licence vérifiée sur la page, auteur crédité dans `readme.md`. Meshy abandonné (payant). Exception acceptée le 4 décembre 2026 : le décor GothicVania Cemetery, CC0 sur sa page mais CC-BY 3.0 dans le fichier du pack ; le crédit dans `readme.md` couvre les deux. Exception acceptée le 4 décembre 2026 : l'épéiste, version gratuite de Fantasy Character, **usage personnel non commercial seulement**, crédit obligatoire. Avant toute sortie commerciale : acheter la version PRO (3,99 $) ou remplacer le sprite.
 - Pourcentages réservés au menu de niveau, icônes à l'écran.
 - Les ennemis se renforcent par doublement : une croissance linéaire rendait le joueur immortel.

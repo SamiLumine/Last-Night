@@ -26,4 +26,5 @@ void PlaySfx(Sfx sfx);
 // Background music, looping during a run
 void MusicStart();  // from the beginning
 void MusicStop();
+void MusicPause(bool paused); // keeps the position
 void MusicUpdate(); // every frame: refills the stream

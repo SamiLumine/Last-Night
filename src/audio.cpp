@@ -63,6 +63,12 @@ void MusicStop()
     StopMusicStream(music);
 }
 
+void MusicPause(bool paused)
+{
+    if (paused) PauseMusicStream(music);
+    else ResumeMusicStream(music);
+}
+
 void MusicUpdate()
 {
     UpdateMusicStream(music);

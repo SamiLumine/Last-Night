@@ -115,17 +115,33 @@ int main()
     Combat combat;
     Abilities abilities;
 
-    while (!WindowShouldClose())
+    SetExitKey(KEY_NULL); // Esc pauses the run; it quits from the hero choice
+    bool quit = false;
+    while (!quit && !WindowShouldClose())
     {
         float dt = std::min(GetFrameTime(), MAX_DT);
         MusicUpdate();
 
         if (IsKeyPressed(KEY_F1)) showDebug = !showDebug;
+        // Physical keys, as the ability slots: M on an AZERTY keyboard
+        if (IsKeyPressed(KEY_SEMICOLON)) SetMasterVolume(GetMasterVolume() > 0.0f ? 0.0f : 1.0f);
+
+        if (IsKeyPressed(KEY_ESCAPE)) {
+            if (run.phase == RunPhase::PLAYING) { run.phase = RunPhase::PAUSED; MusicPause(true); }
+            else if (run.phase == RunPhase::PAUSED) { run.phase = RunPhase::PLAYING; MusicPause(false); }
+            else if (run.phase == RunPhase::SELECT) quit = true;
+        }
+        bool paused = run.phase == RunPhase::PAUSED;
+        if (paused && IsKeyPressed(KEY_A)) quit = true; // Q on an AZERTY keyboard
+
         bool deathShown = run.phase == RunPhase::GAME_OVER && run.deathTime >= PLAYER_DEATH_TIME;
-        if (deathShown && IsKeyPressed(KEY_C)) run.phase = RunPhase::SELECT;
+        if ((deathShown || paused) && IsKeyPressed(KEY_C)) {
+            run.phase = RunPhase::SELECT;
+            MusicStop();
+        }
 
         int start = -1; // character of the run to start
-        if (deathShown && IsKeyPressed(KEY_R)) start = chosen;
+        if ((deathShown || paused) && IsKeyPressed(KEY_R)) start = chosen;
         if (run.phase == RunPhase::SELECT) {
             for (int i = 0; i < CHARACTER_COUNT; i++) {
                 if (IsKeyPressed(KEY_ONE + i)) start = i;
@@ -270,6 +286,18 @@ int main()
                 DrawTextCentered("Press R to restart, C to change hero", 430, 30, WHITE);
             }
         }
+
+        const bool muted = GetMasterVolume() <= 0.0f;
+        if (run.phase == RunPhase::PAUSED) {
+            DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
+            DrawTextCentered("PAUSE", 240, 80, WHITE);
+            DrawTextCentered("Esc: resume    R: restart    C: change hero    Q: quit", 350, 30, WHITE);
+            DrawTextCentered(muted ? "M: sound on" : "M: mute", 400, 30, LIGHTGRAY);
+        }
+        else if (muted) {
+            DrawText("Muted (M)", GetScreenWidth() - MeasureText("Muted (M)", 20) - 20, 20, 20, LIGHTGRAY);
+        }
+        if (run.phase == RunPhase::SELECT) DrawText("Esc: quit", 20, GetScreenHeight() - 40, 20, LIGHTGRAY);
 
         EndDrawing();
     }
