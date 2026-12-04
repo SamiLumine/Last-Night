@@ -200,6 +200,7 @@ int main()
         DrawPassive(player.getCharacter());
         DrawTakenUpgrades(run);
         AbilitiesDrawHud(abilities, player.getStats());
+        DrawBossHud(enemies);
 
         int seconds = (int)run.time;
         DrawTextCentered(TextFormat("%02d:%02d", seconds / 60, seconds % 60), 20, 40, WHITE);

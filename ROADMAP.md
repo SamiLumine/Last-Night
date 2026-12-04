@@ -3,9 +3,10 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Branches `melee`, puis `crit-passive`, `wizard`, `class-stats`, `wizard-spells` et `new-mobs` (chacune partie de la précédente), poussées sur GitHub et **pas encore fusionnées** dans `main`. Prochaines étapes :
-1. Rejouer les deux héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux (section B).
-2. Pull request vers `main`, quand elle est demandée.
+Tout le travail jusqu'à l'étape 19 est fusionné dans `main` (pull request #4, 3 décembre 2026). L'étape 20 est sur la branche `feedback-animations`, poussée, pas encore fusionnée. L'étape 21 (élites et boss) est sur la branche `bosses`, poussée, pas encore fusionnée. Prochaines étapes :
+1. Pull request de `feedback-animations` et `bosses` vers `main`.
+2. Rejouer les deux héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux (section B).
+3. Mobs au sol empilés.
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
 
@@ -45,9 +46,11 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [ ] **À rejouer** : ressenti de la croissance et des monstres après 7 min
 - [x] Vol de vie à 1 % essayé en jouant : bien en début de partie, trop fort en fin de partie. Ramené à 0,66 % (étape 19), avec une invulnérabilité de l'épéiste divisée par deux (0,25 s) et une **réduction des dégâts finaux** des monstres (0 avant 5 min, puis vers 95 %, demi-vie 5 min, à la demande pour l'étaler sur 20 à 30 min ; une première version à 97 % et 2 min coupait les parties vers 12 à 15 min). Simulation : aucune partie n'atteint 30 min, les 10 % les plus longues finissent vers 17 à 20 min (23 à 25 min sans la réduction)
 - [x] Rééquilibrage de l'étape 19 validé en jouant le 3 décembre 2026
-- [ ] Mini-boss et boss : l'armure des monstres plafonne déjà à 70 % et la réduction finale monte vers 95 % ; leur donner plutôt des PV et des attaques propres, et peut-être une pénétration d'armure au joueur (qui ne traverserait pas la réduction finale)
-- [ ] Afficher la croissance par niveau quelque part (carte de sélection pleine)
-- [ ] Le soin du vol de vie ne se voit pas : quelques PV par sort, même sur un gros groupe. Piste : afficher le soin (chiffre vert cumulé au-dessus du joueur)
+- [x] Élites et boss (étape 21) : PV et attaques propres plutôt que plus d'armure. Élite toutes les 90 s (×12 PV, ×1,5 dégâts et taille), Goblin Warlord toutes les 5 min (charge à sauter). Simulation : ils coûtent 10 à 40 s de survie, le mage meurt en général avant le boss
+- [ ] **À rejouer** : lisibilité de l'élan du boss, difficulté de la charge, PV du boss à 5 et 10 min
+- [ ] Piste : pénétration d'armure au joueur (qui ne traverserait pas la réduction finale)
+- [x] Croissance par niveau affichée sur les cartes de sélection (étape 20)
+- [x] Soin du vol de vie visible : chiffre vert cumulé au-dessus de l'épéiste (étape 20)
 - [ ] Armor reste un choix faible pour le robot (−5 % de survie à toujours la prendre, −9 % pour le mage). Plus fort (+15 ou +20 points, 60 %), il se cumule avec le vol de vie et rend jusqu'à 27 % des parties sans fin. Piste : un plafond commun esquive + armure, d'autres stats défensives pour une future classe tank
 - [x] Stats de départ propres à chaque héros (étape 15) : épéiste solide, mage rapide et mortel mais fragile. Une constante par stat et par héros (`SWORDSMAN_*`, `WIZARD_*`), profils affichés à la sélection. Une nouvelle classe = une ligne de `CHARACTERS` et son bloc de constantes
 - [ ] **À rejouer** : ressenti des deux profils
@@ -74,7 +77,9 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [x] Nouveaux mobs (étape 18) : œil volant (rapide et fragile, 1:00), squelette (lent et résistant, au sol, 2:00), champignon (tireur de spores, 3:00), sprites CC0 de LuizMelo. Un tableau `ENEMY_TYPES`, une ligne par type
 - [x] Nouveaux mobs essayés en jouant (3 décembre 2026) : jeu jugé plus difficile, d'où l'étape 19 (vol de vie, mage 65 dégâts, champignon 6 dégâts). Mage simulé : 4:55 / 4:34 / 4:03, comme avant les nouveaux mobs
 - [x] Étape 19 validée en jouant le 3 décembre 2026. Avant elle, survie médiane épéiste 4:31 / 3:52 / 3:39, mage 4:10 / 4:00 / 3:40 ; le robot ne saute pas par-dessus les spores. Squelette et champignon coûtent chacun 20 à 40 s de survie ; l'XP du squelette relance vite les parties sans fin (4 XP : 22 à 42 %)
-- [ ] Animations d'attaque, de coup reçu et de mort des mobs (présentes dans le pack)
+- [x] Animations des mobs : repos, attaque, coup reçu, mort (étape 20). Le champignon prend un élan de 0,5 s avant chaque spore
+- [x] Animations des mobs et chiffre de soin validés le 4 décembre 2026 (branche `feedback-animations`)
+- [ ] Vol de vie à 1,25 % (étape 20, à la demande) : sorts vérifiés en jeu, ils soignent au même taux, même lancés pendant une attaque automatique. Simulation : épéiste 6:27 / 10:18 / 20:12 de survie médiane contre 4:56 / 4:29 / 4:10 pour le mage ; aucune partie n'atteint 30 min grâce à la réduction finale. **À juger en jouant** : l'épéiste survit bien plus longtemps que le mage
 - [ ] Mobs au sol empilés au même endroit quand le joueur ne bouge pas
 - [ ] Menus, sons, sauvegarde
 - [ ] Course avec Maj (animation seule aujourd'hui), animation de mort (ligne 24), coup reçu (ligne 23)

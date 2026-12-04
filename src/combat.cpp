@@ -85,11 +85,13 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
     player.OnHit(damage); // the whole damage counts, overkill included
     enemy.health -= damage;
     enemy.flash = ENEMY_FLASH_TIME;
+    enemy.hurt = ENEMY_HURT_TIME;
     AddPopup(combat, enemy, damage, enemy.health <= 0.0f, crit);
 
     if (enemy.health <= 0.0f) {
         enemy.active = false;
-        DropGem(combat, enemy.position, ENEMY_TYPES[enemy.type].xp);
+        enemy.dying = ENEMY_DEATH_TIME; // only drawn from now on
+        DropGem(combat, enemy.position, enemy.xp);
     }
     return crit;
 }
@@ -138,7 +140,7 @@ static bool SwingAtNearest(Combat& combat, EnemyPool& enemies, Player& player, V
     for (Enemy& enemy : enemies.enemies) {
         if (!enemy.active || !CheckCollisionCircleRec(enemy.position, enemy.radius, areas[side])) continue;
 
-        enemy.knockback = (side == 1) ? -MELEE_KNOCKBACK : MELEE_KNOCKBACK;
+        enemy.knockback = ((side == 1) ? -MELEE_KNOCKBACK : MELEE_KNOCKBACK) * enemy.stagger;
         DamageEnemy(combat, player, enemy, stats.attackDamage);
     }
 
@@ -213,8 +215,11 @@ void CombatDraw(const Combat& combat)
 {
     for (const Gem& gem : combat.gems) {
         if (!gem.active) continue;
-        DrawPoly(gem.position, 4, GEM_RADIUS, 0.0f, DARKBLUE);
-        DrawPoly(gem.position, 4, GEM_RADIUS * 0.7f, 0.0f, SKYBLUE);
+        // Elite and boss loot: a bigger golden crystal
+        bool big = gem.xp >= ELITE_XP;
+        float radius = big ? GEM_RADIUS * 1.8f : GEM_RADIUS;
+        DrawPoly(gem.position, 4, radius, 0.0f, big ? ORANGE : DARKBLUE);
+        DrawPoly(gem.position, 4, radius * 0.7f, 0.0f, big ? GOLD : SKYBLUE);
     }
 
     for (const Projectile& projectile : combat.projectiles) {

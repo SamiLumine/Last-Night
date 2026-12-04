@@ -33,6 +33,8 @@ private:
     float           dashTimer = 0.0f;
     float           dashSpeed = 0.0f;
     float           invulnTimer = 0.0f; // seconds of invulnerability left
+    float           shownHeal = 0.0f;   // life steal healed since the green number appeared
+    float           healAge = 0.0f;     // seconds since the last heal of that number
     PlayerState     state;      // logic state
     PlayerAnimState animState;  // rendering state
 
@@ -45,7 +47,7 @@ public:
     // Starts a new run with this character, its sprite sheet and its base stats
     void Reset(const Character& c, Texture2D tex, Vector2 pos);
     void TakeDamage(float amount);
-    void Heal(float amount);
+    float Heal(float amount); // returns the health really gained, under the maximum
     void OnHit(float dealt); // damage really dealt to an enemy, triggers the passive
 
     // Plays an attack or ability animation toward the given side

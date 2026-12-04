@@ -1,5 +1,7 @@
 #include "../include/character.hpp"
 #include <algorithm>
+#include <cstdio>
+#include <cstring>
 
 // Row and frame count of each animation, in the order of PlayerAnimState:
 // idle, walk, run, jump start, jump air, fall, wall slide, wall jump, grab, climb,
@@ -80,7 +82,7 @@ void DrawPassive(const Character& character)
 void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT])
 {
     const float width = 460.0f;
-    const float height = 430.0f;
+    const float height = 456.0f;
     const float gap = 40.0f;
     const float x0 = (GetScreenWidth() - CHARACTER_COUNT * width - (CHARACTER_COUNT - 1) * gap) / 2.0f;
 
@@ -123,6 +125,18 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT])
         const Stats& base = character.base;
         DrawText(TextFormat("Health %.0f   Damage %.0f   Speed %.0f", base.maxHealth, base.attackDamage, base.speed), (int)card.x + 20, (int)card.y + 386, 18, LIGHTGRAY);
         DrawText(TextFormat("Armor %.0f%%   Dodge %.0f%%   Crit %.0f%%", base.armor * 100.0f, base.dodge * 100.0f, base.critChance * 100.0f), (int)card.x + 20, (int)card.y + 406, 18, LIGHTGRAY);
+
+        // Growth per level: only the stats that grow
+        const Growth& growth = character.growth;
+        char perLevel[128] = "Per level:";
+        auto add = [&](float value, const char* format) {
+            if (value > 0.0f) snprintf(perLevel + strlen(perLevel), sizeof(perLevel) - strlen(perLevel), format, value);
+        };
+        add(growth.maxHealth, "  +%.0f health");
+        add(growth.armor * 100.0f, "  +%.1f%% armor");
+        add(growth.attackDamage, "  +%.0f damage");
+        add(growth.critChance * 100.0f, "  +%.1f%% crit");
+        DrawText(perLevel, (int)card.x + 20, (int)card.y + 430, 18, GOLD);
     }
 
     DrawText("Press 1 or 2", (GetScreenWidth() - MeasureText("Press 1 or 2", 24)) / 2, 620, 24, LIGHTGRAY);
