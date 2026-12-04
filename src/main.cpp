@@ -10,7 +10,9 @@
 #include "../include/upgrade.hpp"
 #include "../include/world.hpp"
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
+#include <cstdlib>
 
 static const int LAYER_COUNT = 4;
 
@@ -18,6 +20,34 @@ static const int LAYER_COUNT = 4;
 static const float MAX_DT = 0.05f;
 
 static const Vector2 PLAYER_START = { 100.0f, 100.0f };
+
+// Best survival time of each hero, one number per line, next to the executable
+static const char* RECORDS_PATH = "records.txt";
+
+static void LoadRecords(float best[CHARACTER_COUNT])
+{
+    for (int i = 0; i < CHARACTER_COUNT; i++) best[i] = 0.0f;
+    if (!FileExists(RECORDS_PATH)) return; // first launch
+    char* text = LoadFileText(RECORDS_PATH);
+    if (text == nullptr) return;
+    const char* p = text;
+    for (int i = 0; i < CHARACTER_COUNT; i++) {
+        char* end = nullptr;
+        float value = strtof(p, &end);
+        if (end == p) break; // short or broken file: the other heroes keep no record
+        if (std::isfinite(value) && value > 0.0f && value < 1.0e7f) best[i] = value; // the file can be edited by hand
+        p = end;
+    }
+    UnloadFileText(text);
+}
+
+static void SaveRecords(const float best[CHARACTER_COUNT])
+{
+    char text[CHARACTER_COUNT * 16] = "";
+    size_t length = 0;
+    for (int i = 0; i < CHARACTER_COUNT; i++) length += snprintf(text + length, sizeof text - length, "%.1f\n", best[i]);
+    if (!SaveFileText(RECORDS_PATH, text)) TraceLog(LOG_WARNING, "Records not saved");
+}
 
 static void DrawTextCentered(const char* text, int y, int fontSize, Color color)
 {
@@ -106,6 +136,9 @@ int main()
     Texture2D arrowTexture = LoadTexture("assets/sprite-sheets/arrow.png");
     Texture2D enemyTextures[ENEMY_TYPE_COUNT];
     for (int i = 0; i < ENEMY_TYPE_COUNT; i++) enemyTextures[i] = LoadTexture(ENEMY_TYPES[i].sprite);
+
+    float best[CHARACTER_COUNT];
+    LoadRecords(best);
 
     int chosen = 0;
     Player player(CHARACTERS[chosen], PLAYER_START, {0.0f, 0.0f}, characterTextures[chosen], CHARACTERS[chosen].base);
@@ -220,6 +253,11 @@ int main()
             if (!player.isAlive()) {
                 run.phase = RunPhase::GAME_OVER;
                 MusicStop();
+                if (run.time > best[chosen]) { // only a death counts: an abandoned run is no record
+                    best[chosen] = run.time;
+                    run.record = true;
+                    SaveRecords(best);
+                }
             }
             else if (player.CanLevelUp()) {
                 Resume(run, player, abilities);
@@ -261,14 +299,12 @@ int main()
         DrawSprintHud(player);
         DrawBossHud(enemies);
 
-        int seconds = (int)run.time;
         char clock[16]; // own buffer: TextFormat recycles its few buffers before the game over text
-        if (seconds >= 3600) snprintf(clock, sizeof clock, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
-        else snprintf(clock, sizeof clock, "%02d:%02d", seconds / 60, seconds % 60);
+        FormatTime(clock, sizeof clock, run.time);
         DrawTextCentered(clock, 20, 40, WHITE);
 
         if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats(), player.getCharacter().base, player.getCharacter().canRegen);
-        if (run.phase == RunPhase::SELECT) DrawCharacterSelect(characterTextures);
+        if (run.phase == RunPhase::SELECT) DrawCharacterSelect(characterTextures, best);
         if (run.phase == RunPhase::ABILITY) DrawAbilityMenu(run, abilities);
         if (run.phase == RunPhase::REPLACE) DrawReplaceMenu(run, abilities);
 
@@ -284,6 +320,10 @@ int main()
                 DrawTextCentered("GAME OVER", 260, 80, RED);
                 DrawTextCentered(TextFormat("Survived %s", clock), 360, 40, WHITE);
                 DrawTextCentered("Press R to restart, C to change hero", 430, 30, WHITE);
+                char record[16];
+                FormatTime(record, sizeof record, best[chosen]);
+                if (run.record) DrawTextCentered("New record!", 480, 30, GOLD);
+                else DrawTextCentered(TextFormat("Best %s", record), 480, 30, LIGHTGRAY);
             }
         }
 

@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 28 est fusionné dans `main` (pull request #11, 4 décembre 2026). L'étape 29 (pause et coupure du son), validée en jouant, est sur la branche `pause-volume`, poussée. Prochaines étapes :
-1. Pull request de `pause-volume` vers `main`.
+Tout le travail jusqu'à l'étape 29 est fusionné dans `main` (pull request #13, 4 décembre 2026). L'étape 30 (meilleur temps par héros), validée en jouant, est sur la branche `best-time`, poussée. Prochaines étapes :
+1. Pull request de `best-time` vers `main`.
 2. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
@@ -86,7 +86,8 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [x] Musique (étape 27, à la demande) : « Level 1 » de [5 Chiptunes (Action)](https://opengameart.org/content/5-chiptunes-action), même auteur, CC0, réencodée en QOA (2,6 Mo au lieu de 13). Les quatre autres morceaux du pack (dont un écran titre de 11 s et une fin) pourront servir à des menus
 - [x] Décor de cimetière de nuit (étape 28, à la demande : la plaine de jour ne collait ni aux chauves-souris et squelettes ni à la musique). [GothicVania Cemetery](https://opengameart.org/content/gothicvania-cemetery-pack) d'ansimuz : ciel, montagnes et cimetière du pack, plus une bande d'herbe découpée dans sa planche de tuiles, calée sur le sol du jeu. **À juger en jouant** : lisibilité des ennemis bruns (chauve-souris, gobelin) sur le fond sombre
 - [x] Pause et coupure du son (étape 29) : `Échap` met en pause (reprendre, `R` recommencer, `C` changer de héros, `Q` quitter) au lieu de fermer la fenêtre, et quitte depuis le choix du héros ; `M` coupe ou remet tout le son. Touches aux positions AZERTY, comme `A Z E`
-- [ ] Réglage fin du volume, sauvegarde
+- [x] Meilleur temps par héros (étape 30) : enregistré à la mort dans `records.txt` à côté de l'exécutable, affiché sur l'écran de choix et au game over. Une run abandonnée ne compte pas
+- [ ] Réglage fin du volume, sauvegarde d'autre chose que le meilleur temps
 - [x] Sprint et animation de mort (étape 25, à la demande : « une compétence que tout le monde a, avec un cooldown réduit par Agility »). `Maj gauche` : ×1,6 pendant 1,5 s, recharge de 8 s, −0,6 s par Agility, 3 s au minimum ; case dans le HUD. À la mort, l'animation dure 1,2 s avant l'écran de game over, qui s'assombrit progressivement. **À juger en jouant** : durée et recharge du sprint. Le pilote de test ne peut pas envoyer `Maj` (voir le README des outils)
 - [x] Animation de coup reçu (étape 26) pour les trois héros, 0,3 s, visuelle seulement. Le clignotement cachait la moitié de l'animation : il atténue maintenant le héros (35 % d'opacité). **À juger en jouant** : lisibilité au milieu des ennemis
 - [ ] Séparer les ennemis entre eux, si leur nombre augmente : grille spatiale (voir les pistes du document technique)

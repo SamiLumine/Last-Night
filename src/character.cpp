@@ -1,4 +1,5 @@
 #include "../include/character.hpp"
+#include "../include/run.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -98,7 +99,7 @@ void DrawPassive(const Character& character)
     DrawText(text, (int)box.x + 10, (int)box.y + 32, 20, WHITE);
 }
 
-void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT])
+void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float best[CHARACTER_COUNT])
 {
     const float width = 400.0f;
     const float height = 456.0f;
@@ -117,6 +118,12 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT])
         DrawRectangleLinesEx(card, 2.0f, WHITE);
         DrawText(TextFormat("[%d]  %s", i + 1, character.name), (int)card.x + 20, (int)card.y + 16, 30, WHITE);
         DrawText(character.className, (int)card.x + 20, (int)card.y + 52, 20, LIGHTGRAY);
+        if (best[i] > 0.0f) {
+            char time[16];
+            FormatTime(time, sizeof time, best[i]);
+            const char* label = TextFormat("Best %s", time);
+            DrawText(label, (int)(card.x + width) - 20 - MeasureText(label, 20), (int)card.y + 52, 20, GOLD);
+        }
 
         // Idle animation, scaled so that both characters look the same height
         const Animation& idle = sheet.animations[(int)PlayerAnimState::IDLE];
