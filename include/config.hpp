@@ -5,7 +5,8 @@
 // Player, shared by every hero
 constexpr float PICKUP_RADIUS     = 90.0f;
 constexpr float CRIT_DAMAGE       = 1.5f;   // base damage multiplier of a critical hit
-constexpr float BLINK_PERIOD      = 0.1f; // seconds, sprite hidden half of the period
+constexpr float BLINK_PERIOD      = 0.1f; // seconds, sprite faded half of the period
+constexpr float BLINK_ALPHA       = 0.35f; // opacity of the faded half
 constexpr float GRAVITY           = 2000.0f; // pixels per second squared
 constexpr float JUMP_SPEED        = 800.0f;  // pixels per second, a jump peaks at JUMP_SPEED² / (2 GRAVITY) = 160 px
 // Sprint (Shift): every hero has it, outside the ability slots
@@ -14,6 +15,7 @@ constexpr float SPRINT_TIME       = 1.5f;    // seconds
 constexpr float SPRINT_COOLDOWN   = 8.0f;    // seconds, at the hero's base speed
 constexpr float SPRINT_COOLDOWN_PER_SPEED = 0.04f; // seconds removed per point of speed gained: 0.6 s per Agility
 constexpr float SPRINT_COOLDOWN_MIN = 3.0f;
+constexpr float PLAYER_HIT_TIME   = 0.3f;    // seconds of the hit animation, visual only: the hero keeps moving and attacking
 constexpr float PLAYER_DEATH_TIME = 1.2f;    // seconds of death animation before the game over screen
 static_assert(SPRINT_TIME < SPRINT_COOLDOWN_MIN, "a sprint must end before it can start again");
 

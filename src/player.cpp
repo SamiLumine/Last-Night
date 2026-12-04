@@ -22,6 +22,7 @@ void Player::Reset(const Character& c, Texture2D tex, Vector2 pos) {
     setStats(c.base);
     xp = 0.0f;
     actionTimer = 0.0f;
+    hitTimer = 0.0f;
     dashTimer = 0.0f;
     sprintTimer = 0.0f;
     sprintCooldown = 0.0f;
@@ -46,6 +47,7 @@ void Player::TakeDamage(float amount) {
 
     s.currentHealth = std::max(0.0f, s.currentHealth - amount * (1.0f - s.armor));
     setStats(s);
+    if (isAlive()) hitTimer = PLAYER_HIT_TIME;
 }
 
 float Player::Heal(float amount) {
@@ -74,6 +76,8 @@ void Player::PlayAction(PlayerAnimState anim, bool left, float duration) {
     facingLeft = left;
     actionTimer = duration;
     actionDuration = duration;
+    actionAnim = anim;
+    if (hitTimer > 0.0f) return; // the hit animation finishes first, the action's takes over after it
     animState = anim;
     currentFrame = 0;
     frameTime = 0.0f;
@@ -121,6 +125,7 @@ void Player::Update(const World& world, float dt) {
     invulnTimer = std::max(0.0f, invulnTimer - dt);
     healAge += dt;
     actionTimer = std::max(0.0f, actionTimer - dt);
+    hitTimer = std::max(0.0f, hitTimer - dt);
     dashTimer = std::max(0.0f, dashTimer - dt);
     sprintTimer = std::max(0.0f, sprintTimer - dt);
     sprintCooldown = std::max(0.0f, sprintCooldown - dt);
@@ -173,19 +178,17 @@ void Player::Draw() {
         sheet.frameHeight * sheet.scale
     };
 
-    // Blink while invulnerable
-    bool hidden = isAlive() && invulnTimer > 0.0f && fmodf(invulnTimer, BLINK_PERIOD) < BLINK_PERIOD / 2.0f;
+    // Blink while invulnerable: faded, not hidden, so the hit animation stays readable
+    bool faded = isAlive() && invulnTimer > 0.0f && fmodf(invulnTimer, BLINK_PERIOD) < BLINK_PERIOD / 2.0f;
 
-    if (!hidden) {
-        DrawTexturePro(
-            getTexture(),
-            src,
-            dest,
-            {0, 0},
-            0.0f,
-            WHITE
-        );
-    }
+    DrawTexturePro(
+        getTexture(),
+        src,
+        dest,
+        {0, 0},
+        0.0f,
+        faded ? Fade(WHITE, BLINK_ALPHA) : WHITE
+    );
 
     // Life steal: one green number that adds up the heals and fades after the last one
     if (shownHeal > 0.0f && healAge < HEAL_NUMBER_TIME) {
@@ -211,7 +214,10 @@ void Player::UpdateAnimation(float dt) {
 
     // The whole action, or the death, fits in its duration
     const bool dead = animState == PlayerAnimState::DEAD;
-    const float frameDuration = dead ? PLAYER_DEATH_TIME / anim.frameCount : actionTimer > 0.0f ? actionDuration / anim.frameCount : 0.1f;
+    float frameDuration = 0.1f;
+    if (dead) frameDuration = PLAYER_DEATH_TIME / anim.frameCount;
+    else if (animState == PlayerAnimState::HIT) frameDuration = PLAYER_HIT_TIME / anim.frameCount;
+    else if (actionTimer > 0.0f) frameDuration = actionDuration / anim.frameCount;
 
     if (frameTime >= frameDuration) {
         frameTime -= frameDuration;
@@ -242,8 +248,15 @@ void Player::UpdateState() {
         return;
     }
 
+    if (hitTimer > 0.0f) {
+        state = PlayerState::HIT;
+        SetAnimState(PlayerAnimState::HIT);
+        return;
+    }
+
     if (actionTimer > 0.0f) {
         state = PlayerState::ATTACKING;
+        SetAnimState(actionAnim); // back to the action after a hit
         return;
     }
 

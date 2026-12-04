@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 23 est fusionné dans `main` (pull request #7, 4 décembre 2026). L'étape 24 (l'archère, le mage lanceur de sorts), validée en jouant, est sur la branche `archer`, poussée, pull request #8 ouverte. L'étape 25 (sprint et animation de mort) , validée en jouant, est sur la branche `sprint-death`, partie d'`archer`, poussée. Prochaines étapes :
-1. Fusionner la pull request #8 (`archer`), puis ouvrir la pull request de `sprint-death`.
+Tout le travail jusqu'à l'étape 25 est fusionné dans `main` (pull request #9, 4 décembre 2026). L'étape 26 (animation de coup reçu), validée en jouant, est sur la branche `hit-animation`, poussée. Prochaines étapes :
+1. Pull request de `hit-animation` vers `main`.
 2. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
@@ -84,7 +84,7 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [x] Mobs au sol séparés (étape 22) : ils se poussent le long du sol, 80 % de la somme des rayons au minimum. Les volants se superposent toujours, comme voulu. Simulation : mage 4:51 / 4:25 / 4:02 (4:35 / 4:20 / 4:01 sans), épéiste 5:44 / 10:21 / 15:00+ (5:42 / 11:36 / 15:00+ sans), à 15 min de limite
 - [ ] Menus, sons, sauvegarde
 - [x] Sprint et animation de mort (étape 25, à la demande : « une compétence que tout le monde a, avec un cooldown réduit par Agility »). `Maj gauche` : ×1,6 pendant 1,5 s, recharge de 8 s, −0,6 s par Agility, 3 s au minimum ; case dans le HUD. À la mort, l'animation dure 1,2 s avant l'écran de game over, qui s'assombrit progressivement. **À juger en jouant** : durée et recharge du sprint. Le pilote de test ne peut pas envoyer `Maj` (voir le README des outils)
-- [ ] Animation de coup reçu (ligne 23 de l'épéiste)
+- [x] Animation de coup reçu (étape 26) pour les trois héros, 0,3 s, visuelle seulement. Le clignotement cachait la moitié de l'animation : il atténue maintenant le héros (35 % d'opacité). **À juger en jouant** : lisibilité au milieu des ennemis
 - [ ] Séparer les ennemis entre eux, si leur nombre augmente : grille spatiale (voir les pistes du document technique)
 
 ## À vérifier ou corriger
