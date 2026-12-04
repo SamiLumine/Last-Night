@@ -94,6 +94,26 @@ static bool BossAlive(const EnemyPool& pool)
     return std::any_of(std::begin(pool.enemies), std::end(pool.enemies), [](const Enemy& e) { return e.active && e.rank == Rank::BOSS; });
 }
 
+// Ground enemies push each other apart along the ground, the bigger one moves less. Flyers pass through everything.
+static void SeparateGroundEnemies(EnemyPool& pool)
+{
+    for (int i = 0; i < MAX_ENEMIES; i++) {
+        Enemy& a = pool.enemies[i];
+        if (!a.active || ENEMY_TYPES[a.type].movement == Movement::FLY) continue;
+        for (int j = i + 1; j < MAX_ENEMIES; j++) {
+            Enemy& b = pool.enemies[j];
+            if (!b.active || ENEMY_TYPES[b.type].movement == Movement::FLY) continue;
+            float gap = b.position.x - a.position.x;
+            float overlap = ENEMY_GROUND_SPACING * (a.radius + b.radius) - fabsf(gap);
+            if (overlap <= 0.0f) continue;
+            float side = gap < 0.0f ? -1.0f : 1.0f; // same spot: the lower index goes left
+            float total = a.radius + b.radius;
+            a.position.x -= side * overlap * b.radius / total;
+            b.position.x += side * overlap * a.radius / total;
+        }
+    }
+}
+
 static void Shoot(EnemyPool& pool, Vector2 from, Vector2 to, float damage)
 {
     EnemyShot* slot = std::find_if(std::begin(pool.shots), std::end(pool.shots), [](const EnemyShot& s) { return !s.active; });
@@ -208,6 +228,7 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
         enemy.touching = CheckCollisionCircleRec(enemy.position, enemy.radius, hitbox);
         if (enemy.touching) player.TakeDamage(type.damage * damageScale * (enemy.rank == Rank::ELITE ? ELITE_DAMAGE : 1.0f));
     }
+    SeparateGroundEnemies(pool);
 
     for (EnemyShot& shot : pool.shots) {
         if (!shot.active) continue;

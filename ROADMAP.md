@@ -3,10 +3,9 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 19 est fusionné dans `main` (pull request #4, 3 décembre 2026). L'étape 20 est sur la branche `feedback-animations`, poussée, pas encore fusionnée. L'étape 21 (élites et boss) est sur la branche `bosses`, poussée, pas encore fusionnée. Prochaines étapes :
-1. Pull request de `feedback-animations` et `bosses` vers `main`.
-2. Rejouer les deux héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux (section B).
-3. Mobs au sol empilés.
+Tout le travail jusqu'à l'étape 21 est fusionné dans `main` (pull request #5, 4 décembre 2026). L'étape 22 (mobs au sol séparés), validée en jouant, est sur la branche `ground-spacing`, poussée, pas encore fusionnée. Prochaines étapes :
+1. Pull request de `ground-spacing` vers `main`.
+2. Rejouer les deux héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
 
@@ -80,7 +79,7 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [x] Animations des mobs : repos, attaque, coup reçu, mort (étape 20). Le champignon prend un élan de 0,5 s avant chaque spore
 - [x] Animations des mobs et chiffre de soin validés le 4 décembre 2026 (branche `feedback-animations`)
 - [ ] Vol de vie à 1,25 % (étape 20, à la demande) : sorts vérifiés en jeu, ils soignent au même taux, même lancés pendant une attaque automatique. Simulation : épéiste 6:27 / 10:18 / 20:12 de survie médiane contre 4:56 / 4:29 / 4:10 pour le mage ; aucune partie n'atteint 30 min grâce à la réduction finale. **À juger en jouant** : l'épéiste survit bien plus longtemps que le mage
-- [ ] Mobs au sol empilés au même endroit quand le joueur ne bouge pas
+- [x] Mobs au sol séparés (étape 22) : ils se poussent le long du sol, 80 % de la somme des rayons au minimum. Les volants se superposent toujours, comme voulu. Simulation : mage 4:51 / 4:25 / 4:02 (4:35 / 4:20 / 4:01 sans), épéiste 5:44 / 10:21 / 15:00+ (5:42 / 11:36 / 15:00+ sans), à 15 min de limite
 - [ ] Menus, sons, sauvegarde
 - [ ] Course avec Maj (animation seule aujourd'hui), animation de mort (ligne 24), coup reçu (ligne 23)
 - [ ] Séparer les ennemis entre eux, si leur nombre augmente : grille spatiale (voir les pistes du document technique)
@@ -90,7 +89,7 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [ ] Image isolée de 85 à 185 ms vers 30 s de jeu, cause inconnue : phase de dessin, avec ou sans ennemis, vue dès l'étape 3
 - [x] Utilité des sept améliorations remesurée avec compétences, vol de vie et critiques : de −13 % à +9 % de survie sans chacune
 - [ ] Ability Haste sort dispensable en simulation (+36 % sans elle), mais le robot lance ses compétences au hasard : à juger en jouant
-- [ ] Ennemis superposés quand le joueur est immobile
+- [x] Ennemis au sol superposés quand le joueur est immobile (étape 22) ; les volants se superposent encore
 - [ ] Pieds enfoncés de quelques pixels pendant une image à l'atterrissage
 - [ ] Gauche et droite ensemble : le joueur va à gauche
 - [ ] Le décor garde son défilement après un redémarrage
