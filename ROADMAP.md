@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 33 est fusionné dans `main` (pull request #17, 4 décembre 2026). L'étape 34 (mage renforcé, cadenas du HUD) est sur la branche `mage-first-spell`, à essayer en jouant. Prochaines étapes :
-1. Essayer le mage renforcé (Arcane Ray dès le début, 2 PV/s, 100 dégâts) et les cadenas du HUD, puis commit et pull request.
+Tout le travail jusqu'à l'étape 33 est fusionné dans `main` (pull request #17, 4 décembre 2026). L'étape 34 (mage renforcé, cadenas du HUD), validée, est sur la branche `mage-first-spell`, poussée. Prochaines étapes :
+1. Pull request de `mage-first-spell` vers `main`.
 2. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
