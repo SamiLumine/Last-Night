@@ -3,17 +3,27 @@
 #include <cmath>
 #include "raymath.h"
 
-// The monster sheets have 150 px frames with the body in the middle: the pivot puts the feet of walkers at the bottom of their circle
+static const float DEATH_FALL_SPEED = 400.0f; // pixels per second, a dead flyer drops to the ground
+static const float DEATH_FADE_TIME  = 0.2f;   // last seconds of the death, the body fades out
+
+// The monster sheets have 150 px frames with the body in the middle: the pivot puts the feet of walkers at the bottom of their circle.
+// Animations: move, idle, attack, hit, death. The mushroom throws at the 6th frame of its attack: 6 / 12 fps = SHOOTER_WINDUP.
 const EnemyType ENEMY_TYPES[ENEMY_TYPE_COUNT] = {
-    { "Bat", "assets/sprite-sheets/bat.png", 32.0f, 5, 12.0f, 2.0f, { 16.0f, 16.0f }, true, Movement::FLY,
+    { "Bat", "assets/sprite-sheets/bat.png", 32.0f,
+      { { 0, 5, 12.0f }, { 0, 5, 12.0f }, { 0, 5, 12.0f }, { 0, 5, 12.0f }, { 0, 5, 12.0f } }, 2.0f, { 16.0f, 16.0f }, true, Movement::FLY,
       BAT_RADIUS, BAT_HEALTH, BAT_DAMAGE, BAT_SPEED, BAT_XP, BAT_UNLOCK, BAT_WEIGHT },
-    { "Flying Eye", "assets/sprite-sheets/flying-eye.png", 150.0f, 8, 14.0f, 1.8f, { 76.0f, 76.0f }, false, Movement::FLY,
+    { "Flying Eye", "assets/sprite-sheets/flying-eye.png", 150.0f,
+      { { 0, 8, 14.0f }, { 0, 8, 14.0f }, { 1, 8, 14.0f }, { 2, 4, 16.0f }, { 3, 4, 8.0f } }, 1.8f, { 76.0f, 76.0f }, false, Movement::FLY,
       EYE_RADIUS, EYE_HEALTH, EYE_DAMAGE, EYE_SPEED, EYE_XP, EYE_UNLOCK, EYE_WEIGHT },
-    { "Skeleton", "assets/sprite-sheets/skeleton.png", 150.0f, 4, 6.0f, 2.2f, { 75.0f, 86.0f }, false, Movement::WALK,
+    { "Skeleton", "assets/sprite-sheets/skeleton.png", 150.0f,
+      { { 0, 4, 6.0f }, { 1, 4, 6.0f }, { 2, 8, 12.0f }, { 3, 4, 16.0f }, { 4, 4, 8.0f } }, 2.2f, { 75.0f, 86.0f }, false, Movement::WALK,
       SKELETON_RADIUS, SKELETON_HEALTH, SKELETON_DAMAGE, SKELETON_SPEED, SKELETON_XP, SKELETON_UNLOCK, SKELETON_WEIGHT },
-    { "Mushroom", "assets/sprite-sheets/mushroom.png", 150.0f, 8, 10.0f, 2.2f, { 75.0f, 89.0f }, false, Movement::SHOOT,
+    { "Mushroom", "assets/sprite-sheets/mushroom.png", 150.0f,
+      { { 0, 8, 10.0f }, { 1, 4, 6.0f }, { 2, 8, 12.0f }, { 3, 4, 16.0f }, { 4, 4, 8.0f } }, 2.2f, { 75.0f, 89.0f }, false, Movement::SHOOT,
       MUSHROOM_RADIUS, MUSHROOM_HEALTH, MUSHROOM_DAMAGE, MUSHROOM_SPEED, MUSHROOM_XP, MUSHROOM_UNLOCK, MUSHROOM_WEIGHT },
 };
+
+static float Duration(const EnemyAnimation& animation) { return animation.frameCount / animation.fps; }
 
 // Weighted draw among the types unlocked at this time of the run
 static int PickType(float runTime)
@@ -91,9 +101,19 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
     }
 
     for (Enemy& enemy : pool.enemies) {
-        if (!enemy.active) continue;
-
         const EnemyType& type = ENEMY_TYPES[enemy.type];
+
+        if (!enemy.active) {
+            if (enemy.dying <= 0.0f) continue;
+            // The body keeps its push and a flyer drops, nothing else
+            enemy.dying -= dt;
+            enemy.flash = std::max(0.0f, enemy.flash - dt);
+            enemy.position.x += enemy.knockback * dt;
+            enemy.knockback *= std::max(0.0f, 1.0f - KNOCKBACK_DAMPING * dt);
+            enemy.position.y = std::min(enemy.position.y + DEATH_FALL_SPEED * dt, GroundY(world, enemy));
+            continue;
+        }
+
         float speed = enemy.speed * (enemy.slow > 0.0f ? ENEMY_SLOW_FACTOR : 1.0f);
         Vector2 aim = Vector2Add(center, enemy.aimOffset);
 
@@ -111,10 +131,21 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
                 else if (distance > SHOOTER_RANGE_MAX) target = center.x + side * SHOOTER_RANGE_MIN;
                 else target = enemy.position.x;
 
+                // Throw: stands still, the spore leaves at SHOOTER_WINDUP toward where the player is then
+                const float throwTime = Duration(type.animations[(int)EnemyAnim::ATTACK]);
                 enemy.reload -= dt;
                 if (enemy.reload <= 0.0f && Vector2Distance(enemy.position, center) <= SHOOTER_FIRE_RANGE) {
-                    Shoot(pool, enemy.position, center, type.damage * damageScale);
+                    enemy.attack = throwTime;
+                    enemy.loaded = true;
                     enemy.reload = SHOOTER_RELOAD;
+                }
+                if (enemy.attack > 0.0f) {
+                    enemy.attack -= dt;
+                    target = enemy.position.x;
+                    if (enemy.loaded && throwTime - enemy.attack >= SHOOTER_WINDUP) {
+                        Shoot(pool, enemy.position, center, type.damage * damageScale);
+                        enemy.loaded = false;
+                    }
                 }
             }
             float before = enemy.position.x;
@@ -123,6 +154,7 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
         }
 
         enemy.flash = std::max(0.0f, enemy.flash - dt);
+        enemy.hurt = std::max(0.0f, enemy.hurt - dt);
         enemy.slow = std::max(0.0f, enemy.slow - dt);
         enemy.position.x += enemy.knockback * dt;
         enemy.knockback *= std::max(0.0f, 1.0f - KNOCKBACK_DAMPING * dt);
@@ -133,7 +165,8 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
             continue;
         }
 
-        if (CheckCollisionCircleRec(enemy.position, enemy.radius, hitbox)) player.TakeDamage(type.damage * damageScale);
+        enemy.touching = CheckCollisionCircleRec(enemy.position, enemy.radius, hitbox);
+        if (enemy.touching) player.TakeDamage(type.damage * damageScale);
     }
 
     for (EnemyShot& shot : pool.shots) {
@@ -157,14 +190,23 @@ void EnemiesDraw(const EnemyPool& pool, const Texture2D textures[ENEMY_TYPE_COUN
 {
     for (int i = 0; i < MAX_ENEMIES; i++) {
         const Enemy& enemy = pool.enemies[i];
-        if (!enemy.active) continue;
+        if (!enemy.active && enemy.dying <= 0.0f) continue;
 
         const EnemyType& type = ENEMY_TYPES[enemy.type];
 
-        // The index shifts the animation between enemies; a shooter standing still holds its first frame.
-        // shortcut: no attack, hit or death animation yet, the sheets have them (Attack.png, Take Hit.png, Death.png)
-        int frame = enemy.moving ? ((int)(animTime * type.animFps) + i) % type.frameCount : 0;
-        Rectangle src = { frame * type.frameSize, 0.0f, type.frameSize, type.frameSize };
+        // One-shot animations play from their start and hold their last frame; the others loop
+        EnemyAnim anim = enemy.moving ? EnemyAnim::MOVE : EnemyAnim::IDLE;
+        float elapsed = animTime;
+        bool loop = true;
+        if (!enemy.active)          { anim = EnemyAnim::DEATH;  elapsed = ENEMY_DEATH_TIME - enemy.dying; loop = false; }
+        else if (enemy.attack > 0.0f) { anim = EnemyAnim::ATTACK; elapsed = Duration(type.animations[(int)anim]) - enemy.attack; loop = false; }
+        else if (enemy.hurt > 0.0f) { anim = EnemyAnim::HIT;    elapsed = ENEMY_HURT_TIME - enemy.hurt; loop = false; }
+        else if (enemy.touching)    { anim = EnemyAnim::ATTACK; }
+
+        const EnemyAnimation& animation = type.animations[(int)anim];
+        int frame = (int)(elapsed * animation.fps);
+        frame = loop ? (frame + i) % animation.frameCount : std::min(frame, animation.frameCount - 1); // the index shifts loops between enemies
+        Rectangle src = { frame * type.frameSize, animation.row * type.frameSize, type.frameSize, type.frameSize };
         bool faceRight = targetX > enemy.position.x;
         if (faceRight == type.facesLeft) src.width = -src.width; // a negative width flips the frame
 
@@ -172,7 +214,8 @@ void EnemiesDraw(const EnemyPool& pool, const Texture2D textures[ENEMY_TYPE_COUN
         float pivotX = src.width < 0.0f ? type.frameSize - type.pivot.x : type.pivot.x;
         Rectangle dest = { enemy.position.x - pivotX * type.scale, enemy.position.y - type.pivot.y * type.scale, size, size };
 
-        Color tint = enemy.flash > 0.0f ? RED : enemy.slow > 0.0f ? SLOW_TINT : WHITE;
+        Color tint = enemy.flash > 0.0f ? RED : enemy.slow > 0.0f && enemy.active ? SLOW_TINT : WHITE;
+        if (!enemy.active) tint = Fade(tint, std::min(1.0f, enemy.dying / DEATH_FADE_TIME));
         DrawTexturePro(textures[enemy.type], src, dest, { 0.0f, 0.0f }, 0.0f, tint);
     }
 

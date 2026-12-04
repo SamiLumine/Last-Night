@@ -85,10 +85,12 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
     player.OnHit(damage); // the whole damage counts, overkill included
     enemy.health -= damage;
     enemy.flash = ENEMY_FLASH_TIME;
+    enemy.hurt = ENEMY_HURT_TIME;
     AddPopup(combat, enemy, damage, enemy.health <= 0.0f, crit);
 
     if (enemy.health <= 0.0f) {
         enemy.active = false;
+        enemy.dying = ENEMY_DEATH_TIME; // only drawn from now on
         DropGem(combat, enemy.position, ENEMY_TYPES[enemy.type].xp);
     }
     return crit;

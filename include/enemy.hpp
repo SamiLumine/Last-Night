@@ -7,13 +7,21 @@
 
 enum class Movement { FLY, WALK, SHOOT }; // SHOOT walks too, but keeps its distance
 
+enum class EnemyAnim { MOVE, IDLE, ATTACK, HIT, DEATH, COUNT };
+
+// Row of the sheet, frame count and speed. A missing animation reuses another row.
+struct EnemyAnimation {
+    int   row;
+    int   frameCount;
+    float fps;
+};
+
 // One row of the type table: look, behavior and stats at the start of a run
 struct EnemyType {
     const char* name;
-    const char* sprite;     // one row of animation frames
+    const char* sprite;     // one row per animation, in EnemyAnim order when present
     float   frameSize;      // square frames, in pixels of the sheet
-    int     frameCount;
-    float   animFps;
+    EnemyAnimation animations[(int)EnemyAnim::COUNT];
     float   scale;
     Vector2 pivot;          // pixel of the frame drawn at the enemy position
     bool    facesLeft;
@@ -41,6 +49,11 @@ struct Enemy {
     float   reduction; // share of the damage left after the armor that is blocked too, late enemies only
     float   knockback; // horizontal push, pixels per second
     float   flash;     // seconds of red tint left
+    float   hurt;      // seconds of hit animation left
+    float   dying;     // seconds of death animation left, once inactive
+    float   attack;    // seconds of throw animation left, shooters only
+    bool    loaded;    // the spore of the current throw has not left yet
+    bool    touching;  // in contact with the player, plays its attack
     float   slow;      // seconds left at reduced speed
     float   reload;    // seconds before the next shot, shooters only
     bool    moving;    // a shooter stands still between its two distances

@@ -23,7 +23,7 @@ constexpr float SWORDSMAN_GROWTH_HEALTH  = 3.0f;
 constexpr float SWORDSMAN_GROWTH_ARMOR   = 0.005f;
 constexpr float SWORDSMAN_GROWTH_DAMAGE  = 1.0f;
 constexpr float SWORDSMAN_GROWTH_CRIT    = 0.0f;
-constexpr float LIFE_STEAL        = 0.0066f; // share of every damage dealt healed back, spells included. Passive of the swordsman.
+constexpr float LIFE_STEAL        = 0.0125f; // share of every damage dealt healed back, spells included. Passive of the swordsman.
                                              // No cap: the final damage reduction of late enemies stops it from making runs endless
 // Wizard: quick and deadly, but fragile
 constexpr float WIZARD_MAX_HEALTH        = 70.0f;
@@ -63,6 +63,8 @@ constexpr float ENEMY_REDUCTION_HALF_TIME = 300.0f;
 constexpr float ENEMY_REDUCTION_MAX       = 0.95f;
 static_assert(ENEMY_REDUCTION_MAX >= 0.0f && ENEMY_REDUCTION_MAX < 1.0f && ENEMY_REDUCTION_HALF_TIME > 0.0f, "every hit must still deal damage");
 constexpr float ENEMY_FLASH_TIME       = 0.12f;   // seconds in red after a hit
+constexpr float ENEMY_HURT_TIME        = 0.25f;   // seconds of hit animation
+constexpr float ENEMY_DEATH_TIME       = 0.7f;    // seconds of death animation, the body then disappears
 constexpr float ENEMY_DESPAWN_DISTANCE = 1500.0f; // farther enemies are recycled
 
 // Enemy types, at the start of a run: health and contact damage then double with time.
@@ -102,6 +104,7 @@ constexpr float SHOOTER_RANGE_MIN   = 300.0f; // backs off when the player is cl
 constexpr float SHOOTER_RANGE_MAX   = 450.0f; // walks closer when the player is farther
 constexpr float SHOOTER_FIRE_RANGE  = 650.0f;
 constexpr float SHOOTER_RELOAD    = 3.5f;    // seconds between two spores
+constexpr float SHOOTER_WINDUP    = 0.5f;    // seconds of throw animation before the spore leaves, standing still
 constexpr int   MAX_ENEMY_SHOTS   = 48;
 constexpr float ENEMY_SHOT_SPEED  = 320.0f; // pixels per second, straight at where the player was
 constexpr float ENEMY_SHOT_RADIUS = 9.0f;
@@ -111,6 +114,7 @@ constexpr float ENEMY_RADIUS_MAX  = SKELETON_RADIUS;
 static_assert(BAT_UNLOCK == 0.0f, "the first type must be there from the start");
 static_assert(EYE_SPEED * (1.0f + ENEMY_SPEED_VARIATION) < SWORDSMAN_SPEED, "fleeing must stay possible");
 static_assert(SHOOTER_RANGE_MIN < SHOOTER_RANGE_MAX && SHOOTER_RANGE_MAX < SHOOTER_FIRE_RANGE, "a shooter must fire from where it stops");
+static_assert(SHOOTER_WINDUP > 0.0f && SHOOTER_WINDUP < SHOOTER_RELOAD, "a shooter must throw before its next reload");
 static_assert(MAX_ENEMY_SHOTS * SHOOTER_RELOAD > ENEMY_SHOT_LIFETIME * 20.0f, "the shot pool can run out with 20 shooters");
 
 // Spawner: enemies per second = START + GROWTH * time + ACCEL * time * time
@@ -157,6 +161,8 @@ constexpr float ABILITY_LEVEL_BONUS = 0.4f; // damage added by each ability leve
 // Damage numbers
 constexpr int   MAX_POPUPS        = 48;
 constexpr float POPUP_LIFETIME    = 0.7f;  // seconds
+constexpr float HEAL_NUMBER_TIME  = 1.0f;  // seconds the green life steal number stays after the last heal
+constexpr int   HEAL_NUMBER_FONT  = 24;
 constexpr float POPUP_MERGE_TIME  = 0.4f;  // hits on the same enemy within this delay add up
 constexpr float POPUP_RISE_SPEED  = 60.0f; // pixels per second
 constexpr int   POPUP_FONT_MIN    = 20;

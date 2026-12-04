@@ -27,6 +27,8 @@ void Player::Reset(const Character& c, Texture2D tex, Vector2 pos) {
     isGrounded = false;
     facingLeft = false;
     invulnTimer = 0.0f;
+    shownHeal = 0.0f;
+    healAge = HEAL_NUMBER_TIME;
     state = PlayerState::IDLE;
     SetAnimState(PlayerAnimState::IDLE);
 }
@@ -44,16 +46,21 @@ void Player::TakeDamage(float amount) {
     setStats(s);
 }
 
-void Player::Heal(float amount) {
+float Player::Heal(float amount) {
     Stats s = getStats();
+    float before = s.currentHealth;
     s.currentHealth = std::min(s.maxHealth, s.currentHealth + amount);
     setStats(s);
+    return s.currentHealth - before;
 }
 
 void Player::OnHit(float dealt) {
     switch (character.passive) {
         case Passive::LIFE_STEAL:
-            if (isAlive()) Heal(dealt * LIFE_STEAL); // a hit taken in the same frame can be lethal
+            if (!isAlive()) break; // a hit taken in the same frame can be lethal
+            if (healAge >= HEAL_NUMBER_TIME) shownHeal = 0.0f;
+            shownHeal += Heal(dealt * LIFE_STEAL);
+            if (shownHeal > 0.0f) healAge = 0.0f; // at full health nothing shows
             break;
         case Passive::ARCANE_BURST:
             break; // handled by the projectiles
@@ -103,6 +110,7 @@ void Player::LevelUp(Stats upgraded) {
 
 void Player::Update(const World& world, float dt) {
     invulnTimer = std::max(0.0f, invulnTimer - dt);
+    healAge += dt;
     actionTimer = std::max(0.0f, actionTimer - dt);
     dashTimer = std::max(0.0f, dashTimer - dt);
 
@@ -116,6 +124,8 @@ void Player::Update(const World& world, float dt) {
     UpdateAnimation(dt);
     UpdateMovement(world, dt);
 }
+
+static const Color HEAL_COLOR = { 110, 255, 110, 255 }; // light green, readable on the foliage
 
 void Player::Draw() {
     const SpriteSheet& sheet = *character.sprite;
@@ -147,6 +157,17 @@ void Player::Draw() {
             0.0f,
             WHITE
         );
+    }
+
+    // Life steal: one green number that adds up the heals and fades after the last one
+    if (shownHeal > 0.0f && healAge < HEAL_NUMBER_TIME) {
+        const char* text = shownHeal < 10.0f ? TextFormat("+%.1f", shownHeal) : TextFormat("+%.0f", shownHeal);
+        Rectangle box = getHitbox();
+        float alpha = 1.0f - healAge / HEAL_NUMBER_TIME;
+        int x = (int)(box.x + box.width / 2.0f) - MeasureText(text, HEAL_NUMBER_FONT) / 2;
+        int y = (int)box.y - HEAL_NUMBER_FONT - 8;
+        DrawText(text, x + 2, y + 2, HEAL_NUMBER_FONT, Fade(BLACK, alpha));
+        DrawText(text, x, y, HEAL_NUMBER_FONT, Fade(HEAL_COLOR, alpha));
     }
 
     // DEBUGGING SECTION //

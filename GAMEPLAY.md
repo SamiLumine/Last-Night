@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 19 (rééquilibrage après les nouveaux mobs).
+Dernière mise à jour : étape 20 (animations des mobs, soin visible).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -60,18 +60,18 @@ L'attaque de base est automatique, il n'y a pas de touche.
 
 | Personnage | Classe | Passif |
 |---|---|---|
-| Épéiste (Swordsman) | Mêlée | **Vol de vie** : chaque coup, compétences comprises, rend 0,66 % des dégâts infligés (`LIFE_STEAL`), sans plafond. Les dégâts comptent en entier, même au-delà des PV restants de l'ennemi : un sort ou un coup d'épée qui touche un groupe soigne pour chaque ennemi touché. **Armure** de départ : 20 % (`SWORDSMAN_ARMOR`). **Contreparties : invulnérabilité deux fois plus courte** après un coup (0,25 s) et **aucune régénération de vie**, même avec Vitality (`canRegen` dans `CHARACTERS`) : ses soins ne viennent que du vol de vie |
+| Épéiste (Swordsman) | Mêlée | **Vol de vie** : chaque coup, compétences comprises, rend 1,25 % des dégâts infligés (`LIFE_STEAL`), sans plafond. Les dégâts comptent en entier, même au-delà des PV restants de l'ennemi : un sort ou un coup d'épée qui touche un groupe soigne pour chaque ennemi touché. **Armure** de départ : 20 % (`SWORDSMAN_ARMOR`). **Contreparties : invulnérabilité deux fois plus courte** après un coup (0,25 s) et **aucune régénération de vie**, même avec Vitality (`canRegen` dans `CHARACTERS`) : ses soins ne viennent que du vol de vie |
 | Mage (Wizard) | Distance | **Arcane Burst** : un projectile critique explose et inflige 100 % des dégâts aux ennemis à moins de 110 px de sa cible (`ARCANE_BURST_DAMAGE`, `ARCANE_BURST_RADIUS`). Une explosion ne déclenche pas d'autre explosion |
 
 Le personnage se choisit au lancement (touche `1` ou `2`) et après un game over (touche `C`).
 
-Le passif est un badge à droite de la barre de vie ; sa description s'affiche quand la souris le survole.
+Le passif est un badge à droite de la barre de vie ; sa description s'affiche quand la souris le survole. **Le soin du vol de vie se voit** : un chiffre vert au-dessus de l'épéiste additionne les PV rendus et s'efface 1 s après le dernier soin (`HEAL_NUMBER_TIME`). Il ne compte que les PV réellement gagnés : à PV pleins, rien ne s'affiche.
 
-Le vol de vie grandit avec les dégâts, le nombre d'ennemis touchés et les compétences. Il n'a pas de plafond : en fin de partie, les niveaux s'enchaînent, les dégâts du joueur explosent, et le soin avec eux. Il compte les dégâts **après l'armure et la réduction des dégâts finaux des monstres** (voir [Mobs](#mobs)) : la réduction, qui monte lentement vers 95 % à partir de 5 min, l'éteint peu à peu entre 15 et 30 min. En simulation, aucune partie de l'épéiste n'atteint 30 min ; les 10 % les plus longues finissent vers 17 à 20 min (robot moyen et faible), contre 23 à 25 min sans la réduction. À 1 % sans réduction, c'était 11 / 66 / 93 %. Écartés : un soin proportionnel aux PV max (avec Vitality) et un plafond en PV par seconde.
+Le vol de vie grandit avec les dégâts, le nombre d'ennemis touchés et les compétences. Il n'a pas de plafond : en fin de partie, les niveaux s'enchaînent, les dégâts du joueur explosent, et le soin avec eux. Il compte les dégâts **après l'armure et la réduction des dégâts finaux des monstres** (voir [Mobs](#mobs)) : la réduction, qui monte lentement vers 95 % à partir de 5 min, l'éteint peu à peu entre 15 et 30 min. En simulation à 1,25 %, aucune partie de l'épéiste n'atteint 30 min ; les parties durent nettement plus longtemps qu'avec le mage : 2 / 31 / 73 % dépassent 15 min (robot bon / moyen / faible), et les 10 % les plus longues finissent vers 9, 20 et 24 min. Les sorts soignent au même taux que les attaques, même lancés pendant une attaque automatique (vérifié en jeu, soin journalisé coup par coup) : ils comptent peu parce qu'un sort fait, par ennemi touché, à peu près les dégâts d'une seconde d'attaques, et que les attaques automatiques s'arrêtent pendant le sort. Écartés : un soin proportionnel aux PV max (avec Vitality) et un plafond en PV par seconde.
 
 Chaque personnage a un passif unique.
 
-**Chaque héros a son profil de départ et sa croissance**, propres à lui et non à sa classe d'attaque : une future classe de mêlée pourra être fragile, une classe à distance solide. L'épéiste est **solide et posé** (plus de PV, armure) et devient plus robuste à chaque niveau ; le mage est **rapide et mortel, mais fragile** (moins de PV, plus de dégâts, de vitesse, d'esquive et de critique) et devient plus meurtrier. Les profils de départ s'affichent sur les cartes de sélection. Survie simulée (médiane, avec les quatre mobs) : épéiste 4:52 / 4:17 / 3:55, mage 4:55 / 4:34 / 4:03 (bon / moyen / faible). Le robot ne saute jamais par-dessus les spores : un joueur fait mieux, surtout avec le mage, plus fragile.
+**Chaque héros a son profil de départ et sa croissance**, propres à lui et non à sa classe d'attaque : une future classe de mêlée pourra être fragile, une classe à distance solide. L'épéiste est **solide et posé** (plus de PV, armure) et devient plus robuste à chaque niveau ; le mage est **rapide et mortel, mais fragile** (moins de PV, plus de dégâts, de vitesse, d'esquive et de critique) et devient plus meurtrier. Les profils de départ et la croissance par niveau s'affichent sur les cartes de sélection. Survie simulée (médiane, avec les quatre mobs) : épéiste 6:27 / 10:18 / 20:12, mage 4:55 / 4:34 / 4:03 (bon / moyen / faible). Le robot ne saute jamais par-dessus les spores : un joueur fait mieux, surtout avec le mage, plus fragile.
 
 ### Stats
 
@@ -335,7 +335,7 @@ Chaque apparition tire un type parmi ceux déjà arrivés, selon son poids (`*_U
 **Moveset**
 - **Poursuite aérienne** rapide, comme la chauve-souris : il rattrape un joueur qui s'arrête, meurt en un ou deux coups.
 
-**Apparition** : à partir de 1:00. **Sprite** : `flying-eye.png` (Flight), Monsters Creatures Fantasy, LuizMelo, CC0.
+**Apparition** : à partir de 1:00. **Sprite** : `flying-eye.png`, Monsters Creatures Fantasy, LuizMelo, CC0.
 
 ### Fiche : squelette (lent et résistant)
 
@@ -352,7 +352,7 @@ Chaque apparition tire un type parmi ceux déjà arrivés, selon son poids (`*_U
 **Moveset**
 - **Marche** vers le joueur, au sol. Se contourne en sautant ; bloque le passage quand ils sont plusieurs.
 
-**Apparition** : à partir de 2:00. **Sprite** : `skeleton.png` (Walk), Monsters Creatures Fantasy, LuizMelo, CC0.
+**Apparition** : à partir de 2:00. **Sprite** : `skeleton.png`, Monsters Creatures Fantasy, LuizMelo, CC0.
 
 Plus d'XP le rend trop rentable : avec 4 XP, jusqu'à 42 % des parties simulées de l'épéiste deviennent sans fin.
 
@@ -370,11 +370,22 @@ Plus d'XP le rend trop rentable : avec 4 XP, jusqu'à 42 % des parties simulées
 
 **Moveset**
 - **Garde ses distances** : marche au sol, recule quand le joueur est à moins de 300 px, se rapproche au-delà de 450 px, et s'arrête entre les deux (`SHOOTER_RANGE_MIN`, `SHOOTER_RANGE_MAX`).
-- **Spore** : toutes les 3,5 s (`SHOOTER_RELOAD`), si le joueur est à moins de 650 px (`SHOOTER_FIRE_RANGE`), lance une spore rouge droit vers la position du joueur, à 320 px/s (`ENEMY_SHOT_SPEED`). Elle disparaît au premier contact, au sol ou après 3 s. **Pour l'esquiver** : sauter, ou s'écarter de sa trajectoire. Les attaques du joueur ne la détruisent pas.
+- **Spore** : toutes les 3,5 s (`SHOOTER_RELOAD`), si le joueur est à moins de 650 px (`SHOOTER_FIRE_RANGE`), s'arrête et prend son élan : 0,5 s plus tard (`SHOOTER_WINDUP`), il lance une spore rouge droit vers la position du joueur à cet instant, à 320 px/s (`ENEMY_SHOT_SPEED`). Elle disparaît au premier contact, au sol ou après 3 s. **Pour l'esquiver** : sauter, ou s'écarter de sa trajectoire. Les attaques du joueur ne la détruisent pas.
 
-**Apparition** : à partir de 3:00. **Sprite** : `mushroom.png` (Run), Monsters Creatures Fantasy, LuizMelo, CC0.
+**Apparition** : à partir de 3:00. **Sprite** : `mushroom.png`, Monsters Creatures Fantasy, LuizMelo, CC0.
 
-Les mobs n'ont qu'une animation de déplacement : le pack contient aussi attaque, coup reçu et mort, pas encore utilisés.
+### Animations
+Les monstres du pack jouent cinq animations, la chauve-souris n'a que son vol :
+
+| Animation | Quand |
+|---|---|
+| Déplacement | En mouvement (vol, marche, course) |
+| Repos | Squelette ou champignon arrêté |
+| Attaque | Au contact du joueur ; lancer de spore pour le champignon (l'élan de 0,5 s, puis la fin du geste) |
+| Coup reçu | 0,25 s après chaque coup (`ENEMY_HURT_TIME`), en plus du flash rouge |
+| Mort | 0,7 s (`ENEMY_DEATH_TIME`) : le corps joue sa chute, s'efface, et un volant tombe au sol. Un corps ne gêne plus rien et ne compte plus comme ennemi |
+
+Les animations ne changent rien au jeu, sauf l'élan du champignon.
 
 ### Modèle pour un nouveau mob
 
@@ -432,7 +443,7 @@ Rien de cette liste n'est dans le jeu.
 - **Personnages** : d'autres personnages, chacun avec son passif.
 - **Joueur** : course avec Maj, animation de mort, nouveaux mouvements.
 - **Compétences** : beaucoup d'autres.
-- **Mobs** : mini-boss et boss ; animations d'attaque, de coup reçu et de mort.
+- **Mobs** : mini-boss et boss.
 - Menus, sons, sauvegarde.
 
 ## Tenir ce document à jour
@@ -466,3 +477,4 @@ Rien de cette liste n'est dans le jeu.
 | 17 | Sorts du mage : Arcane Ray (rayon), Fire Rain (zone ciblée), Frost Nova (ralentissement) ; une réserve de compétences par héros |
 | 18 | Trois nouveaux mobs : œil volant (rapide et fragile, 1:00), squelette (lent et résistant, au sol, 2:00), champignon (tireur de spores, 3:00) |
 | 19 | Rééquilibrage : vol de vie à 0,66 %, mage à 65 dégâts, champignon à 6 dégâts ; invulnérabilité propre à chaque héros (épéiste 0,25 s) ; réduction des dégâts finaux des monstres, vers 95 % à partir de 5 min, étalée sur 20 à 30 min |
+| 20 | Animations des mobs (repos, attaque, coup reçu, mort) ; élan de 0,5 s avant chaque spore ; chiffre vert du vol de vie ; croissance par niveau sur les cartes de sélection ; vol de vie à 1,25 % |
