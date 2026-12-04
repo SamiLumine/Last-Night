@@ -94,4 +94,4 @@ void DrawPassive(const Character& character);
 void DrawStatsPanel(const Character& character, const Stats& stats);
 
 // Character choice at launch. textures: one per character, in the order of CHARACTERS.
-void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT]);
+void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float best[CHARACTER_COUNT]); // best: seconds, 0 = none

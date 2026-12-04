@@ -24,7 +24,8 @@ Dernière mise à jour : étape 28 (le cimetière de nuit).
 - Une **run** commence avec 100 PV et 100 de mana, au niveau 1, sans ennemi ni compétence. Elle n'a pas de fin prévue, mais les ennemis se renforcent sans limite : le but est de tenir longtemps.
 - Le **chronomètre** tourne tant que la partie est en cours. Il s'arrête pendant tous les choix et au game over.
 - **Défaite** : les PV tombent à 0. Le temps survécu s'affiche, `R` relance une run.
-- **Rien n'est conservé** entre deux runs : niveau, stats, compétences, ennemis et cristaux repartent de zéro.
+- **Rien n'est conservé** entre deux runs : niveau, stats, compétences, ennemis et cristaux repartent de zéro. Seul le **meilleur temps** de chaque héros reste, même après avoir fermé le jeu.
+- **Meilleur temps** : enregistré à la mort, s'il bat le précédent (une run abandonnée par `R`, `C` ou `Q` depuis la pause ne compte pas). L'écran de choix l'affiche en doré sur la carte du héros ; le game over affiche « New record! » ou le record à battre. Il est gardé dans `records.txt`, à côté de l'exécutable : supprimer ce fichier remet les records à zéro.
 - Pendant un choix (amélioration, compétence, remplacement), **tout est figé** : joueur, ennemis, projectiles, cristaux, recharges, chronomètre.
 
 | État | Ce qui se passe | Sortie |
@@ -34,7 +35,7 @@ Dernière mise à jour : étape 28 (le cimetière de nuit).
 | Choix d'amélioration | Jeu figé, 3 propositions | Touche `1`, `2` ou `3` |
 | Choix de compétence | Jeu figé, 3 propositions, aux niveaux 10, 20, 30... | Touche `1`, `2` ou `3` |
 | Remplacement | Jeu figé, quand les 3 emplacements sont pris | `1` `2` `3` remplace, `4` revient au choix |
-| Game over | Jeu figé, temps affiché | `R` : même personnage ; `C` : sélection |
+| Game over | Jeu figé, temps et record affichés | `R` : même personnage ; `C` : sélection |
 
 Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qui l'emporte.
 
@@ -532,7 +533,7 @@ Rien de cette liste n'est dans le jeu.
 - **Personnages** : d'autres personnages, chacun avec son passif.
 - **Joueur** : nouveaux mouvements.
 - **Compétences** : beaucoup d'autres.
-- Réglage fin du volume, sauvegarde.
+- Réglage fin du volume, sauvegarde d'autre chose que le meilleur temps.
 
 ## Tenir ce document à jour
 
@@ -575,3 +576,4 @@ Rien de cette liste n'est dans le jeu.
 | 27 | Sons : treize effets rétro (attaques des trois héros, coups et morts, saut, ramassage, niveau, explosion, compétences, menus) et une musique chiptune en boucle pendant la partie |
 | 28 | Nouveau décor : cimetière de nuit en 4 couches de parallaxe, plus en accord avec les chauves-souris, squelettes et gobelins et avec la musique |
 | 29 | Pause (`Échap` : reprendre, recommencer, changer de héros, quitter) au lieu de fermer la fenêtre ; `M` coupe ou remet le son |
+| 30 | Meilleur temps de chaque héros, conservé entre les lancements : affiché sur l'écran de choix et au game over (« New record! ») |

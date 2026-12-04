@@ -1,6 +1,7 @@
 #pragma once
 
 #include "config.hpp"
+#include <cstdio>
 
 enum class RunPhase {
     SELECT,   // paused, waiting for the character choice
@@ -19,4 +20,13 @@ struct Run {
     int      choices[UPGRADE_CHOICES] = {}; // upgrades or abilities offered
     int      pendingAbility = 0;            // ability to put in the replaced slot
     int      taken[UPGRADE_COUNT] = {};     // times each upgrade was chosen
+    bool     record = false;                // the run beat the hero's best time
 };
+
+// mm:ss, or h:mm:ss past an hour
+inline void FormatTime(char* out, size_t size, float time)
+{
+    int seconds = (int)time;
+    if (seconds >= 3600) snprintf(out, size, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
+    else snprintf(out, size, "%02d:%02d", seconds / 60, seconds % 60);
+}
