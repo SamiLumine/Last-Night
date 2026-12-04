@@ -3,9 +3,9 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 21 est fusionné dans `main` (pull request #5, 4 décembre 2026). Tout le travail jusqu'à l'étape 22 est fusionné dans `main` (pull request #6, 4 décembre 2026). L'étape 23 (petites corrections), validée en jouant, est sur la branche `small-fixes`, poussée, pas encore fusionnée. Prochaines étapes :
-1. Pull request de `small-fixes` vers `main`.
-2. Rejouer les deux héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
+Tout le travail jusqu'à l'étape 23 est fusionné dans `main` (pull request #7, 4 décembre 2026). L'étape 24 (l'archère, le mage lanceur de sorts), validée en jouant, est sur la branche `archer`, poussée, pas encore fusionnée. Prochaines étapes :
+1. Pull request de `archer` vers `main`.
+2. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
 
@@ -29,7 +29,7 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [ ] Passifs liés aux critiques pour de futurs personnages (le tirage est centralisé dans `DamageEnemy`)
 
 ## B. Personnages
-- [x] Plusieurs personnages, choisis au lancement (touche `1` ou `2`) et après un game over (touche `C`)
+- [x] Plusieurs personnages, choisis au lancement (touche `1`, `2` ou `3`) et après un game over (touche `C`)
 - [x] Structure `Character` : nom, classe, passif, feuille de sprite, stats de départ (`src/character.cpp`)
 - [x] Feuilles de sprite décrites par des données (`SpriteSheet` : taille d'image, échelle, hitbox, table d'animations)
 - [x] Épéiste : **vol de vie** (voir étape 14 pour sa forme actuelle)
@@ -54,6 +54,8 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [x] Stats de départ propres à chaque héros (étape 15) : épéiste solide, mage rapide et mortel mais fragile. Une constante par stat et par héros (`SWORDSMAN_*`, `WIZARD_*`), profils affichés à la sélection. Une nouvelle classe = une ligne de `CHARACTERS` et son bloc de constantes
 - [ ] **À rejouer** : ressenti des deux profils
 - [x] Sorts propres au mage (étape 17) : Arcane Ray, Fire Rain, Frost Nova, plus le Dash commun
+- [x] Archère et mage lanceur de sorts (étape 24, à la demande) : le mage jouait surtout sur ses attaques automatiques, ce qui va mieux à un archer. L'archère reprend son profil (70 PV, 65 dégâts, 10 % de critique) et son explosion sur critique (**Explosive Arrows**), avec des critiques à 200 % ; sorts Piercing Arrow et Arrow Rain ; sprite [Huntress 2](https://luizmelo.itch.io/huntress-2) (CC0). Le mage prend **Arcane Mastery** : sorts ×3, 1,5 mana par orbe qui touche, et 90 PV, 80 dégâts pour compenser la perte de l'explosion. Simulation : mage 5:31 / 4:32 / 4:00, archère 5:42 / 4:57 / 4:21 (ancien mage 4:51 / 4:25 / 4:02). Le mana rendu ne change presque rien en simulation (3 au lieu de 1,5 : mêmes chiffres) : le robot n'a qu'un ou deux sorts avant de mourir, limités par leur recharge ; commencer avec un sort non plus
+- [ ] **À rejouer** : le mage est-il agréable sans sort avant le niveau 10 ? Piste : un premier sort dès le début pour lui
 - [ ] Style : le mage a des proportions plus réalistes que l'épéiste. Autres sprites CC0 du même auteur à garder en tête : [Huntress](https://luizmelo.itch.io/huntress), [Hero Knight](https://luizmelo.itch.io/hero-knight), [Martial Hero](https://luizmelo.itch.io/martial-hero), [Evil Wizard](https://luizmelo.itch.io/evil-wizard) (ennemi possible)
 
 ## C. Mana et compétences actives

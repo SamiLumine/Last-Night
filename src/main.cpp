@@ -76,6 +76,7 @@ int main()
 
     Texture2D characterTextures[CHARACTER_COUNT];
     for (int i = 0; i < CHARACTER_COUNT; i++) characterTextures[i] = LoadTexture(CHARACTERS[i].sprite->path);
+    Texture2D arrowTexture = LoadTexture("assets/sprite-sheets/arrow.png");
     Texture2D enemyTextures[ENEMY_TYPE_COUNT];
     for (int i = 0; i < ENEMY_TYPE_COUNT; i++) enemyTextures[i] = LoadTexture(ENEMY_TYPES[i].sprite);
 
@@ -192,7 +193,7 @@ int main()
         player.Draw();
         EnemiesDraw(enemies, enemyTextures, camera.target.x, run.time);
         AbilitiesDraw(abilities, player);
-        CombatDraw(combat);
+        CombatDraw(combat, arrowTexture);
 
         if (showDebug) DrawRectangleLinesEx(world.ground, 1.0f, BLUE);
         EndMode2D();
@@ -231,6 +232,7 @@ int main()
 
     for (Texture2D texture : characterTextures) UnloadTexture(texture);
     for (Texture2D texture : enemyTextures) UnloadTexture(texture);
+    UnloadTexture(arrowTexture);
     BackgroundUnload(layers, LAYER_COUNT);
 
     CloseWindow();

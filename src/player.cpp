@@ -62,8 +62,9 @@ void Player::OnHit(float dealt) {
             shownHeal += Heal(dealt * LIFE_STEAL);
             if (shownHeal > 0.0f) healAge = 0.0f; // at full health nothing shows
             break;
-        case Passive::ARCANE_BURST:
-            break; // handled by the projectiles
+        case Passive::EXPLOSIVE_ARROWS:
+        case Passive::ARCANE_MASTERY:
+            break; // handled by the projectiles and the abilities
     }
 }
 
@@ -83,6 +84,12 @@ void Player::Dash(float speed, float duration) {
 
 void Player::MakeInvulnerable(float duration) {
     invulnTimer = std::max(invulnTimer, duration);
+}
+
+void Player::RestoreMana(float amount) {
+    Stats s = getStats();
+    s.currentMana = std::min(s.maxMana, s.currentMana + amount);
+    setStats(s);
 }
 
 void Player::SpendMana(float amount) {

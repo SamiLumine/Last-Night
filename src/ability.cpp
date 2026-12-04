@@ -37,24 +37,30 @@ enum class AbilityIcon {
     SHOCKWAVE,
     BEAM,
     FIRE_RAIN,
-    FROST_NOVA
+    FROST_NOVA,
+    PIERCING_ARROW,
+    ARROW_RAIN
 };
 
 static const AbilityIcon ICONS[] = { AbilityIcon::DASH, AbilityIcon::WHIRLWIND, AbilityIcon::FLURRY, AbilityIcon::SHOCKWAVE,
-                                     AbilityIcon::BEAM, AbilityIcon::FIRE_RAIN, AbilityIcon::FROST_NOVA };
+                                     AbilityIcon::BEAM, AbilityIcon::FIRE_RAIN, AbilityIcon::FROST_NOVA,
+                                     AbilityIcon::PIERCING_ARROW, AbilityIcon::ARROW_RAIN };
 
 static constexpr unsigned SWORDSMAN = HeroBit(Hero::SWORDSMAN);
 static constexpr unsigned WIZARD = HeroBit(Hero::WIZARD);
+static constexpr unsigned ARCHER = HeroBit(Hero::ARCHER);
 
 // name, description, heroes, shape, animation, color, mana, cooldown, duration, tick, radius, damage, knockback, slow, dash speed, invulnerable
 static constexpr Ability ABILITIES[] = {
-    { "Dash",        "Rush forward, untouchable",         SWORDSMAN | WIZARD, AbilityShape::AROUND, PlayerAnimState::DASH,    SKYBLUE,                 20.0f, 4.0f,  0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  0.0f, 1100.0f, true  },
+    { "Dash",        "Rush forward, untouchable",         SWORDSMAN | WIZARD | ARCHER, AbilityShape::AROUND, PlayerAnimState::DASH,    SKYBLUE,                 20.0f, 4.0f,  0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  0.0f, 1100.0f, true  },
     { "Whirlwind",   "One heavy blow all around",         SWORDSMAN,          AbilityShape::AROUND, PlayerAnimState::ATTACK2, ORANGE,                  30.0f, 5.0f,  0.35f, 1.00f, 210.0f, 2.0f, 700.0f,  0.0f, 0.0f,    false },
     { "Flurry",      "A storm of blows",                  SWORDSMAN,          AbilityShape::AROUND, PlayerAnimState::ATTACK3, GOLD,                    40.0f, 8.0f,  1.00f, 0.16f, 160.0f, 0.8f, 150.0f,  0.0f, 0.0f,    false },
     { "Shockwave",   "Pushes everything far away",        SWORDSMAN,          AbilityShape::AROUND, PlayerAnimState::LANDING, VIOLET,                  30.0f, 10.0f, 0.40f, 1.00f, 340.0f, 0.7f, 2200.0f, 0.0f, 0.0f,    true  },
     { "Arcane Ray",  "A ray through every enemy in line", WIZARD,             AbilityShape::BEAM,   PlayerAnimState::ATTACK3, Color{ 230, 90, 255, 255 },  30.0f, 6.0f,  0.60f, 0.20f, 700.0f, 1.2f, 150.0f,  0.0f, 0.0f,    false },
     { "Fire Rain",   "Burns the nearest crowd",           WIZARD,             AbilityShape::TARGET, PlayerAnimState::ATTACK2, Color{ 255, 100, 40, 255 },  40.0f, 9.0f,  1.50f, 0.30f, 150.0f, 0.9f, 0.0f,    0.0f, 0.0f,    false },
     { "Frost Nova",  "Pushes back and slows all around",  WIZARD,             AbilityShape::AROUND, PlayerAnimState::LANDING, Color{ 140, 200, 255, 255 }, 30.0f, 10.0f, 0.40f, 1.00f, 280.0f, 0.6f, 900.0f,  3.0f, 0.0f,    false },
+    { "Piercing Arrow", "Pierces every enemy in line",         ARCHER,  AbilityShape::BEAM,   PlayerAnimState::ATTACK2, Color{ 190, 230, 110, 255 }, 25.0f, 5.0f,  0.30f, 1.00f, 900.0f, 3.0f, 300.0f,  0.0f, 0.0f,    false },
+    { "Arrow Rain",  "Arrows over the nearest crowd",     ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK3, Color{ 235, 200, 120, 255 }, 40.0f, 9.0f,  1.50f, 0.25f, 170.0f, 0.8f, 0.0f,    0.0f, 0.0f,    false },
 };
 static const int ABILITY_COUNT = (int)std::size(ABILITIES);
 static_assert(std::size(ICONS) == std::size(ABILITIES), "one icon per ability");
@@ -65,7 +71,8 @@ static constexpr int CountAbilities(unsigned hero)
     for (const Ability& ability : ABILITIES) count += (ability.heroes & hero) != 0;
     return count;
 }
-static_assert(CountAbilities(SWORDSMAN) >= UPGRADE_CHOICES && CountAbilities(WIZARD) >= UPGRADE_CHOICES, "not enough abilities to choose from");
+static_assert(CountAbilities(SWORDSMAN) >= UPGRADE_CHOICES && CountAbilities(WIZARD) >= UPGRADE_CHOICES && CountAbilities(ARCHER) >= UPGRADE_CHOICES,
+              "not enough abilities to choose from");
 
 // Physical keys: A, Z and E on an AZERTY keyboard
 static const int  SLOT_KEYS[ABILITY_SLOTS]   = { KEY_Q, KEY_W, KEY_E };
@@ -111,6 +118,19 @@ static void DrawAbilityIcon(int ability, Vector2 center, float size, bool enable
                 float y = i == 1 ? 0.15f : 0.30f;
                 DrawLineEx(at(x + 0.10f, y), at(x, y + 0.45f), size * 0.06f, color);
                 DrawCircleV(at(x, y + 0.50f), size * 0.09f, color);
+            }
+            break;
+        case AbilityIcon::PIERCING_ARROW:
+            DrawLineEx(at(0.12f, 0.88f), at(0.80f, 0.20f), size * 0.07f, color);
+            DrawTriangle(at(0.92f, 0.08f), at(0.62f, 0.22f), at(0.78f, 0.38f), color);
+            DrawLineEx(at(0.10f, 0.74f), at(0.26f, 0.90f), size * 0.07f, color); // fletching
+            break;
+        case AbilityIcon::ARROW_RAIN:
+            for (int i = 0; i < 3; i++) {
+                float x = 0.22f + 0.28f * i;
+                float y = i == 1 ? 0.10f : 0.25f;
+                DrawLineEx(at(x, y), at(x, y + 0.45f), size * 0.06f, color);
+                DrawTriangle(at(x, y + 0.62f), at(x + 0.09f, y + 0.45f), at(x - 0.09f, y + 0.45f), color);
             }
             break;
         case AbilityIcon::FROST_NOVA:
@@ -211,6 +231,7 @@ void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, P
         Vector2 playerCenter = Center(player);
         Vector2 center = ability.shape == AbilityShape::TARGET ? abilities.target : playerCenter; // pushed away from it
         float damage = player.getStats().attackDamage * ability.damage * (1.0f + ABILITY_LEVEL_BONUS * (abilities.castingLevel - 1));
+        if (player.getCharacter().passive == Passive::ARCANE_MASTERY) damage *= ARCANE_MASTERY_SPELLS;
 
         for (Enemy& enemy : enemies.enemies) {
             if (!enemy.active || !InArea(abilities, ability, playerCenter, enemy.position, enemy.radius)) continue;

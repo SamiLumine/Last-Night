@@ -55,6 +55,7 @@ public:
     void Dash(float speed, float duration);
     void MakeInvulnerable(float duration);
     void SpendMana(float amount);
+    void RestoreMana(float amount);
     inline bool isFacingLeft() const { return facingLeft; }
     inline AttackClass getAttackClass() const { return character.attackClass; }
     inline const Character& getCharacter() const { return character; }
