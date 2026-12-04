@@ -260,8 +260,8 @@ int main()
         else if (run.phase == RunPhase::PLAYING) {
             float before = run.time;
             run.time += dt;
-            if (before < MUSIC_LEVEL2_TIME && run.time >= MUSIC_LEVEL2_TIME) MusicStart(Track::LEVEL2);
-            if (before < MUSIC_LEVEL3_TIME && run.time >= MUSIC_LEVEL3_TIME) MusicStart(Track::LEVEL3);
+            if (before < MUSIC_LEVEL2_TIME && run.time >= MUSIC_LEVEL2_TIME) MusicCrossfade(Track::LEVEL2);
+            if (before < MUSIC_LEVEL3_TIME && run.time >= MUSIC_LEVEL3_TIME) MusicCrossfade(Track::LEVEL3);
 
             player.Update(world, dt);
 

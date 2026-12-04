@@ -34,5 +34,6 @@ enum class Track {
 };
 
 void MusicStart(Track track); // from the beginning, stopping the current track
+void MusicCrossfade(Track track); // from the beginning, while the current track fades out
 void MusicPause(bool paused); // keeps the position
 void MusicUpdate(); // every frame: refills the stream
