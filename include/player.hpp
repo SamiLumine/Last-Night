@@ -32,6 +32,8 @@ private:
     float           actionDuration = 0.0f;
     float           dashTimer = 0.0f;
     float           dashSpeed = 0.0f;
+    float           sprintTimer = 0.0f;    // seconds of sprint left
+    float           sprintCooldown = 0.0f; // seconds before the next sprint
     float           invulnTimer = 0.0f; // seconds of invulnerability left
     float           shownHeal = 0.0f;   // life steal healed since the green number appeared
     float           healAge = 0.0f;     // seconds since the last heal of that number
@@ -67,7 +69,13 @@ public:
     inline bool CanLevelUp() const { return xp >= XpForNextLevel(); }
     void LevelUp(Stats upgraded);
 
+    float SprintCooldownTotal() const; // shorter as the speed grows
+    inline float getSprintCooldown() const { return sprintCooldown; }
+    inline bool isSprinting() const { return sprintTimer > 0.0f; }
+
     void Update(const World& world, float dt) override;
+    // After death: plays the death animation and lets the body fall, nothing else
+    void AnimateDeath(const World& world, float dt);
     void Draw() override;
 
 private:

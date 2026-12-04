@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 24 (l'archère, le mage lanceur de sorts).
+Dernière mise à jour : étape 25 (le sprint, l'animation de mort).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -45,11 +45,11 @@ Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qu
 | `Espace` | Sauter (au sol uniquement) |
 | `1` `2` `3` | Choisir le personnage (écran de sélection), une amélioration, une compétence, ou l'emplacement à remplacer (touches du haut du clavier) |
 | `4` | Revenir au choix de compétence, depuis le remplacement |
-| `C` | Changer de personnage, après un game over |
+| `C` | Changer de personnage, après un game over (une fois l'animation de mort finie) |
 | `TAB` (maintenue) | Afficher le panneau de stats |
 | `A` `Z` `E` | Lancer la compétence de l'emplacement 1, 2 ou 3 (positions physiques d'un clavier AZERTY) |
-| `R` | Recommencer, après un game over |
-| `Maj gauche` | Animation de course seulement, sans effet sur la vitesse pour l'instant |
+| `R` | Recommencer, après un game over (une fois l'animation de mort finie) |
+| `Maj gauche` | Sprint, voir [Moveset actuel](#moveset-actuel) |
 | `F1` | Afficher ou masquer les repères de débogage |
 | `Échap` | Quitter |
 
@@ -125,6 +125,8 @@ Les soins viennent de l'amélioration Vitality (sauf pour l'épéiste) et du vol
 |---|---|
 | Marche | Vitesse identique au sol et en l'air. Gauche + droite : s'annulent. |
 | Saut | Impulsion de 800 px/s, gravité 2000 px/s². Hauteur ≈ 153 px, durée ≈ 0,78 s. Pas de double saut. |
+| Sprint (`Maj gauche`) | Commun aux trois héros, sans mana. Vitesse ×1,6 pendant 1,5 s (`SPRINT_SPEED`, `SPRINT_TIME`), animation de course. Recharge de 8 s (`SPRINT_COOLDOWN`), qui démarre à l'appui : 0,6 s de moins par niveau d'Agility (0,04 s par px/s de vitesse gagnée, `SPRINT_COOLDOWN_PER_SPEED`), au minimum 3 s (`SPRINT_COOLDOWN_MIN`), atteint à la 9ᵉ Agility. Ability Haste ne la réduit pas. Se cumule avec le Dash, qui impose sa propre vitesse. |
+| Mort | À 0 PV, le héros joue son animation de mort en 1,2 s (`PLAYER_DEATH_TIME`) puis reste sur la dernière image ; l'épéiste se dissout. Le corps tombe s'il était en l'air mais ne glisse plus. Le jeu se fige, l'écran s'assombrit peu à peu, puis le texte du game over apparaît. `R` et `C` sont ignorés avant. |
 | Coup d'épée automatique | Voir [Attaque](#attaque). |
 | Compétences | Voir [Compétences actives](#compétences-actives). |
 
@@ -152,9 +154,8 @@ Ces animations existent déjà et peuvent servir à de futures mécaniques :
 | 18 | Fin d'attaque 1 (l'attaque 1, ligne 17, est le coup d'épée actuel) | 4 |
 | 20 / 22 | Fins des attaques 2 et 3 | 4 / 6 |
 | 23 | Coup reçu | 6 |
-| 24 | Mort | 23 |
 
-Déjà utilisées : ligne 17 (coup d'épée), 5 (Dash), 8 (Shockwave), 19 (Whirlwind), 21 (Flurry).
+Déjà utilisées : ligne 17 (coup d'épée), 5 (Dash), 8 (Shockwave), 19 (Whirlwind), 21 (Flurry), 24 (mort).
 
 ## Attaque
 
@@ -268,7 +269,7 @@ L'XP en trop est conservée. Si elle suffit pour plusieurs niveaux, les choix s'
 |---|---|---|---|
 | Strength | +25 % de dégâts (+10) | `UPGRADE_DAMAGE` | Aucune |
 | Attack Haste | Vitesse d'attaque ÷ 0,91, soit environ +10 % | `UPGRADE_ATTACK_FACTOR` | 10 coups/s, atteint à la 11ᵉ |
-| Agility | +5 % de vitesse, +20 points d'esquive | `UPGRADE_SPEED`, `UPGRADE_DODGE` | Esquive 80 % (`DODGE_MAX`), vitesse sans limite |
+| Agility | +5 % de vitesse, +20 points d'esquive, recharge du sprint −0,6 s | `UPGRADE_SPEED`, `UPGRADE_DODGE` | Esquive 80 % (`DODGE_MAX`), vitesse sans limite, recharge du sprint 3 s |
 | Vitality | +25 PV max (et soigne 25 PV), +0,4 PV/s (sans effet pour l’épéiste, qui ne régénère pas) | `UPGRADE_MAX_HEALTH`, `UPGRADE_REGEN` | Aucune |
 | Wisdom | +30 % d'XP, +50 px de ramassage | `UPGRADE_XP_GAIN`, `UPGRADE_PICKUP_RADIUS` | Aucune |
 | Ability Haste | Recharge × 0,88, soit environ +14 % de vitesse, +1,5 mana/s | `UPGRADE_COOLDOWN`, `UPGRADE_MANA_REGEN` | Recharge × 0,4 (`COOLDOWN_MIN`) |
@@ -487,7 +488,7 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 ## Monde et affichage
 
 - Sol plat et infini, caméra centrée sur le joueur horizontalement, décor à 7 couches en parallaxe.
-- **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements : icône de la compétence (grise si le mana manque), niveau, recharge qui se vide. **En haut au centre** : chronomètre (mm:ss, puis h:mm:ss après une heure).
+- **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements : icône de la compétence (grise si le mana manque), niveau, recharge qui se vide. À leur gauche, toujours affiché : la case du sprint (`Shift`, flèche blanche, dorée pendant le sprint, grise et voilée pendant la recharge). **En haut au centre** : chronomètre (mm:ss, puis h:mm:ss après une heure).
 - **Dégâts** : un nombre s'envole de chaque ennemi touché. Les coups rapprochés (0,4 s) sur un même ennemi s'additionnent et le nombre grossit. **Seul le critique a une couleur** (orange, avec « ! ») ; un coup qui tue est un peu plus gros. 48 nombres au maximum, les plus anciens cèdent leur place (`MAX_POPUPS`, `POPUP_*`). Avant l'étape 11, l'orange signalait 3 coups fusionnés et le doré un coup fatal, ce qui ressemblait à des critiques.
 - **Panneau de stats** : toutes les stats et la valeur du passif, en colonne à droite. Affiché pendant les choix (niveau, compétence, remplacement), sinon en maintenant `TAB`.
 - **Ennemi touché** : teinté en rouge pendant 0,12 s (`ENEMY_FLASH_TIME`).
@@ -500,7 +501,7 @@ Rien de cette liste n'est dans le jeu.
 
 - **Équilibrage** : remesurer l'utilité de chaque amélioration avec les compétences.
 - **Personnages** : d'autres personnages, chacun avec son passif.
-- **Joueur** : course avec Maj, animation de mort, nouveaux mouvements.
+- **Joueur** : nouveaux mouvements.
 - **Compétences** : beaucoup d'autres.
 - Menus, sons, sauvegarde.
 
@@ -540,3 +541,4 @@ Rien de cette liste n'est dans le jeu.
 | 22 | Les mobs au sol se poussent entre eux et forment une file au lieu de s'empiler |
 | 23 | Corrections : gauche et droite ensemble s'annulent, pieds jamais dans le sol à l'atterrissage, décor remis à zéro au redémarrage, repères de débogage sur `F1`, chronomètre avec les heures |
 | 24 | Nouvelle héroïne, l'archère : flèches, critiques à 200 %, passif Explosive Arrows (repris du mage), sorts Piercing Arrow et Arrow Rain. Le mage devient lanceur de sorts : passif Arcane Mastery (sorts ×3, mana rendu par ses orbes), 90 PV, 80 dégâts |
+| 25 | Sprint sur `Maj gauche` pour tous les héros (×1,6 pendant 1,5 s, recharge de 8 s réduite par Agility, 3 s au minimum) et sa case dans le HUD ; animation de mort jouée avant l'écran de game over |

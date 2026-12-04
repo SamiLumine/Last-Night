@@ -35,6 +35,29 @@ static void DrawHealthBar(const Stats& stats)
     DrawText(TextFormat("%.0f / %.0f", stats.currentHealth, stats.maxHealth), 30, 24, 20, WHITE);
 }
 
+// Same size and row as the ability slots, just left of them
+static void DrawSprintHud(const Player& player)
+{
+    const float size = 64.0f;
+    const float slots = ABILITY_SLOTS * size + (ABILITY_SLOTS - 1) * 10.0f;
+    const Rectangle box = { (GetScreenWidth() - slots) / 2.0f - 20.0f - size, GetScreenHeight() - size - 14.0f, size, size };
+    const bool ready = player.getSprintCooldown() <= 0.0f;
+    const Color color = player.isSprinting() ? GOLD : (ready ? WHITE : GRAY);
+
+    DrawRectangleRec(box, Fade(BLACK, 0.6f));
+    for (int i = 0; i < 3; i++) { // speed lines
+        float y = box.y + 20.0f + i * 10.0f;
+        DrawLineEx({ box.x + 12.0f + i * 4.0f, y }, { box.x + 44.0f, y }, 3.0f, color);
+    }
+    DrawTriangle({ box.x + 44.0f, box.y + 14.0f }, { box.x + 44.0f, box.y + 46.0f }, { box.x + 56.0f, box.y + 30.0f }, color);
+    DrawText("Sprint", (int)(box.x + (size - MeasureText("Sprint", 10)) / 2.0f), (int)box.y + 51, 10, WHITE);
+
+    float ratio = player.getSprintCooldown() / player.SprintCooldownTotal();
+    DrawRectangleRec({ box.x, box.y, size, size * std::min(1.0f, ratio) }, Fade(BLACK, 0.7f));
+    DrawRectangleLinesEx(box, 2.0f, WHITE);
+    DrawText("Shift", (int)box.x + 4, (int)box.y + 2, 12, GOLD);
+}
+
 static void DrawXpBar(const Player& player)
 {
     const Rectangle frame = { 20.0f, 54.0f, 300.0f, 14.0f };
@@ -93,10 +116,11 @@ int main()
         float dt = std::min(GetFrameTime(), MAX_DT);
 
         if (IsKeyPressed(KEY_F1)) showDebug = !showDebug;
-        if (run.phase == RunPhase::GAME_OVER && IsKeyPressed(KEY_C)) run.phase = RunPhase::SELECT;
+        bool deathShown = run.phase == RunPhase::GAME_OVER && run.deathTime >= PLAYER_DEATH_TIME;
+        if (deathShown && IsKeyPressed(KEY_C)) run.phase = RunPhase::SELECT;
 
         int start = -1; // character of the run to start
-        if (run.phase == RunPhase::GAME_OVER && IsKeyPressed(KEY_R)) start = chosen;
+        if (deathShown && IsKeyPressed(KEY_R)) start = chosen;
         if (run.phase == RunPhase::SELECT) {
             for (int i = 0; i < CHARACTER_COUNT; i++) {
                 if (IsKeyPressed(KEY_ONE + i)) start = i;
@@ -174,6 +198,10 @@ int main()
                 Resume(run, player, abilities);
             }
         }
+        else if (run.phase == RunPhase::GAME_OVER) {
+            run.deathTime += dt;
+            player.AnimateDeath(world, dt);
+        }
 
         BeginDrawing();
         ClearBackground(RAYWHITE);
@@ -203,6 +231,7 @@ int main()
         DrawPassive(player.getCharacter());
         DrawTakenUpgrades(run);
         AbilitiesDrawHud(abilities, player.getStats());
+        DrawSprintHud(player);
         DrawBossHud(enemies);
 
         int seconds = (int)run.time;
@@ -221,10 +250,14 @@ int main()
         if (choosing || (run.phase == RunPhase::PLAYING && IsKeyDown(KEY_TAB))) DrawStatsPanel(player.getCharacter(), player.getStats());
 
         if (run.phase == RunPhase::GAME_OVER) {
-            DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
-            DrawTextCentered("GAME OVER", 260, 80, RED);
-            DrawTextCentered(TextFormat("Survived %s", clock), 360, 40, WHITE);
-            DrawTextCentered("Press R to restart, C to change hero", 430, 30, WHITE);
+            // The screen darkens while the hero falls, the text comes once the body lies still
+            float shown = std::min(1.0f, run.deathTime / PLAYER_DEATH_TIME);
+            DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f * shown));
+            if (shown >= 1.0f) {
+                DrawTextCentered("GAME OVER", 260, 80, RED);
+                DrawTextCentered(TextFormat("Survived %s", clock), 360, 40, WHITE);
+                DrawTextCentered("Press R to restart, C to change hero", 430, 30, WHITE);
+            }
         }
 
         EndDrawing();

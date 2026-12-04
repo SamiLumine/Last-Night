@@ -14,6 +14,7 @@ enum class RunPhase {
 struct Run {
     RunPhase phase = RunPhase::SELECT;
     float    time  = 0.0f; // seconds survived
+    float    deathTime = 0.0f; // seconds since the hero died
     int      choices[UPGRADE_CHOICES] = {}; // upgrades or abilities offered
     int      pendingAbility = 0;            // ability to put in the replaced slot
     int      taken[UPGRADE_COUNT] = {};     // times each upgrade was chosen

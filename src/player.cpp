@@ -23,6 +23,8 @@ void Player::Reset(const Character& c, Texture2D tex, Vector2 pos) {
     xp = 0.0f;
     actionTimer = 0.0f;
     dashTimer = 0.0f;
+    sprintTimer = 0.0f;
+    sprintCooldown = 0.0f;
     level = 1;
     isGrounded = false;
     facingLeft = false;
@@ -120,6 +122,13 @@ void Player::Update(const World& world, float dt) {
     healAge += dt;
     actionTimer = std::max(0.0f, actionTimer - dt);
     dashTimer = std::max(0.0f, dashTimer - dt);
+    sprintTimer = std::max(0.0f, sprintTimer - dt);
+    sprintCooldown = std::max(0.0f, sprintCooldown - dt);
+
+    if (IsKeyPressed(KEY_LEFT_SHIFT) && sprintCooldown <= 0.0f) {
+        sprintTimer = SPRINT_TIME;
+        sprintCooldown = SprintCooldownTotal();
+    }
 
     if (character.canRegen) Heal(getStats().regen * dt);
 
@@ -127,6 +136,18 @@ void Player::Update(const World& world, float dt) {
     s.currentMana = std::min(s.maxMana, s.currentMana + s.manaRegen * dt);
     setStats(s);
 
+    UpdateState();
+    UpdateAnimation(dt);
+    UpdateMovement(world, dt);
+}
+
+float Player::SprintCooldownTotal() const {
+    float gained = std::max(0.0f, getStats().speed - character.base.speed);
+    return std::max(SPRINT_COOLDOWN_MIN, SPRINT_COOLDOWN - SPRINT_COOLDOWN_PER_SPEED * gained);
+}
+
+void Player::AnimateDeath(const World& world, float dt) {
+    sprintTimer = 0.0f;
     UpdateState();
     UpdateAnimation(dt);
     UpdateMovement(world, dt);
@@ -188,15 +209,16 @@ void Player::UpdateAnimation(float dt) {
 
     frameTime += dt;
 
-    // The whole action fits in its duration
-    const float frameDuration = actionTimer > 0.0f ? actionDuration / anim.frameCount : 0.1f;
+    // The whole action, or the death, fits in its duration
+    const bool dead = animState == PlayerAnimState::DEAD;
+    const float frameDuration = dead ? PLAYER_DEATH_TIME / anim.frameCount : actionTimer > 0.0f ? actionDuration / anim.frameCount : 0.1f;
 
     if (frameTime >= frameDuration) {
         frameTime -= frameDuration;
         currentFrame++;
 
         if (currentFrame >= anim.frameCount) {
-            currentFrame = 0;
+            currentFrame = dead ? anim.frameCount - 1 : 0; // the body stays down
         }
     }
 }
@@ -211,7 +233,7 @@ void Player::SetAnimState(PlayerAnimState newAnimState) {
 
 void Player::UpdateState() {
     bool moving = IsKeyDown(KEY_RIGHT) != IsKeyDown(KEY_LEFT);
-    bool running = IsKeyDown(KEY_LEFT_SHIFT);
+    bool running = sprintTimer > 0.0f;
     bool jumping = IsKeyPressed(KEY_SPACE);
 
     if (!isAlive()) {
@@ -255,16 +277,17 @@ void Player::UpdateState() {
 
 void Player::UpdateMovement(const World& world, float dt) {
     Vector2 vel = getVelocity();
-    // Both arrows cancel out
-    vel.x = (float)(IsKeyDown(KEY_RIGHT) - IsKeyDown(KEY_LEFT)) * getStats().speed;
+    // Both arrows cancel out. A dead body only falls.
+    float speed = getStats().speed * (sprintTimer > 0.0f ? SPRINT_SPEED : 1.0f);
+    vel.x = isAlive() ? (float)(IsKeyDown(KEY_RIGHT) - IsKeyDown(KEY_LEFT)) * speed : 0.0f;
 
-    if (dashTimer > 0.0f) vel.x = dashSpeed;
+    if (dashTimer > 0.0f && isAlive()) vel.x = dashSpeed;
 
     // The action decides the facing while it lasts
     if (vel.x != 0.0f && actionTimer <= 0.0f) facingLeft = vel.x < 0.0f;
 
     // jump
-    if (IsKeyPressed(KEY_SPACE) && isGrounded) {
+    if (IsKeyPressed(KEY_SPACE) && isGrounded && isAlive()) {
         vel.y = -JUMP_SPEED;
         isGrounded = false;
     }
