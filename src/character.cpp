@@ -19,6 +19,13 @@ static const SpriteSheet WIZARD_SHEET = {
       {3, 8}, {2, 8}, {3, 8}, {1, 8}, {2, 8}, {6, 4}, {7, 7} }
 };
 
+// Rows: idle, run, jump, fall, attack (shot), hit, death. Walking uses the run, every action the shot.
+static const SpriteSheet ARCHER_SHEET = {
+    "assets/sprite-sheets/archer.png", 100.0f, 100.0f, 3.0f, { 36.0f, 34.0f, 28.0f, 32.0f },
+    { {0, 10}, {1, 8}, {1, 8}, {2, 2}, {2, 2}, {3, 2}, {3, 2}, {2, 2}, {0, 10}, {0, 10},
+      {4, 6}, {4, 6}, {4, 6}, {1, 8}, {4, 6}, {5, 3}, {6, 10} }
+};
+
 // maxHealth, currentHealth, speed, dodge, attackDamage, attackInterval, pickupRadius, regen, xpGain,
 // maxMana, currentMana, manaRegen, abilityCooldown, critChance, critDamage, armor, invulnTime
 const Character CHARACTERS[CHARACTER_COUNT] = {
@@ -26,10 +33,14 @@ const Character CHARACTERS[CHARACTER_COUNT] = {
       { SWORDSMAN_MAX_HEALTH, SWORDSMAN_MAX_HEALTH, SWORDSMAN_SPEED, SWORDSMAN_DODGE, SWORDSMAN_DAMAGE, SWORDSMAN_ATTACK_INTERVAL, PICKUP_RADIUS, SWORDSMAN_REGEN, 1.0f,
         PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, SWORDSMAN_CRIT_CHANCE, CRIT_DAMAGE, SWORDSMAN_ARMOR, SWORDSMAN_INVULN_TIME },
       { SWORDSMAN_GROWTH_HEALTH, SWORDSMAN_GROWTH_ARMOR, SWORDSMAN_GROWTH_DAMAGE, SWORDSMAN_GROWTH_CRIT }, false },
-    { Hero::WIZARD, "Wizard", "Ranged", AttackClass::RANGED, Passive::ARCANE_BURST, "Arcane Burst", &WIZARD_SHEET,
+    { Hero::WIZARD, "Wizard", "Caster", AttackClass::RANGED, Passive::ARCANE_MASTERY, "Arcane Mastery", &WIZARD_SHEET,
       { WIZARD_MAX_HEALTH, WIZARD_MAX_HEALTH, WIZARD_SPEED, WIZARD_DODGE, WIZARD_DAMAGE, WIZARD_ATTACK_INTERVAL, PICKUP_RADIUS, WIZARD_REGEN, 1.0f,
         PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, WIZARD_CRIT_CHANCE, CRIT_DAMAGE, WIZARD_ARMOR, WIZARD_INVULN_TIME },
       { WIZARD_GROWTH_HEALTH, WIZARD_GROWTH_ARMOR, WIZARD_GROWTH_DAMAGE, WIZARD_GROWTH_CRIT }, true },
+    { Hero::ARCHER, "Archer", "Ranged", AttackClass::RANGED, Passive::EXPLOSIVE_ARROWS, "Explosive Arrows", &ARCHER_SHEET,
+      { ARCHER_MAX_HEALTH, ARCHER_MAX_HEALTH, ARCHER_SPEED, ARCHER_DODGE, ARCHER_DAMAGE, ARCHER_ATTACK_INTERVAL, PICKUP_RADIUS, ARCHER_REGEN, 1.0f,
+        PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, ARCHER_CRIT_CHANCE, ARCHER_CRIT_DAMAGE, ARCHER_ARMOR, ARCHER_INVULN_TIME },
+      { ARCHER_GROWTH_HEALTH, ARCHER_GROWTH_ARMOR, ARCHER_GROWTH_DAMAGE, ARCHER_GROWTH_CRIT }, true },
 };
 
 const char* PassiveDescription(const Character& character)
@@ -37,8 +48,10 @@ const char* PassiveDescription(const Character& character)
     switch (character.passive) {
         case Passive::LIFE_STEAL:
             return TextFormat("Hits and spells heal %.2f%% of their damage.%s", LIFE_STEAL * 100.0f, character.canRegen ? "" : " No natural regen.");
-        case Passive::ARCANE_BURST:
-            return TextFormat("Critical bolts explode: %.0f%% damage to enemies nearby.", ARCANE_BURST_DAMAGE * 100.0f);
+        case Passive::EXPLOSIVE_ARROWS:
+            return TextFormat("Critical arrows explode: %.0f%% damage to enemies nearby.", EXPLOSIVE_ARROW_DAMAGE * 100.0f);
+        case Passive::ARCANE_MASTERY:
+            return TextFormat("Spells deal x%.0f damage. Each bolt that hits gives %.1f mana.", ARCANE_MASTERY_SPELLS, ARCANE_MASTERY_MANA);
     }
     return "";
 }
@@ -50,10 +63,16 @@ static void DrawPassiveIcon(Passive passive, Vector2 center, float size)
             DrawCircleV({ center.x, center.y + size * 0.1f }, size * 0.23f, RED);
             DrawTriangle({ center.x, center.y - size * 0.34f }, { center.x - size * 0.22f, center.y + size * 0.04f }, { center.x + size * 0.22f, center.y + size * 0.04f }, RED);
             break;
-        case Passive::ARCANE_BURST: // star burst
+        case Passive::ARCANE_MASTERY: // star burst
             DrawPoly(center, 4, size * 0.42f, 0.0f, VIOLET);
             DrawPoly(center, 4, size * 0.42f, 45.0f, VIOLET);
             DrawCircleV(center, size * 0.16f, WHITE);
+            break;
+        case Passive::EXPLOSIVE_ARROWS: // arrow into a blast
+            DrawCircleV({ center.x + size * 0.18f, center.y - size * 0.18f }, size * 0.22f, ORANGE);
+            DrawCircleV({ center.x + size * 0.18f, center.y - size * 0.18f }, size * 0.11f, YELLOW);
+            DrawLineEx({ center.x - size * 0.36f, center.y + size * 0.36f }, { center.x + size * 0.1f, center.y - size * 0.1f }, size * 0.07f, BEIGE);
+            DrawTriangle({ center.x + size * 0.16f, center.y - size * 0.16f }, { center.x - size * 0.06f, center.y - size * 0.1f }, { center.x + size * 0.1f, center.y + size * 0.06f }, LIGHTGRAY);
             break;
     }
 }
@@ -81,9 +100,9 @@ void DrawPassive(const Character& character)
 
 void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT])
 {
-    const float width = 460.0f;
+    const float width = 400.0f;
     const float height = 456.0f;
-    const float gap = 40.0f;
+    const float gap = 20.0f;
     const float x0 = (GetScreenWidth() - CHARACTER_COUNT * width - (CHARACTER_COUNT - 1) * gap) / 2.0f;
 
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
@@ -136,10 +155,10 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT])
         add(growth.armor * 100.0f, "  +%.1f%% armor");
         add(growth.attackDamage, "  +%.0f damage");
         add(growth.critChance * 100.0f, "  +%.1f%% crit");
-        DrawText(perLevel, (int)card.x + 20, (int)card.y + 430, 18, GOLD);
+        DrawText(perLevel, (int)card.x + 20, (int)card.y + 430, 16, GOLD);
     }
 
-    DrawText("Press 1 or 2", (GetScreenWidth() - MeasureText("Press 1 or 2", 24)) / 2, 620, 24, LIGHTGRAY);
+    DrawText("Press 1, 2 or 3", (GetScreenWidth() - MeasureText("Press 1, 2 or 3", 24)) / 2, 620, 24, LIGHTGRAY);
 }
 
 void DrawStatsPanel(const Character& character, const Stats& stats)
@@ -179,6 +198,7 @@ void DrawStatsPanel(const Character& character, const Stats& stats)
 
     switch (character.passive) {
         case Passive::LIFE_STEAL:   line("Life steal", TextFormat("%.2f%%", LIFE_STEAL * 100.0f)); break;
-        case Passive::ARCANE_BURST: line("Burst damage", TextFormat("%.0f", stats.attackDamage * ARCANE_BURST_DAMAGE)); break;
+        case Passive::EXPLOSIVE_ARROWS: line("Blast damage", TextFormat("%.0f", stats.attackDamage * EXPLOSIVE_ARROW_DAMAGE)); break;
+        case Passive::ARCANE_MASTERY:   line("Spell damage", TextFormat("x%.0f", ARCANE_MASTERY_SPELLS)); break;
     }
 }

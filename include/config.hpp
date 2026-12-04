@@ -8,6 +8,14 @@ constexpr float CRIT_DAMAGE       = 1.5f;   // base damage multiplier of a criti
 constexpr float BLINK_PERIOD      = 0.1f; // seconds, sprite hidden half of the period
 constexpr float GRAVITY           = 2000.0f; // pixels per second squared
 constexpr float JUMP_SPEED        = 800.0f;  // pixels per second, a jump peaks at JUMP_SPEED² / (2 GRAVITY) = 160 px
+// Sprint (Shift): every hero has it, outside the ability slots
+constexpr float SPRINT_SPEED      = 1.6f;    // speed multiplier
+constexpr float SPRINT_TIME       = 1.5f;    // seconds
+constexpr float SPRINT_COOLDOWN   = 8.0f;    // seconds, at the hero's base speed
+constexpr float SPRINT_COOLDOWN_PER_SPEED = 0.04f; // seconds removed per point of speed gained: 0.6 s per Agility
+constexpr float SPRINT_COOLDOWN_MIN = 3.0f;
+constexpr float PLAYER_DEATH_TIME = 1.2f;    // seconds of death animation before the game over screen
+static_assert(SPRINT_TIME < SPRINT_COOLDOWN_MIN, "a sprint must end before it can start again");
 
 // Base stats of each hero: its own profile, not tied to melee or ranged.
 // Swordsman: sturdy and steady
@@ -27,11 +35,31 @@ constexpr float SWORDSMAN_GROWTH_DAMAGE  = 1.0f;
 constexpr float SWORDSMAN_GROWTH_CRIT    = 0.0f;
 constexpr float LIFE_STEAL        = 0.0125f; // share of every damage dealt healed back, spells included. Passive of the swordsman.
                                              // No cap: the final damage reduction of late enemies stops it from making runs endless
-// Wizard: quick and deadly, but fragile
-constexpr float WIZARD_MAX_HEALTH        = 70.0f;
+// Archer: quick and deadly with its arrows, but fragile
+constexpr float ARCHER_MAX_HEALTH        = 70.0f;
+constexpr float ARCHER_SPEED             = 330.0f;
+constexpr float ARCHER_DODGE             = 0.1f;
+constexpr float ARCHER_DAMAGE            = 65.0f;
+constexpr float ARCHER_ATTACK_INTERVAL   = 0.3f;
+constexpr float ARCHER_REGEN             = 0.0f;
+constexpr float ARCHER_CRIT_CHANCE       = 0.1f;
+constexpr float ARCHER_CRIT_DAMAGE       = 2.0f;   // instead of CRIT_DAMAGE: its critical arrows hit twice as hard
+constexpr float ARCHER_ARMOR             = 0.0f;
+constexpr float ARCHER_INVULN_TIME       = 0.5f;
+// Added at each level up: the archer grows deadlier
+constexpr float ARCHER_GROWTH_HEALTH     = 1.0f;
+constexpr float ARCHER_GROWTH_ARMOR      = 0.0f;
+constexpr float ARCHER_GROWTH_DAMAGE     = 2.0f;
+constexpr float ARCHER_GROWTH_CRIT       = 0.003f;
+constexpr float ARCHER_SHOT_TIME         = 0.3f;  // seconds, the draw and release animation
+constexpr float EXPLOSIVE_ARROW_DAMAGE   = 1.0f;  // ratio of the attack damage, passive of the archer
+constexpr float EXPLOSIVE_ARROW_RADIUS   = 110.0f;
+constexpr float EXPLOSION_TIME           = 0.25f; // seconds, drawing only
+// Wizard: a spell caster, its bolts mostly feed its mana
+constexpr float WIZARD_MAX_HEALTH        = 90.0f;  // a caster stands its ground longer than the archer
 constexpr float WIZARD_SPEED             = 330.0f;
 constexpr float WIZARD_DODGE             = 0.1f;
-constexpr float WIZARD_DAMAGE            = 65.0f;
+constexpr float WIZARD_DAMAGE            = 80.0f;  // scales its spells too
 constexpr float WIZARD_ATTACK_INTERVAL   = 0.3f;
 constexpr float WIZARD_REGEN             = 0.0f;
 constexpr float WIZARD_CRIT_CHANCE       = 0.1f;
@@ -43,11 +71,10 @@ constexpr float WIZARD_GROWTH_ARMOR      = 0.0f;
 constexpr float WIZARD_GROWTH_DAMAGE     = 2.0f;
 constexpr float WIZARD_GROWTH_CRIT       = 0.003f;
 constexpr float WIZARD_CAST_TIME       = 0.3f;  // seconds, the cast animation of a bolt
-constexpr float ARCANE_BURST_DAMAGE    = 1.0f;  // ratio of the attack damage, passive of the wizard
-constexpr float ARCANE_BURST_RADIUS    = 110.0f;
-constexpr float ARCANE_BURST_TIME      = 0.25f; // seconds, drawing only
-static_assert(SWORDSMAN_MAX_HEALTH > 0.0f && WIZARD_MAX_HEALTH > 0.0f, "every hero must start alive");
-static_assert(BLINK_PERIOD > 0.0f && BLINK_PERIOD <= SWORDSMAN_INVULN_TIME && BLINK_PERIOD <= WIZARD_INVULN_TIME, "the blink must fit in the invulnerability");
+constexpr float ARCANE_MASTERY_SPELLS  = 3.0f;  // spell damage multiplier, passive of the wizard
+constexpr float ARCANE_MASTERY_MANA    = 1.5f;  // mana given back by each bolt that hits
+static_assert(SWORDSMAN_MAX_HEALTH > 0.0f && WIZARD_MAX_HEALTH > 0.0f && ARCHER_MAX_HEALTH > 0.0f, "every hero must start alive");
+static_assert(BLINK_PERIOD > 0.0f && BLINK_PERIOD <= SWORDSMAN_INVULN_TIME && BLINK_PERIOD <= WIZARD_INVULN_TIME && BLINK_PERIOD <= ARCHER_INVULN_TIME, "the blink must fit in the invulnerability");
 
 // Enemies
 constexpr int   MAX_ENEMIES           = 200;
@@ -140,7 +167,7 @@ constexpr float ENEMY_RADIUS_MAX  = BOSS_RADIUS;
 
 static_assert(SKELETON_RADIUS * ELITE_SIZE <= ENEMY_RADIUS_MAX, "ENEMY_RADIUS_MAX must stay the biggest radius");
 static_assert(BOSS_FIRST >= ELITE_FIRST && BOSS_CHARGE_WINDUP + BOSS_CHARGE_TIME < BOSS_CHARGE_RELOAD, "invalid boss timings");
-static_assert(BOSS_CHARGE_SPEED > SWORDSMAN_SPEED && BOSS_CHARGE_SPEED > WIZARD_SPEED, "the charge must be jumped over, not outrun");
+static_assert(BOSS_CHARGE_SPEED > SWORDSMAN_SPEED && BOSS_CHARGE_SPEED > WIZARD_SPEED && BOSS_CHARGE_SPEED > ARCHER_SPEED, "the charge must be jumped over, not outrun");
 static_assert(JUMP_SPEED * JUMP_SPEED / (2.0f * GRAVITY) > 2.0f * BOSS_RADIUS, "a jump must clear the boss");
 
 static_assert(BAT_UNLOCK == 0.0f, "the first type must be there from the start");
@@ -167,6 +194,7 @@ constexpr float ATTACK_RANGE        = 700.0f;
 constexpr float ATTACK_INTERVAL_MIN = 0.1f;
 constexpr float PROJECTILE_SPEED    = 700.0f;
 constexpr float PROJECTILE_RADIUS   = 8.0f;
+constexpr float ARROW_SCALE         = 3.0f;  // the arrow sprite is 24 x 5 px
 constexpr float PROJECTILE_LIFETIME = 1.2f;
 constexpr float MELEE_REACH         = 150.0f; // in front of the player center, matches the slash drawn in the sprite
 constexpr float MELEE_BACK          = 30.0f;  // behind the player center

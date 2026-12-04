@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 23 (petites corrections).
+Dernière mise à jour : étape 25 (le sprint, l'animation de mort).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -29,7 +29,7 @@ Dernière mise à jour : étape 23 (petites corrections).
 | État | Ce qui se passe | Sortie |
 |---|---|---|
 | Partie en cours | Tout bouge | PV à 0 → game over ; XP suffisante → choix |
-| Sélection | Au lancement et après `C` : choix du personnage | Touche `1` ou `2` |
+| Sélection | Au lancement et après `C` : choix du personnage | Touche `1`, `2` ou `3` |
 | Choix d'amélioration | Jeu figé, 3 propositions | Touche `1`, `2` ou `3` |
 | Choix de compétence | Jeu figé, 3 propositions, aux niveaux 10, 20, 30... | Touche `1`, `2` ou `3` |
 | Remplacement | Jeu figé, quand les 3 emplacements sont pris | `1` `2` `3` remplace, `4` revient au choix |
@@ -45,11 +45,11 @@ Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qu
 | `Espace` | Sauter (au sol uniquement) |
 | `1` `2` `3` | Choisir le personnage (écran de sélection), une amélioration, une compétence, ou l'emplacement à remplacer (touches du haut du clavier) |
 | `4` | Revenir au choix de compétence, depuis le remplacement |
-| `C` | Changer de personnage, après un game over |
+| `C` | Changer de personnage, après un game over (une fois l'animation de mort finie) |
 | `TAB` (maintenue) | Afficher le panneau de stats |
 | `A` `Z` `E` | Lancer la compétence de l'emplacement 1, 2 ou 3 (positions physiques d'un clavier AZERTY) |
-| `R` | Recommencer, après un game over |
-| `Maj gauche` | Animation de course seulement, sans effet sur la vitesse pour l'instant |
+| `R` | Recommencer, après un game over (une fois l'animation de mort finie) |
+| `Maj gauche` | Sprint, voir [Moveset actuel](#moveset-actuel) |
 | `F1` | Afficher ou masquer les repères de débogage |
 | `Échap` | Quitter |
 
@@ -62,9 +62,10 @@ L'attaque de base est automatique, il n'y a pas de touche.
 | Personnage | Classe | Passif |
 |---|---|---|
 | Épéiste (Swordsman) | Mêlée | **Vol de vie** : chaque coup, compétences comprises, rend 1,25 % des dégâts infligés (`LIFE_STEAL`), sans plafond. Les dégâts comptent en entier, même au-delà des PV restants de l'ennemi : un sort ou un coup d'épée qui touche un groupe soigne pour chaque ennemi touché. **Armure** de départ : 20 % (`SWORDSMAN_ARMOR`). **Contreparties : invulnérabilité deux fois plus courte** après un coup (0,25 s) et **aucune régénération de vie**, même avec Vitality (`canRegen` dans `CHARACTERS`) : ses soins ne viennent que du vol de vie |
-| Mage (Wizard) | Distance | **Arcane Burst** : un projectile critique explose et inflige 100 % des dégâts aux ennemis à moins de 110 px de sa cible (`ARCANE_BURST_DAMAGE`, `ARCANE_BURST_RADIUS`). Une explosion ne déclenche pas d'autre explosion |
+| Mage (Wizard) | Lanceur de sorts | **Arcane Mastery** : ses sorts font **×3 dégâts** (`ARCANE_MASTERY_SPELLS`), et chaque orbe de son attaque automatique qui touche rend **1,5 mana** (`ARCANE_MASTERY_MANA`). Les sorts arrivent au niveau 10, comme pour tous les héros |
+| Archère (Archer) | Distance | **Explosive Arrows** : une flèche critique explose et inflige 100 % des dégâts aux ennemis à moins de 110 px de sa cible (`EXPLOSIVE_ARROW_DAMAGE`, `EXPLOSIVE_ARROW_RADIUS`). Une explosion ne déclenche pas d'autre explosion. **Dégâts critiques de départ : 200 %** au lieu de 150 % (`ARCHER_CRIT_DAMAGE`) |
 
-Le personnage se choisit au lancement (touche `1` ou `2`) et après un game over (touche `C`).
+Le personnage se choisit au lancement (touche `1`, `2` ou `3`) et après un game over (touche `C`).
 
 Le passif est un badge à droite de la barre de vie ; sa description s'affiche quand la souris le survole. **Le soin du vol de vie se voit** : un chiffre vert au-dessus de l'épéiste additionne les PV rendus et s'efface 1 s après le dernier soin (`HEAL_NUMBER_TIME`). Il ne compte que les PV réellement gagnés : à PV pleins, rien ne s'affiche.
 
@@ -72,34 +73,37 @@ Le vol de vie grandit avec les dégâts, le nombre d'ennemis touchés et les com
 
 Chaque personnage a un passif unique.
 
-**Chaque héros a son profil de départ et sa croissance**, propres à lui et non à sa classe d'attaque : une future classe de mêlée pourra être fragile, une classe à distance solide. L'épéiste est **solide et posé** (plus de PV, armure) et devient plus robuste à chaque niveau ; le mage est **rapide et mortel, mais fragile** (moins de PV, plus de dégâts, de vitesse, d'esquive et de critique) et devient plus meurtrier. Les profils de départ et la croissance par niveau s'affichent sur les cartes de sélection. Survie simulée (médiane, avec les quatre mobs) : épéiste 6:27 / 10:18 / 20:12, mage 4:55 / 4:34 / 4:03 (bon / moyen / faible). Le robot ne saute jamais par-dessus les spores : un joueur fait mieux, surtout avec le mage, plus fragile.
+**Chaque héros a son profil de départ et sa croissance**, propres à lui et non à sa classe d'attaque : une future classe de mêlée pourra être fragile, une classe à distance solide. L'épéiste est **solide et posé** (plus de PV, armure) et devient plus robuste à chaque niveau ; l'archère est **rapide et mortelle, mais fragile** (moins de PV, plus de dégâts, de vitesse, d'esquive et de critique) et devient plus meurtrière ; le mage est un **lanceur de sorts** : ses orbes nourrissent son mana, ses sorts frappent fort, et il tient un peu mieux que l'archère (90 PV). Les profils de départ et la croissance par niveau s'affichent sur les cartes de sélection.
+
+Survie simulée (médiane, robot bon / moyen / faible, parties limitées à 15 min, élites et boss compris) : épéiste 5:44 / 10:21 / 15:00+, mage 5:31 / 4:32 / 4:00, archère 5:42 / 4:57 / 4:21. Le robot ne saute jamais par-dessus les spores et lance ses sorts dès que trois ennemis sont proches, sans viser : un joueur fait mieux, surtout avec le mage, dont les sorts comptent le plus. Avant l'étape 24, l'archère n'existait pas et le mage jouait sur ses tirs (Arcane Burst, 65 dégâts, 70 PV) : 4:51 / 4:25 / 4:02.
 
 ### Stats
 
-Constantes `SWORDSMAN_*` et `WIZARD_*` dans `config.hpp`, une par stat et par héros.
+Constantes `SWORDSMAN_*`, `WIZARD_*` et `ARCHER_*` dans `config.hpp`, une par stat et par héros.
 
-| Stat | Épéiste | Mage | Améliorable |
-|---|---|---|---|
-| PV max | 120 | 70 | Oui |
-| Vitesse | 300 px/s | 330 px/s | Oui |
-| Dégâts par coup | 40 | 65 | Oui |
-| Vitesse d'attaque | 3,57 coups/s (0,28 s) | 3,33 tirs/s (0,3 s) | Oui (maximum 10 par seconde) |
-| Esquive | 0 % | 10 % | Oui (maximum 80 %) |
-| Armure | 20 % | 0 % | Oui (maximum 50 %) |
-| Invulnérabilité après un coup | 0,25 s | 0,5 s | Non |
-| Régénération | Jamais (même avec Vitality) | 0 PV/s | Oui, sauf l'épéiste |
-| Chance de critique | 3 % | 10 % | Oui (maximum 75 %, `CRIT_CHANCE_MAX`) |
+| Stat | Épéiste | Mage | Archère | Améliorable |
+|---|---|---|---|---|
+| PV max | 120 | 90 | 70 | Oui |
+| Vitesse | 300 px/s | 330 px/s | 330 px/s | Oui |
+| Dégâts par coup | 40 | 80 | 65 | Oui |
+| Vitesse d'attaque | 3,57 coups/s (0,28 s) | 3,33 tirs/s (0,3 s) | 3,33 tirs/s (0,3 s) | Oui (maximum 10 par seconde) |
+| Esquive | 0 % | 10 % | 10 % | Oui (maximum 80 %) |
+| Armure | 20 % | 0 % | 0 % | Oui (maximum 50 %) |
+| Invulnérabilité après un coup | 0,25 s | 0,5 s | 0,5 s | Non |
+| Régénération | Jamais (même avec Vitality) | 0 PV/s | 0 PV/s | Oui, sauf l'épéiste |
+| Chance de critique | 3 % | 10 % | 10 % | Oui (maximum 75 %, `CRIT_CHANCE_MAX`) |
+| Dégâts critiques | 150 % | 150 % | 200 % | Oui |
 
 **Croissance à chaque niveau**, en plus de l'amélioration choisie (constantes `*_GROWTH_*`) :
 
-| Stat | Épéiste | Mage |
-|---|---|---|
-| PV max (et soigne d'autant) | +3 | +1 |
-| Armure | +0,5 point (dans la limite de 50 %) | 0 |
-| Dégâts | +1 | +2 |
-| Chance de critique | 0 | +0,3 point (dans la limite de 75 %) |
+| Stat | Épéiste | Mage | Archère |
+|---|---|---|---|
+| PV max (et soigne d'autant) | +3 | +1 | +1 |
+| Armure | +0,5 point (dans la limite de 50 %) | 0 | 0 |
+| Dégâts | +1 | +2 | +2 |
+| Chance de critique | 0 | +0,3 point (dans la limite de 75 %) | +0,3 point |
 
-Au niveau 20 : épéiste 177 PV, 29,5 % d'armure, 59 dégâts ; mage 89 PV, 103 dégâts, 15,7 % de critique, avant améliorations. Sans l'armure des monstres, cette croissance rendait 20 à 80 % des parties sans fin, mage compris.
+Au niveau 20 : épéiste 177 PV, 29,5 % d'armure, 59 dégâts ; mage 109 PV, 118 dégâts, 15,7 % de critique ; archère 89 PV, 103 dégâts, 15,7 % de critique, avant améliorations. Sans l'armure des monstres, cette croissance rendait 20 à 80 % des parties sans fin, mage compris.
 
 Communes à tous les héros :
 
@@ -107,7 +111,7 @@ Communes à tous les héros :
 |---|---|---|---|
 | Rayon de ramassage | 90 px | `PICKUP_RADIUS` | Oui |
 | Gain d'XP | 100 % | | Oui |
-| Dégâts critiques | 150 % | `CRIT_DAMAGE` | Oui |
+| Dégâts critiques | 150 % (200 % pour l'archère) | `CRIT_DAMAGE`, `ARCHER_CRIT_DAMAGE` | Oui |
 | Mana | 100 | `PLAYER_MAX_MANA` | Non |
 | Régénération de mana | 5 /s | `PLAYER_MANA_REGEN` | Oui |
 
@@ -119,8 +123,10 @@ Les soins viennent de l'amélioration Vitality (sauf pour l'épéiste) et du vol
 
 | Action | Détail |
 |---|---|
-| Marche | Vitesse identique au sol et en l'air. Gauche + droite : va à gauche. |
+| Marche | Vitesse identique au sol et en l'air. Gauche + droite : s'annulent. |
 | Saut | Impulsion de 800 px/s, gravité 2000 px/s². Hauteur ≈ 153 px, durée ≈ 0,78 s. Pas de double saut. |
+| Sprint (`Maj gauche`) | Commun aux trois héros, sans mana. Vitesse ×1,6 pendant 1,5 s (`SPRINT_SPEED`, `SPRINT_TIME`), animation de course. Recharge de 8 s (`SPRINT_COOLDOWN`), qui démarre à l'appui : 0,6 s de moins par niveau d'Agility (0,04 s par px/s de vitesse gagnée, `SPRINT_COOLDOWN_PER_SPEED`), au minimum 3 s (`SPRINT_COOLDOWN_MIN`), atteint à la 9ᵉ Agility. Ability Haste ne la réduit pas. Se cumule avec le Dash, qui impose sa propre vitesse. |
+| Mort | À 0 PV, le héros joue son animation de mort en 1,2 s (`PLAYER_DEATH_TIME`) puis reste sur la dernière image ; l'épéiste se dissout. Le corps tombe s'il était en l'air mais ne glisse plus. Le jeu se fige, l'écran s'assombrit peu à peu, puis le texte du game over apparaît. `R` et `C` sont ignorés avant. |
 | Coup d'épée automatique | Voir [Attaque](#attaque). |
 | Compétences | Voir [Compétences actives](#compétences-actives). |
 
@@ -130,7 +136,7 @@ Chaque coup, attaque de base ou compétence, a une chance d'être **critique** :
 
 ### Subir des dégâts
 
-- Après un coup, une **invulnérabilité** propre au héros, avec clignotement : 0,25 s pour l'épéiste, 0,5 s pour le mage (`SWORDSMAN_INVULN_TIME`, `WIZARD_INVULN_TIME`). Elle s'affiche dans le panneau de stats.
+- Après un coup, une **invulnérabilité** propre au héros, avec clignotement : 0,25 s pour l'épéiste, 0,5 s pour le mage et l'archère (`SWORDSMAN_INVULN_TIME`, `WIZARD_INVULN_TIME`, `ARCHER_INVULN_TIME`). Elle s'affiche dans le panneau de stats.
 - Le nombre d'ennemis au contact ne change rien : au plus un coup par période d'invulnérabilité. Les dégâts du mob augmentent avec le temps (voir [Mobs](#mobs)).
 - **Esquive** : le coup est ignoré, mais l'invulnérabilité se déclenche quand même.
 - **Armure** : retire une part fixe de chaque coup reçu, après l'esquive. L'épéiste part à 20 % : les héros de mêlée combattent au contact.
@@ -148,9 +154,8 @@ Ces animations existent déjà et peuvent servir à de futures mécaniques :
 | 18 | Fin d'attaque 1 (l'attaque 1, ligne 17, est le coup d'épée actuel) | 4 |
 | 20 / 22 | Fins des attaques 2 et 3 | 4 / 6 |
 | 23 | Coup reçu | 6 |
-| 24 | Mort | 23 |
 
-Déjà utilisées : ligne 17 (coup d'épée), 5 (Dash), 8 (Shockwave), 19 (Whirlwind), 21 (Flurry).
+Déjà utilisées : ligne 17 (coup d'épée), 5 (Dash), 8 (Shockwave), 19 (Whirlwind), 21 (Flurry), 24 (mort).
 
 ## Attaque
 
@@ -167,28 +172,29 @@ Déjà utilisées : ligne 17 (coup d'épée), 5 (Dash), 8 (Shockwave), 19 (Whirl
 - Touche **tous les ennemis** de ce côté et les repousse.
 - Les dégâts sont appliqués au début du coup.
 
-### Tir magique (classe distance, le mage)
+### Tir (classe distance : le mage et l'archère)
 
 | Propriété | Valeur | Constante |
 |---|---|---|
 | Cible | L'ennemi le plus proche, à 700 px au plus | `ATTACK_RANGE` |
 | Vitesse du projectile | 700 px/s | `PROJECTILE_SPEED` |
 | Durée de vie | 1,2 s (840 px) | `PROJECTILE_LIFETIME` |
-| Animation de lancer | 0,3 s, raccourcie si l'on tire plus vite | `WIZARD_CAST_TIME` |
+| Animation de tir | 0,3 s, raccourcie si l'on tire plus vite | `WIZARD_CAST_TIME`, `ARCHER_SHOT_TIME` |
 
 - Le projectile va **tout droit** vers la position de la cible au moment du tir ; il touche **un seul ennemi**, sans recul.
-- Le mage se tourne vers sa cible en lançant, même en fuyant.
-- Un projectile critique déclenche **Arcane Burst** (voir Personnages).
+- Le mage lance un orbe violet ; l'archère tire une flèche (sprite du pack, 3 fois sa taille, `ARROW_SCALE`), pointée dans le sens de sa course.
+- Le héros se tourne vers sa cible en tirant, même en fuyant.
+- Une flèche critique déclenche **Explosive Arrows** ; un orbe du mage qui touche lui rend du mana (voir Personnages).
 
-### Compétences et mage
+### Animations des compétences
 
-Les compétences sont les mêmes pour les deux personnages. Le mage les joue avec ses propres animations : Whirlwind et Shockwave utilisent son orbe, Flurry son geste de lancer, Dash sa course.
+Chaque héros joue ses compétences avec ses propres animations. Le mage utilise son orbe, son geste de lancer et sa course (Dash). L'archère n'a qu'une animation de tir : elle la joue pour ses deux sorts, et court pendant le Dash.
 
 ## Compétences actives
 
 Coûtent du **mana** et ont un **temps de recharge**. 3 emplacements (`ABILITY_SLOTS`). L'attaque automatique est suspendue pendant leur durée.
 
-Chaque héros a **sa propre réserve** : seules ses compétences lui sont proposées. Le Dash est commun aux deux.
+Chaque héros a **sa propre réserve** : seules ses compétences lui sont proposées. Le Dash est commun aux trois.
 
 Trois formes de zone :
 - **autour** du joueur, un cercle ;
@@ -214,6 +220,17 @@ Sans ennemi à portée, un sort visé part devant le joueur. Le joueur se tourne
 | Fire Rain | 40 | 9 s | Cercle de 150 px, ciblé | 90 % × 5 impacts | Pluie de feu de 1,5 s sur le groupe le plus proche |
 | Frost Nova | 30 | 10 s | Cercle de 280 px, autour | 60 % | Repousse et **ralentit** 3 s : vitesse × 0,4 (`ENEMY_SLOW_FACTOR`), ennemi teinté en bleu |
 
+Avec Arcane Mastery, ces dégâts sont **triplés** : Arcane Ray 360 % × 3 impacts, Fire Rain 270 % × 5, Frost Nova 180 %, sur la base de 80 dégâts.
+
+**Archère** (Dash, plus deux tirs) :
+
+| Compétence | Mana | Recharge | Zone | Dégâts | Effet |
+|---|---|---|---|---|---|
+| Piercing Arrow | 25 | 5 s | Rayon de 900 px | 300 % | Une flèche qui traverse tous les ennemis alignés et les repousse |
+| Arrow Rain | 40 | 9 s | Cercle de 170 px, ciblé | 80 % × 6 impacts | Pluie de flèches de 1,5 s sur le groupe le plus proche |
+
+Les compétences peuvent être critiques : avec les 200 % de l'archère, une Piercing Arrow critique fait 600 % (vérifié : 388 dégâts avec 65 d'attaque). Elles ne déclenchent pas Explosive Arrows, réservé aux flèches automatiques.
+
 Les dégâts sont en pourcentage de ceux de l'attaque. Chaque niveau de compétence ajoute 40 % (`ABILITY_LEVEL_BONUS`).
 
 Tous les 10 niveaux (`ABILITY_LEVELS`), après l'amélioration habituelle, 3 compétences différentes sont proposées :
@@ -223,7 +240,7 @@ Tous les 10 niveaux (`ABILITY_LEVELS`), après l'amélioration habituelle, 3 com
 
 ### Modèle pour une nouvelle compétence
 
-Une ligne à ajouter au tableau `ABILITIES` de `src/ability.cpp` (animation, couleur, mana, recharge, durée, intervalle, rayon, dégâts, recul, ruée, invulnérabilité), son icône dans `ICONS` et `DrawAbilityIcon`, puis une ligne ci-dessus.
+Une ligne à ajouter au tableau `ABILITIES` de `src/ability.cpp` (animation, couleur, mana, recharge, durée, intervalle, rayon, dégâts, recul, ruée, invulnérabilité), son icône dans `ICONS` **à la même position** et dans `DrawAbilityIcon`, puis une ligne ci-dessus.
 
 ## Progression
 
@@ -252,7 +269,7 @@ L'XP en trop est conservée. Si elle suffit pour plusieurs niveaux, les choix s'
 |---|---|---|---|
 | Strength | +25 % de dégâts (+10) | `UPGRADE_DAMAGE` | Aucune |
 | Attack Haste | Vitesse d'attaque ÷ 0,91, soit environ +10 % | `UPGRADE_ATTACK_FACTOR` | 10 coups/s, atteint à la 11ᵉ |
-| Agility | +5 % de vitesse, +20 points d'esquive | `UPGRADE_SPEED`, `UPGRADE_DODGE` | Esquive 80 % (`DODGE_MAX`), vitesse sans limite |
+| Agility | +5 % de vitesse, +20 points d'esquive, recharge du sprint −0,6 s | `UPGRADE_SPEED`, `UPGRADE_DODGE` | Esquive 80 % (`DODGE_MAX`), vitesse sans limite, recharge du sprint 3 s |
 | Vitality | +25 PV max (et soigne 25 PV), +0,4 PV/s (sans effet pour l’épéiste, qui ne régénère pas) | `UPGRADE_MAX_HEALTH`, `UPGRADE_REGEN` | Aucune |
 | Wisdom | +30 % d'XP, +50 px de ramassage | `UPGRADE_XP_GAIN`, `UPGRADE_PICKUP_RADIUS` | Aucune |
 | Ability Haste | Recharge × 0,88, soit environ +14 % de vitesse, +1,5 mana/s | `UPGRADE_COOLDOWN`, `UPGRADE_MANA_REGEN` | Recharge × 0,4 (`COOLDOWN_MIN`) |
@@ -471,7 +488,7 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 ## Monde et affichage
 
 - Sol plat et infini, caméra centrée sur le joueur horizontalement, décor à 7 couches en parallaxe.
-- **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements : icône de la compétence (grise si le mana manque), niveau, recharge qui se vide. **En haut au centre** : chronomètre (mm:ss, puis h:mm:ss après une heure).
+- **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements : icône de la compétence (grise si le mana manque), niveau, recharge qui se vide. À leur gauche, toujours affiché : la case du sprint (`Shift`, flèche blanche, dorée pendant le sprint, grise et voilée pendant la recharge). **En haut au centre** : chronomètre (mm:ss, puis h:mm:ss après une heure).
 - **Dégâts** : un nombre s'envole de chaque ennemi touché. Les coups rapprochés (0,4 s) sur un même ennemi s'additionnent et le nombre grossit. **Seul le critique a une couleur** (orange, avec « ! ») ; un coup qui tue est un peu plus gros. 48 nombres au maximum, les plus anciens cèdent leur place (`MAX_POPUPS`, `POPUP_*`). Avant l'étape 11, l'orange signalait 3 coups fusionnés et le doré un coup fatal, ce qui ressemblait à des critiques.
 - **Panneau de stats** : toutes les stats et la valeur du passif, en colonne à droite. Affiché pendant les choix (niveau, compétence, remplacement), sinon en maintenant `TAB`.
 - **Ennemi touché** : teinté en rouge pendant 0,12 s (`ENEMY_FLASH_TIME`).
@@ -484,7 +501,7 @@ Rien de cette liste n'est dans le jeu.
 
 - **Équilibrage** : remesurer l'utilité de chaque amélioration avec les compétences.
 - **Personnages** : d'autres personnages, chacun avec son passif.
-- **Joueur** : course avec Maj, animation de mort, nouveaux mouvements.
+- **Joueur** : nouveaux mouvements.
 - **Compétences** : beaucoup d'autres.
 - Menus, sons, sauvegarde.
 
@@ -523,3 +540,5 @@ Rien de cette liste n'est dans le jeu.
 | 21 | Élites toutes les 90 s (×12 PV, ×1,5 dégâts et taille, 10 XP) ; boss Goblin Warlord toutes les 5 min, avec une charge à esquiver en sautant, une barre de PV et son nom à l'écran |
 | 22 | Les mobs au sol se poussent entre eux et forment une file au lieu de s'empiler |
 | 23 | Corrections : gauche et droite ensemble s'annulent, pieds jamais dans le sol à l'atterrissage, décor remis à zéro au redémarrage, repères de débogage sur `F1`, chronomètre avec les heures |
+| 24 | Nouvelle héroïne, l'archère : flèches, critiques à 200 %, passif Explosive Arrows (repris du mage), sorts Piercing Arrow et Arrow Rain. Le mage devient lanceur de sorts : passif Arcane Mastery (sorts ×3, mana rendu par ses orbes), 90 PV, 80 dégâts |
+| 25 | Sprint sur `Maj gauche` pour tous les héros (×1,6 pendant 1,5 s, recharge de 8 s réduite par Agility, 3 s au minimum) et sa case dans le HUD ; animation de mort jouée avant l'écran de game over |

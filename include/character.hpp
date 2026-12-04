@@ -11,8 +11,9 @@ enum class AttackClass {
 
 // Unique to each character
 enum class Passive {
-    LIFE_STEAL,  // every hit heals
-    ARCANE_BURST // critical projectiles explode
+    LIFE_STEAL,       // every hit heals
+    EXPLOSIVE_ARROWS, // critical arrows explode
+    ARCANE_MASTERY    // spells hit harder, bolts give mana back
 };
 
 enum class PlayerAnimState {
@@ -62,7 +63,8 @@ struct Growth {
 // Who a hero is, for what only some heroes can have (abilities)
 enum class Hero {
     SWORDSMAN,
-    WIZARD
+    WIZARD,
+    ARCHER
 };
 
 constexpr unsigned HeroBit(Hero hero) { return 1u << (int)hero; }
@@ -80,7 +82,7 @@ struct Character {
     bool               canRegen; // false: no health regeneration at all, Vitality included
 };
 
-constexpr int CHARACTER_COUNT = 2;
+constexpr int CHARACTER_COUNT = 3;
 extern const Character CHARACTERS[CHARACTER_COUNT];
 
 const char* PassiveDescription(const Character& character);

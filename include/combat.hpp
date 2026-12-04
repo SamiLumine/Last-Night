@@ -11,6 +11,7 @@ struct Projectile {
     Vector2 velocity;
     float   life; // seconds left
     bool    active;
+    bool    arrow; // drawn as an arrow, else as a magic bolt
 };
 
 struct Gem {
@@ -19,7 +20,7 @@ struct Gem {
     bool    active;
 };
 
-// Explosion of the arcane burst passive
+// Explosion of a critical arrow, passive of the archer
 struct Burst {
     Vector2 position;
     float   age; // seconds
@@ -52,4 +53,5 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage);
 
 // canAttack: false while an ability is being played
 void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const World& world, bool canAttack, float dt);
-void CombatDraw(const Combat& combat);
+// arrow: sprite of the archer's arrows, pointing right
+void CombatDraw(const Combat& combat, Texture2D arrow);

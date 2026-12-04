@@ -69,3 +69,5 @@ The bat (`assets/sprite-sheets/bat.png`) is [Bat (32x32)](https://opengameart.or
 The flying eye, skeleton, mushroom and goblin (`assets/sprite-sheets/flying-eye.png`, `skeleton.png`, `mushroom.png`, `goblin.png`) come from [Monsters Creatures Fantasy](https://luizmelo.itch.io/monsters-creatures-fantasy) by LuizMelo, licensed CC0. Each sheet stacks the pack's animation strips, one per row: move, idle (skeleton, mushroom and goblin), attack, hit and death.
 
 The wizard (`assets/sprite-sheets/wizard.png`) is [Wizard Pack](https://luizmelo.itch.io/wizard-pack) by LuizMelo, licensed CC0. Its eight animation strips were assembled into one sheet.
+
+The archer and her arrow (`assets/sprite-sheets/archer.png`, `arrow.png`) are [Huntress 2](https://luizmelo.itch.io/huntress-2) by LuizMelo, licensed CC0. Its seven animation strips were assembled into one sheet: idle, run, jump, fall, attack, hit and death.

@@ -1,5 +1,6 @@
 #include "../include/combat.hpp"
 #include <algorithm>
+#include <cmath>
 #include <iterator>
 #include "raymath.h"
 
@@ -25,8 +26,9 @@ static bool FireAtNearest(Combat& combat, const EnemyPool& enemies, Player& play
     Vector2 direction = Vector2Normalize(Vector2Subtract(target->position, origin));
     if (Vector2LengthSqr(direction) == 0.0f) direction = { 1.0f, 0.0f };
 
-    *slot = { origin, Vector2Scale(direction, PROJECTILE_SPEED), PROJECTILE_LIFETIME, true };
-    player.PlayAction(PlayerAnimState::ATTACK1, direction.x < 0.0f, std::min(WIZARD_CAST_TIME, player.getStats().attackInterval));
+    bool arrow = player.getCharacter().hero == Hero::ARCHER;
+    *slot = { origin, Vector2Scale(direction, PROJECTILE_SPEED), PROJECTILE_LIFETIME, true, arrow };
+    player.PlayAction(PlayerAnimState::ATTACK1, direction.x < 0.0f, std::min(arrow ? ARCHER_SHOT_TIME : WIZARD_CAST_TIME, player.getStats().attackInterval));
     return true;
 }
 
@@ -96,15 +98,15 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
     return crit;
 }
 
-// Passive of the wizard: hurts every other enemy around the one hit
-static void ArcaneBurst(Combat& combat, EnemyPool& enemies, Player& player, const Enemy& target)
+// Passive of the archer: hurts every other enemy around the one hit
+static void ExplodeArrow(Combat& combat, EnemyPool& enemies, Player& player, const Enemy& target)
 {
     Vector2 center = target.position;
-    float damage = player.getStats().attackDamage * ARCANE_BURST_DAMAGE;
+    float damage = player.getStats().attackDamage * EXPLOSIVE_ARROW_DAMAGE;
 
     for (Enemy& enemy : enemies.enemies) {
-        if (&enemy == &target || !enemy.active || !CheckCollisionCircles(center, ARCANE_BURST_RADIUS, enemy.position, enemy.radius)) continue;
-        DamageEnemy(combat, player, enemy, damage); // a critical burst does not burst again
+        if (&enemy == &target || !enemy.active || !CheckCollisionCircles(center, EXPLOSIVE_ARROW_RADIUS, enemy.position, enemy.radius)) continue;
+        DamageEnemy(combat, player, enemy, damage); // a critical blast does not explode again
     }
 
     Burst* slot = std::find_if(std::begin(combat.bursts), std::end(combat.bursts), [](const Burst& b) { return !b.active; });
@@ -180,7 +182,9 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
 
             projectile.active = false;
             bool crit = DamageEnemy(combat, player, enemy, stats.attackDamage);
-            if (crit && player.getCharacter().passive == Passive::ARCANE_BURST) ArcaneBurst(combat, enemies, player, enemy);
+            Passive passive = player.getCharacter().passive;
+            if (crit && passive == Passive::EXPLOSIVE_ARROWS) ExplodeArrow(combat, enemies, player, enemy);
+            if (passive == Passive::ARCANE_MASTERY) player.RestoreMana(ARCANE_MASTERY_MANA);
         }
     }
 
@@ -194,7 +198,7 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
 
     for (Burst& burst : combat.bursts) {
         burst.age += dt;
-        if (burst.age >= ARCANE_BURST_TIME) burst.active = false;
+        if (burst.age >= EXPLOSION_TIME) burst.active = false;
     }
 
     for (Gem& gem : combat.gems) {
@@ -211,7 +215,7 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
 
 static const Color CRIT_COLOR = { 255, 110, 30, 255 };
 
-void CombatDraw(const Combat& combat)
+void CombatDraw(const Combat& combat, Texture2D arrow)
 {
     for (const Gem& gem : combat.gems) {
         if (!gem.active) continue;
@@ -224,6 +228,14 @@ void CombatDraw(const Combat& combat)
 
     for (const Projectile& projectile : combat.projectiles) {
         if (!projectile.active) continue;
+        if (projectile.arrow) {
+            // Rotated around its tip, which is the point that hits
+            float angle = atan2f(projectile.velocity.y, projectile.velocity.x) * RAD2DEG;
+            Rectangle src = { 0.0f, 0.0f, (float)arrow.width, (float)arrow.height };
+            Rectangle dest = { projectile.position.x, projectile.position.y, arrow.width * ARROW_SCALE, arrow.height * ARROW_SCALE };
+            DrawTexturePro(arrow, src, dest, { dest.width, dest.height / 2.0f }, angle, WHITE);
+            continue;
+        }
         DrawCircleV(projectile.position, PROJECTILE_RADIUS, VIOLET);
         DrawCircleV(projectile.position, PROJECTILE_RADIUS * 0.5f, WHITE);
     }
@@ -231,9 +243,9 @@ void CombatDraw(const Combat& combat)
     for (const Burst& burst : combat.bursts) {
         if (!burst.active) continue;
 
-        float progress = burst.age / ARCANE_BURST_TIME;
-        float radius = ARCANE_BURST_RADIUS * (0.4f + 0.6f * progress);
-        DrawCircleV(burst.position, radius, Fade(VIOLET, 0.35f * (1.0f - progress)));
+        float progress = burst.age / EXPLOSION_TIME;
+        float radius = EXPLOSIVE_ARROW_RADIUS * (0.4f + 0.6f * progress);
+        DrawCircleV(burst.position, radius, Fade(ORANGE, 0.35f * (1.0f - progress)));
         DrawRing(burst.position, radius - 5.0f, radius, 0.0f, 360.0f, 32, Fade(WHITE, 1.0f - progress));
     }
     for (const Popup& popup : combat.popups) {
