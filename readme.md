@@ -61,8 +61,7 @@ The configure step failed. Fix its error first, then build again.
 
 ## Credits
 
-The main character sprite sheet (`assets/sprite-sheets/main-character.png`) comes from royalty-free assets found online and was not made for this project.
-Its original author and license have not been identified yet and will be added here.
+The swordsman (`assets/sprite-sheets/main-character.png`) is the free version of [Fantasy Character](https://ozzbit-games.itch.io/fantasy-character) by Ozzbit Games (bebocipriano). Its license allows personal, non-commercial use only and requires this credit.
 
 The bat (`assets/sprite-sheets/bat.png`) is [Bat (32x32)](https://opengameart.org/content/bat-32x32) by MoikMellah, licensed CC0. It was cropped to the brown flight frames and its background made transparent.
 
