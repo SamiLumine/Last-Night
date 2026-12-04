@@ -505,15 +505,17 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 
 ## Sons et musique
 
-**Musique** : trois morceaux chiptune de Juhani Junkala (CC0, voir `readme.md`), à 35 % du volume, sous les effets. Un seul joue à la fois, et chacun repart du début quand il commence.
+**Musique** : cinq morceaux chiptune de Juhani Junkala (CC0, voir `readme.md`), à 35 % du volume, sous les effets. Un seul joue à la fois, et chacun repart du début quand il commence.
 
 | Moment | Morceau (`assets/music/`) | Durée | Boucle |
 |---|---|---|---|
 | Écran titre et choix du héros | « Title Screen » (`title.qoa`) | 11 s | oui |
-| Partie | « Level 1 » (`level1.qoa`) | 74 s | oui |
+| Partie, de 0:00 à 5:00 | « Level 1 » (`level1.qoa`) | 74 s | oui |
+| Partie, à l'arrivée du premier boss (5:00) | « Level 2 » (`level2.qoa`) | 73 s | oui |
+| Partie, à l'arrivée du deuxième boss (10:00) et jusqu'à la fin | « Level 3 » (`level3.qoa`) | 82 s | oui |
 | Après la mort | « Ending » (`ending.qoa`) | 45 s | non, puis silence |
 
-En pause, la musique de partie s'arrête et reprend au même endroit.
+En pause, la musique de partie s'arrête et reprend au même endroit. Le passage d'un morceau de partie au suivant se fait en fondu enchaîné de 2 s : l'ancien baisse pendant que le nouveau monte (une pause fige aussi le fondu). Les autres changements (début de partie, mort, retour au titre) sont nets ; les moments viennent de `MUSIC_LEVEL2_TIME` et `MUSIC_LEVEL3_TIME`, calés sur `BOSS_FIRST` et `BOSS_INTERVAL`. Le chronomètre s'arrêtant pendant les choix, la musique change à 5:00 et 10:00 de partie, pas de temps réel.
 
 Treize effets rétro 8 bits, un par événement (pack CC0 de Juhani Junkala, voir `readme.md`). Les sons fréquents sont plus faibles. Un son déjà en cours repart du début au lieu de s'empiler : dix ennemis touchés dans la même image ne font qu'un son. `M` coupe ou remet tout le son, effets et musique ; « Muted (M) » reste affiché en haut à droite tant qu'il est coupé. Pas de réglage plus fin du volume.
 
@@ -588,3 +590,4 @@ Rien de cette liste n'est dans le jeu.
 | 29 | Pause (`Échap` : reprendre, recommencer, changer de héros, quitter) au lieu de fermer la fenêtre ; `M` coupe ou remet le son |
 | 30 | Meilleur temps de chaque héros, conservé entre les lancements : affiché sur l'écran de choix et au game over (« New record! ») |
 | 31 | Écran titre « Last Night » au lancement ; musiques du titre (titre et choix du héros) et de fin (après la mort) |
+| 32 | La musique de partie change avec les deux premiers boss, en fondu enchaîné de 2 s : « Level 2 » à 5:00, « Level 3 » à 10:00 |

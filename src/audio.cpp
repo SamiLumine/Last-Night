@@ -1,5 +1,6 @@
 #include "../include/audio.hpp"
 #include "raylib.h"
+#include <algorithm>
 
 struct SfxFile {
     const char* path;
@@ -30,11 +31,16 @@ static Sound sounds[(int)Sfx::COUNT] = {};
 static const char* TRACK_PATHS[(int)Track::COUNT] = {
     "assets/music/title.qoa",
     "assets/music/level1.qoa",
+    "assets/music/level2.qoa",
+    "assets/music/level3.qoa",
     "assets/music/ending.qoa",
 };
 static const float MUSIC_VOLUME = 0.35f; // under the sound effects
 static Music tracks[(int)Track::COUNT] = {};
 static Music* music = &tracks[0]; // the track that plays
+static const float MUSIC_FADE_TIME = 2.0f; // seconds of a crossfade
+static Music* fading = nullptr; // the previous track, fading out under the new one
+static float fade = 0.0f;       // seconds left in the crossfade
 
 void AudioLoad()
 {
@@ -60,21 +66,52 @@ void PlaySfx(Sfx sfx)
     PlaySound(sounds[(int)sfx]);
 }
 
+static void StopFade()
+{
+    if (fading != nullptr) StopMusicStream(*fading);
+    fading = nullptr;
+}
+
 void MusicStart(Track track)
 {
+    StopFade();
     StopMusicStream(*music);
     music = &tracks[(int)track];
     StopMusicStream(*music); // rewinds
+    SetMusicVolume(*music, MUSIC_VOLUME); // a crossfade may have lowered it
+    PlayMusicStream(*music);
+}
+
+void MusicCrossfade(Track track)
+{
+    StopFade();
+    fading = music;
+    fade = MUSIC_FADE_TIME;
+    music = &tracks[(int)track];
+    StopMusicStream(*music);
+    SetMusicVolume(*music, 0.0f);
     PlayMusicStream(*music);
 }
 
 void MusicPause(bool paused)
 {
-    if (paused) PauseMusicStream(*music);
-    else ResumeMusicStream(*music);
+    for (Music* track : { music, fading }) {
+        if (track == nullptr) continue;
+        if (paused) PauseMusicStream(*track);
+        else ResumeMusicStream(*track);
+    }
 }
 
 void MusicUpdate()
 {
     UpdateMusicStream(*music);
+    if (fading == nullptr) return;
+    UpdateMusicStream(*fading);
+    if (!IsMusicStreamPlaying(*music)) return; // paused: the fade waits
+
+    fade -= GetFrameTime();
+    float left = std::max(0.0f, fade / MUSIC_FADE_TIME); // 1 at the start, 0 at the end
+    SetMusicVolume(*fading, MUSIC_VOLUME * left);
+    SetMusicVolume(*music, MUSIC_VOLUME * (1.0f - left));
+    if (left <= 0.0f) StopFade();
 }

@@ -203,7 +203,7 @@ int main()
 
         if (start >= 0) {
             PlaySfx(Sfx::SELECT);
-            MusicStart(Track::LEVEL);
+            MusicStart(Track::LEVEL1);
             chosen = start;
             run = Run{};
             run.phase = RunPhase::PLAYING;
@@ -258,7 +258,10 @@ int main()
             if (IsKeyPressed(KEY_FOUR)) run.phase = RunPhase::ABILITY;
         }
         else if (run.phase == RunPhase::PLAYING) {
+            float before = run.time;
             run.time += dt;
+            if (before < MUSIC_LEVEL2_TIME && run.time >= MUSIC_LEVEL2_TIME) MusicCrossfade(Track::LEVEL2);
+            if (before < MUSIC_LEVEL3_TIME && run.time >= MUSIC_LEVEL3_TIME) MusicCrossfade(Track::LEVEL3);
 
             player.Update(world, dt);
 
