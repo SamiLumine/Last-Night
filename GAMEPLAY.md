@@ -21,7 +21,7 @@ Dernière mise à jour : étape 28 (le cimetière de nuit).
 
 ## Règles du jeu
 
-- Une **run** commence avec 100 PV et 100 de mana, au niveau 1, sans ennemi ni compétence. Elle n'a pas de fin prévue, mais les ennemis se renforcent sans limite : le but est de tenir longtemps.
+- Une **run** commence avec 100 PV et 100 de mana, au niveau 1, sans ennemi ni compétence (sauf le mage, qui a déjà Arcane Ray). Elle n'a pas de fin prévue, mais les ennemis se renforcent sans limite : le but est de tenir longtemps.
 - Le **chronomètre** tourne tant que la partie est en cours. Il s'arrête pendant tous les choix et au game over.
 - **Défaite** : les PV tombent à 0. Le temps survécu s'affiche, `R` relance une run.
 - **Rien n'est conservé** entre deux runs : niveau, stats, compétences, ennemis et cristaux repartent de zéro. Seul le **meilleur temps** de chaque héros reste, même après avoir fermé le jeu.
@@ -70,7 +70,7 @@ L'attaque de base est automatique, il n'y a pas de touche.
 | Personnage | Classe | Passif |
 |---|---|---|
 | Épéiste (Swordsman) | Mêlée | **Vol de vie** : chaque coup, compétences comprises, rend 1,25 % des dégâts infligés (`LIFE_STEAL`), sans plafond. Les dégâts comptent en entier, même au-delà des PV restants de l'ennemi : un sort ou un coup d'épée qui touche un groupe soigne pour chaque ennemi touché. **Armure** de départ : 20 % (`SWORDSMAN_ARMOR`). **Contreparties : invulnérabilité deux fois plus courte** après un coup (0,25 s) et **aucune régénération de vie**, même avec Vitality (`canRegen` dans `CHARACTERS`) : ses soins ne viennent que du vol de vie |
-| Mage (Wizard) | Lanceur de sorts | **Arcane Mastery** : ses sorts font **×3 dégâts** (`ARCANE_MASTERY_SPELLS`), et chaque orbe de son attaque automatique qui touche rend **1,5 mana** (`ARCANE_MASTERY_MANA`). Les sorts arrivent au niveau 10, comme pour tous les héros |
+| Mage (Wizard) | Lanceur de sorts | **Arcane Mastery** : ses sorts font **×3 dégâts** (`ARCANE_MASTERY_SPELLS`), et chaque orbe de son attaque automatique qui touche rend **1,5 mana** (`ARCANE_MASTERY_MANA`). Il commence avec **Arcane Ray** (niveau 1, touche `A`) ; ses autres sorts arrivent au niveau 10, comme pour tous les héros |
 | Archère (Archer) | Distance | **Explosive Arrows** : une flèche critique explose et inflige 100 % des dégâts aux ennemis à moins de 110 px de sa cible (`EXPLOSIVE_ARROW_DAMAGE`, `EXPLOSIVE_ARROW_RADIUS`). Une explosion ne déclenche pas d'autre explosion. **Dégâts critiques de départ : 200 %** au lieu de 150 % (`ARCHER_CRIT_DAMAGE`) |
 
 Le personnage se choisit après l'écran titre (touche `1`, `2` ou `3`) et après un game over (touche `C`).
@@ -93,12 +93,12 @@ Constantes `SWORDSMAN_*`, `WIZARD_*` et `ARCHER_*` dans `config.hpp`, une par st
 |---|---|---|---|---|
 | PV max | 120 | 90 | 70 | Oui |
 | Vitesse | 300 px/s | 330 px/s | 330 px/s | Oui |
-| Dégâts par coup | 40 | 80 | 65 | Oui |
+| Dégâts par coup | 40 | 100 | 65 | Oui |
 | Vitesse d'attaque | 3,57 coups/s (0,28 s) | 3,33 tirs/s (0,3 s) | 3,33 tirs/s (0,3 s) | Oui (maximum 10 par seconde) |
 | Esquive | 0 % | 10 % | 10 % | Oui (maximum 80 %) |
 | Armure | 20 % | 0 % | 0 % | Oui (maximum 50 %) |
 | Invulnérabilité après un coup | 0,25 s | 0,5 s | 0,5 s | Non |
-| Régénération | Jamais (même avec Vitality) | 0 PV/s | 0 PV/s | Oui, sauf l'épéiste |
+| Régénération | Jamais (même avec Vitality) | 2 PV/s | 0 PV/s | Oui, sauf l'épéiste |
 | Chance de critique | 3 % | 10 % | 10 % | Oui (maximum 75 %, `CRIT_CHANCE_MAX`) |
 | Dégâts critiques | 150 % | 150 % | 200 % | Oui |
 
@@ -125,7 +125,7 @@ Communes à tous les héros :
 
 Une régénération de départ pour l'épéiste (0,5 PV/s) a été essayée : avec le vol de vie, jusqu'à 37 % des parties devenaient sans fin. Une vitesse plus basse (280) avait le même effet : le robot restait plus longtemps dans la foule.
 
-Les soins viennent de l'amélioration Vitality (sauf pour l'épéiste) et du vol de vie de l'épéiste. Pour l'épéiste, le menu de niveau n'affiche pas la régénération de Vitality, et le panneau de stats affiche « none ».
+Les soins viennent de l'amélioration Vitality (sauf pour l'épéiste), du vol de vie de l'épéiste et de la régénération de départ du mage (2 PV/s, `WIZARD_REGEN`). Celle-ci est la seule aide qui l'a sorti de son mur vers 4:30 en simulation : +33 % de PV, des sorts ×5 ou 10 % d'armure ne gagnaient que 10 à 40 s. Pour l'épéiste, le menu de niveau n'affiche pas la régénération de Vitality, et le panneau de stats affiche « none ».
 
 ### Moveset actuel
 
@@ -204,6 +204,10 @@ Coûtent du **mana** et ont un **temps de recharge**. 3 emplacements (`ABILITY_S
 
 Chaque héros a **sa propre réserve** : seules ses compétences lui sont proposées. Le Dash est commun aux trois.
 
+Le **mage commence avec Arcane Ray** au niveau 1 (`LearnStartingAbility`) : il est lanceur de sorts, et ses orbes seuls ne retiennent pas une foule. Les autres héros commencent sans compétence. En simulation, ce sort de départ ne change pas la survie du mage (5:04 / 4:28 / 4:02 au lieu de 5:13 / 4:26 / 4:00, dans le bruit ; Fire Rain ou Frost Nova pareil) : il sert le plaisir de jeu dès la première minute, pas l'équilibrage.
+
+Dans le HUD, les trois emplacements `A` `Z` `E` sont toujours affichés, à côté de la case Sprint, avec la barre de mana au-dessus. Un emplacement vide montre un **cadenas** jusqu'à ce qu'une compétence y soit apprise.
+
 Trois formes de zone :
 - **autour** du joueur, un cercle ;
 - **rayon** : une ligne de 40 px de large (`ABILITY_BEAM_WIDTH`) vers l'ennemi le plus proche, qui traverse tous les ennemis alignés ;
@@ -228,7 +232,7 @@ Sans ennemi à portée, un sort visé part devant le joueur. Le joueur se tourne
 | Fire Rain | 40 | 9 s | Cercle de 150 px, ciblé | 90 % × 5 impacts | Pluie de feu de 1,5 s sur le groupe le plus proche |
 | Frost Nova | 30 | 10 s | Cercle de 280 px, autour | 60 % | Repousse et **ralentit** 3 s : vitesse × 0,4 (`ENEMY_SLOW_FACTOR`), ennemi teinté en bleu |
 
-Avec Arcane Mastery, ces dégâts sont **triplés** : Arcane Ray 360 % × 3 impacts, Fire Rain 270 % × 5, Frost Nova 180 %, sur la base de 80 dégâts.
+Avec Arcane Mastery, ces dégâts sont **triplés** : Arcane Ray 360 % × 3 impacts, Fire Rain 270 % × 5, Frost Nova 180 %, sur la base de 100 dégâts.
 
 **Archère** (Dash, plus deux tirs) :
 
@@ -284,7 +288,7 @@ L'XP en trop est conservée. Si elle suffit pour plusieurs niveaux, les choix s'
 | Precision | +10 points de chance de critique, +25 points de dégâts critiques | `UPGRADE_CRIT_CHANCE`, `UPGRADE_CRIT_DAMAGE` | Chance 75 % |
 | Armor | +10 points d'armure | `UPGRADE_ARMOR` | 50 % (`ARMOR_MAX`), atteint en 3 choix par l'épéiste |
 
-Ability Haste n'est proposée qu'à partir de la première compétence.
+Ability Haste n'est proposée qu'à partir de la première compétence, donc dès le début pour le mage.
 
 À l'écran, chaque amélioration prise est une **icône** avec son niveau (épée, éclair, flèches, cœur, étoile, orbe, viseur). Le détail en pourcentage, par rapport au départ, n'apparaît que dans le menu de niveau.
 
@@ -616,3 +620,4 @@ Rien de cette liste n'est dans le jeu.
 | 31 | Écran titre « Last Night » au lancement ; musiques du titre (titre et choix du héros) et de fin (après la mort) |
 | 32 | La musique de partie change avec les deux premiers boss, en fondu enchaîné de 2 s : « Level 2 » à 5:00, « Level 3 » à 10:00 |
 | 33 | Nouveau mob, l'invocateur (Evil Wizard, 4:00) : garde ses distances et appelle 3 chauves-souris sans XP toutes les 6 s |
+| 34 | Le mage commence la partie avec Arcane Ray, régénère 2 PV/s et frappe à 100 (au lieu de 0 et 80) ; emplacements de compétence toujours affichés, cadenas sur les vides |

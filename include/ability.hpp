@@ -39,6 +39,8 @@ void RollAbilities(Run& run, Hero hero);
 // Upgrades the ability when owned, else learns it. Returns false when a slot must be replaced first.
 bool LearnAbility(Abilities& abilities, int ability);
 void ReplaceAbility(Abilities& abilities, int slot, int ability);
+// At the start of a run
+void LearnStartingAbility(Abilities& abilities, Hero hero);
 
 void DrawAbilityMenu(const Run& run, const Abilities& abilities);
 void DrawReplaceMenu(const Run& run, const Abilities& abilities);
