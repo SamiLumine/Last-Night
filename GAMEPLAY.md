@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 26 (l'animation de coup reçu).
+Dernière mise à jour : étape 27 (les sons et la musique).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -16,7 +16,8 @@ Dernière mise à jour : étape 26 (l'animation de coup reçu).
 7. [Mobs](#mobs)
 8. [Vagues](#vagues)
 9. [Monde et affichage](#monde-et-affichage)
-10. [À venir](#à-venir)
+10. [Sons et musique](#sons-et-musique)
+11. [À venir](#à-venir)
 
 ## Règles du jeu
 
@@ -495,6 +496,30 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 - Les rectangles vert, rouge et bleu sont des repères de débogage (sprite, hitbox, sol), masqués par défaut et affichés avec `F1`.
 - Le décor revient à sa position de départ à chaque nouvelle partie.
 
+## Sons et musique
+
+**Musique** : « Level 1 » de Juhani Junkala (CC0, voir `readme.md`), un morceau chiptune de 74 s qui boucle sans coupure, à 35 % du volume, sous les effets. Elle démarre du début à chaque partie et s'arrête à la mort ; l'écran de sélection est silencieux.
+
+Treize effets rétro 8 bits, un par événement (pack CC0 de Juhani Junkala, voir `readme.md`). Les sons fréquents sont plus faibles. Un son déjà en cours repart du début au lieu de s'empiler : dix ennemis touchés dans la même image ne font qu'un son. Pas de réglage du volume pour l'instant.
+
+| Événement | Fichier (`assets/sounds/`) | Volume |
+|---|---|---|
+| Coup d'épée (épéiste) | `sfx_wpn_sword3.wav` | 50 % |
+| Flèche (archère) | `sfx_weapon_singleshot2.wav` | 50 % |
+| Orbe (mage) | `sfx_wpn_laser1.wav` | 40 % |
+| Ennemi touché | `sfx_damage_hit2.wav` | 30 % |
+| Ennemi tué | `sfx_exp_shortest_soft1.wav` | 40 % |
+| Héros touché (pas sur une esquive) | `sfx_sounds_damage1.wav` | 80 % |
+| Mort du héros | `sfx_deathscream_human4.wav` | 80 % |
+| Saut | `sfx_movement_jump5.wav` | 50 % |
+| Cristal d'XP ramassé | `sfx_coin_single3.wav` | 30 % |
+| Niveau gagné (à l'ouverture du menu) | `sfx_sounds_powerup3.wav` | 60 % |
+| Explosion d'une flèche critique | `sfx_exp_short_soft1.wav` | 50 % |
+| Compétence lancée, Dash compris | `sfx_movement_portal5.wav` | 60 % |
+| Choix dans un menu (héros, amélioration, compétence, emplacement, `R`) | `sfx_menu_select2.wav` | 50 % |
+
+Changer un son ou la musique : remplacer le fichier, ou son nom et son volume dans `src/audio.cpp`.
+
 ## À venir
 
 Rien de cette liste n'est dans le jeu.
@@ -503,7 +528,7 @@ Rien de cette liste n'est dans le jeu.
 - **Personnages** : d'autres personnages, chacun avec son passif.
 - **Joueur** : nouveaux mouvements.
 - **Compétences** : beaucoup d'autres.
-- Menus, sons, sauvegarde.
+- Menus, réglage du volume, sauvegarde.
 
 ## Tenir ce document à jour
 
@@ -543,3 +568,4 @@ Rien de cette liste n'est dans le jeu.
 | 24 | Nouvelle héroïne, l'archère : flèches, critiques à 200 %, passif Explosive Arrows (repris du mage), sorts Piercing Arrow et Arrow Rain. Le mage devient lanceur de sorts : passif Arcane Mastery (sorts ×3, mana rendu par ses orbes), 90 PV, 80 dégâts |
 | 25 | Sprint sur `Maj gauche` pour tous les héros (×1,6 pendant 1,5 s, recharge de 8 s réduite par Agility, 3 s au minimum) et sa case dans le HUD ; animation de mort jouée avant l'écran de game over |
 | 26 | Animation de coup reçu des trois héros (0,3 s, visuelle seulement) ; le clignotement d'invulnérabilité atténue le héros au lieu de le cacher |
+| 27 | Sons : treize effets rétro (attaques des trois héros, coups et morts, saut, ramassage, niveau, explosion, compétences, menus) et une musique chiptune en boucle pendant la partie |
