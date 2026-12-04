@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include "../include/ability.hpp"
+#include "../include/audio.hpp"
 #include "../include/background.hpp"
 #include "../include/combat.hpp"
 #include "../include/config.hpp"
@@ -11,7 +12,7 @@
 #include <algorithm>
 #include <cstdio>
 
-static const int LAYER_COUNT = 7;
+static const int LAYER_COUNT = 4;
 
 // Longest simulated step: a frozen window must not produce a huge jump
 static const float MAX_DT = 0.05f;
@@ -77,6 +78,7 @@ static void Resume(Run& run, const Player& player, const Abilities& abilities)
     if (player.CanLevelUp()) {
         RollUpgrades(run, player.getStats(), HasAbility(abilities));
         run.phase = RunPhase::LEVEL_UP;
+        PlaySfx(Sfx::LEVEL_UP);
     }
     else {
         run.phase = RunPhase::PLAYING;
@@ -90,6 +92,8 @@ int main()
 
     InitWindow(1280, 720, "My Game");
     SetTargetFPS(60);
+    InitAudioDevice();
+    AudioLoad();
 
     ParallaxLayer layers[LAYER_COUNT];
     BackgroundLoad(layers, LAYER_COUNT);
@@ -114,6 +118,7 @@ int main()
     while (!WindowShouldClose())
     {
         float dt = std::min(GetFrameTime(), MAX_DT);
+        MusicUpdate();
 
         if (IsKeyPressed(KEY_F1)) showDebug = !showDebug;
         bool deathShown = run.phase == RunPhase::GAME_OVER && run.deathTime >= PLAYER_DEATH_TIME;
@@ -128,6 +133,8 @@ int main()
         }
 
         if (start >= 0) {
+            PlaySfx(Sfx::SELECT);
+            MusicStart();
             chosen = start;
             run = Run{};
             run.phase = RunPhase::PLAYING;
@@ -141,6 +148,7 @@ int main()
             for (int i = 0; i < UPGRADE_CHOICES; i++) {
                 if (!IsKeyPressed(KEY_ONE + i)) continue;
 
+                PlaySfx(Sfx::SELECT);
                 player.LevelUp(ApplyUpgrade(run.choices[i], player.getStats()));
                 run.taken[run.choices[i]]++;
 
@@ -158,6 +166,7 @@ int main()
             for (int i = 0; i < UPGRADE_CHOICES; i++) {
                 if (!IsKeyPressed(KEY_ONE + i)) continue;
 
+                PlaySfx(Sfx::SELECT);
                 if (LearnAbility(abilities, run.choices[i])) {
                     Resume(run, player, abilities);
                 }
@@ -172,6 +181,7 @@ int main()
             for (int i = 0; i < ABILITY_SLOTS; i++) {
                 if (!IsKeyPressed(KEY_ONE + i)) continue;
 
+                PlaySfx(Sfx::SELECT);
                 ReplaceAbility(abilities, i, run.pendingAbility);
                 Resume(run, player, abilities);
                 break;
@@ -193,6 +203,7 @@ int main()
 
             if (!player.isAlive()) {
                 run.phase = RunPhase::GAME_OVER;
+                MusicStop();
             }
             else if (player.CanLevelUp()) {
                 Resume(run, player, abilities);
@@ -267,7 +278,9 @@ int main()
     for (Texture2D texture : enemyTextures) UnloadTexture(texture);
     UnloadTexture(arrowTexture);
     BackgroundUnload(layers, LAYER_COUNT);
+    AudioUnload();
 
+    CloseAudioDevice();
     CloseWindow();
     return 0;
 }

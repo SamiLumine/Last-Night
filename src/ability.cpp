@@ -1,4 +1,5 @@
 #include "../include/ability.hpp"
+#include "../include/audio.hpp"
 #include <algorithm>
 #include <iterator>
 #include "raymath.h"
@@ -206,6 +207,7 @@ static void Cast(Abilities& abilities, AbilitySlot& slot, Player& player, const 
     abilities.target = AimPoint(enemies, abilities.origin, left);
     if (ability.shape != AbilityShape::AROUND) left = abilities.target.x < abilities.origin.x; // aimed spells face their target
 
+    PlaySfx(Sfx::SPELL);
     player.PlayAction(ability.anim, left, ability.duration);
     if (ability.dashSpeed > 0.0f) player.Dash(ability.dashSpeed, ability.duration);
     if (ability.invulnerable) player.MakeInvulnerable(ability.duration);

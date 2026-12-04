@@ -1,4 +1,5 @@
 #include "../include/combat.hpp"
+#include "../include/audio.hpp"
 #include <algorithm>
 #include <cmath>
 #include <iterator>
@@ -28,6 +29,7 @@ static bool FireAtNearest(Combat& combat, const EnemyPool& enemies, Player& play
 
     bool arrow = player.getCharacter().hero == Hero::ARCHER;
     *slot = { origin, Vector2Scale(direction, PROJECTILE_SPEED), PROJECTILE_LIFETIME, true, arrow };
+    PlaySfx(arrow ? Sfx::ARROW : Sfx::ORB);
     player.PlayAction(PlayerAnimState::ATTACK1, direction.x < 0.0f, std::min(arrow ? ARCHER_SHOT_TIME : WIZARD_CAST_TIME, player.getStats().attackInterval));
     return true;
 }
@@ -90,6 +92,7 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
     enemy.hurt = ENEMY_HURT_TIME;
     AddPopup(combat, enemy, damage, enemy.health <= 0.0f, crit);
 
+    PlaySfx(enemy.health <= 0.0f ? Sfx::ENEMY_DEATH : Sfx::ENEMY_HIT);
     if (enemy.health <= 0.0f) {
         enemy.active = false;
         enemy.dying = ENEMY_DEATH_TIME; // only drawn from now on
@@ -103,6 +106,7 @@ static void ExplodeArrow(Combat& combat, EnemyPool& enemies, Player& player, con
 {
     Vector2 center = target.position;
     float damage = player.getStats().attackDamage * EXPLOSIVE_ARROW_DAMAGE;
+    PlaySfx(Sfx::EXPLOSION);
 
     for (Enemy& enemy : enemies.enemies) {
         if (&enemy == &target || !enemy.active || !CheckCollisionCircles(center, EXPLOSIVE_ARROW_RADIUS, enemy.position, enemy.radius)) continue;
@@ -146,6 +150,7 @@ static bool SwingAtNearest(Combat& combat, EnemyPool& enemies, Player& player, V
         DamageEnemy(combat, player, enemy, stats.attackDamage);
     }
 
+    PlaySfx(Sfx::SWORD);
     player.PlayAction(PlayerAnimState::ATTACK1, side == 1, std::min(MELEE_ANIM_TIME, stats.attackInterval));
     return true;
 }
@@ -209,6 +214,7 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
         if (Vector2Distance(gem.position, center) <= stats.pickupRadius) {
             gem.active = false;
             player.AddXp((float)gem.xp);
+            PlaySfx(Sfx::PICKUP);
         }
     }
 }

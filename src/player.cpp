@@ -1,4 +1,5 @@
 #include "../include/player.hpp"
+#include "../include/audio.hpp"
 #include "../include/config.hpp"
 #include <algorithm>
 #include <cmath>
@@ -48,6 +49,7 @@ void Player::TakeDamage(float amount) {
     s.currentHealth = std::max(0.0f, s.currentHealth - amount * (1.0f - s.armor));
     setStats(s);
     if (isAlive()) hitTimer = PLAYER_HIT_TIME;
+    PlaySfx(isAlive() ? Sfx::PLAYER_HIT : Sfx::PLAYER_DEATH);
 }
 
 float Player::Heal(float amount) {
@@ -302,6 +304,7 @@ void Player::UpdateMovement(const World& world, float dt) {
     // jump
     if (IsKeyPressed(KEY_SPACE) && isGrounded && isAlive()) {
         vel.y = -JUMP_SPEED;
+        PlaySfx(Sfx::JUMP);
         isGrounded = false;
     }
 

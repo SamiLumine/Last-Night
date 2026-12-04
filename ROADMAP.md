@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 25 est fusionné dans `main` (pull request #9, 4 décembre 2026). L'étape 26 (animation de coup reçu), validée en jouant, est sur la branche `hit-animation`, poussée. Prochaines étapes :
-1. Pull request de `hit-animation` vers `main`.
+Tout le travail jusqu'à l'étape 26 est fusionné dans `main` (pull request #10, 4 décembre 2026). L'étape 27 (sons et musique), validée en jouant, est sur la branche `sounds`, poussée. L'étape 28 (décor de cimetière), validée en jouant, est sur la branche `night-background`, partie de `sounds`, poussée. Prochaines étapes :
+1. Pull request de `night-background` vers `main` (elle contient aussi `sounds`, qui n'a pas encore de pull request).
 2. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
@@ -82,7 +82,10 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [x] Animations des mobs et chiffre de soin validés le 4 décembre 2026 (branche `feedback-animations`)
 - [ ] Vol de vie à 1,25 % (étape 20, à la demande) : sorts vérifiés en jeu, ils soignent au même taux, même lancés pendant une attaque automatique. Simulation : épéiste 6:27 / 10:18 / 20:12 de survie médiane contre 4:56 / 4:29 / 4:10 pour le mage ; aucune partie n'atteint 30 min grâce à la réduction finale. **À juger en jouant** : l'épéiste survit bien plus longtemps que le mage
 - [x] Mobs au sol séparés (étape 22) : ils se poussent le long du sol, 80 % de la somme des rayons au minimum. Les volants se superposent toujours, comme voulu. Simulation : mage 4:51 / 4:25 / 4:02 (4:35 / 4:20 / 4:01 sans), épéiste 5:44 / 10:21 / 15:00+ (5:42 / 11:36 / 15:00+ sans), à 15 min de limite
-- [ ] Menus, sons, sauvegarde
+- [x] Sons (étape 27, à la demande) : treize effets du pack CC0 [512 Sound Effects (8-bit style)](https://opengameart.org/content/512-sound-effects-8-bit-style) de Juhani Junkala, choisis sur leur nom et leur durée (courts pour les sons fréquents), sans les avoir écoutés. **À écouter en jouant** : choix et volumes, surtout la flèche (un « single shot » d'arme à feu rétro) et le sort (un son de portail de 0,9 s). Le reste du pack (512 sons) peut fournir des remplaçants. Sons validés en jouant
+- [x] Musique (étape 27, à la demande) : « Level 1 » de [5 Chiptunes (Action)](https://opengameart.org/content/5-chiptunes-action), même auteur, CC0, réencodée en QOA (2,6 Mo au lieu de 13). Les quatre autres morceaux du pack (dont un écran titre de 11 s et une fin) pourront servir à des menus
+- [x] Décor de cimetière de nuit (étape 28, à la demande : la plaine de jour ne collait ni aux chauves-souris et squelettes ni à la musique). [GothicVania Cemetery](https://opengameart.org/content/gothicvania-cemetery-pack) d'ansimuz : ciel, montagnes et cimetière du pack, plus une bande d'herbe découpée dans sa planche de tuiles, calée sur le sol du jeu. **À juger en jouant** : lisibilité des ennemis bruns (chauve-souris, gobelin) sur le fond sombre
+- [ ] Menus, réglage du volume (ou touche pour couper le son), sauvegarde
 - [x] Sprint et animation de mort (étape 25, à la demande : « une compétence que tout le monde a, avec un cooldown réduit par Agility »). `Maj gauche` : ×1,6 pendant 1,5 s, recharge de 8 s, −0,6 s par Agility, 3 s au minimum ; case dans le HUD. À la mort, l'animation dure 1,2 s avant l'écran de game over, qui s'assombrit progressivement. **À juger en jouant** : durée et recharge du sprint. Le pilote de test ne peut pas envoyer `Maj` (voir le README des outils)
 - [x] Animation de coup reçu (étape 26) pour les trois héros, 0,3 s, visuelle seulement. Le clignotement cachait la moitié de l'animation : il atténue maintenant le héros (35 % d'opacité). **À juger en jouant** : lisibilité au milieu des ennemis
 - [ ] Séparer les ennemis entre eux, si leur nombre augmente : grille spatiale (voir les pistes du document technique)
@@ -100,11 +103,11 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [x] Rectangles de débogage : masqués par défaut, `F1` pour les afficher (étape 23)
 - [x] Gravité et saut dans `config.hpp` (`GRAVITY`, `JUMP_SPEED`), avec un `static_assert` : le saut doit passer au-dessus du boss (étape 23)
 - [x] Chronomètre avec les heures au-delà de 60:00 (étape 23)
-- [ ] Auteurs du personnage et du décor à créditer dans `readme.md` (l'auteur du dépôt s'en charge). Piste non confirmée pour le décor : [Nature Landscapes](https://free-game-assets.itch.io/nature-landscapes-free-pixel-art), mêmes tailles
+- [ ] Auteur du personnage à créditer dans `readme.md` (l'auteur du dépôt s'en charge). L'ancien décor de plaine a été retiré à l'étape 28
 - [ ] Build Linux non testé
 
 ## Décisions à ne pas rediscuter
 - Vue de côté, sol infini, attaque de base automatique.
-- Assets **gratuits et libres de droit uniquement** (CC0) : ni payant, ni licence à attribution obligatoire. Licence vérifiée sur la page, auteur crédité dans `readme.md`. Meshy abandonné (payant).
+- Assets **gratuits et libres de droit uniquement** (CC0) : ni payant, ni licence à attribution obligatoire. Licence vérifiée sur la page, auteur crédité dans `readme.md`. Meshy abandonné (payant). Exception acceptée le 4 décembre 2026 : le décor GothicVania Cemetery, CC0 sur sa page mais CC-BY 3.0 dans le fichier du pack ; le crédit dans `readme.md` couvre les deux.
 - Pourcentages réservés au menu de niveau, icônes à l'écran.
 - Les ennemis se renforcent par doublement : une croissance linéaire rendait le joueur immortel.
