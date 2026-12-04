@@ -26,10 +26,15 @@ static const SfxFile FILES[(int)Sfx::COUNT] = {
 // Empty until AudioLoad: playing an empty sound does nothing, as in the simulator
 static Sound sounds[(int)Sfx::COUNT] = {};
 
-// "Level 1" of the Retro Game Music Pack by Juhani Junkala, CC0, re-encoded from WAV to QOA (2.6 MB instead of 13)
-static const char* MUSIC_PATH = "assets/music/level1.qoa";
+// In the order of Track. Retro Game Music Pack by Juhani Junkala, CC0, re-encoded from WAV to QOA (five times smaller)
+static const char* TRACK_PATHS[(int)Track::COUNT] = {
+    "assets/music/title.qoa",
+    "assets/music/level1.qoa",
+    "assets/music/ending.qoa",
+};
 static const float MUSIC_VOLUME = 0.35f; // under the sound effects
-static Music music = {};
+static Music tracks[(int)Track::COUNT] = {};
+static Music* music = &tracks[0]; // the track that plays
 
 void AudioLoad()
 {
@@ -37,14 +42,17 @@ void AudioLoad()
         sounds[i] = LoadSound(FILES[i].path);
         SetSoundVolume(sounds[i], FILES[i].volume);
     }
-    music = LoadMusicStream(MUSIC_PATH);
-    SetMusicVolume(music, MUSIC_VOLUME);
+    for (int i = 0; i < (int)Track::COUNT; i++) {
+        tracks[i] = LoadMusicStream(TRACK_PATHS[i]);
+        SetMusicVolume(tracks[i], MUSIC_VOLUME);
+    }
+    tracks[(int)Track::ENDING].looping = false;
 }
 
 void AudioUnload()
 {
     for (Sound& sound : sounds) UnloadSound(sound);
-    UnloadMusicStream(music);
+    for (Music& track : tracks) UnloadMusicStream(track);
 }
 
 void PlaySfx(Sfx sfx)
@@ -52,24 +60,21 @@ void PlaySfx(Sfx sfx)
     PlaySound(sounds[(int)sfx]);
 }
 
-void MusicStart()
+void MusicStart(Track track)
 {
-    StopMusicStream(music); // rewinds
-    PlayMusicStream(music);
-}
-
-void MusicStop()
-{
-    StopMusicStream(music);
+    StopMusicStream(*music);
+    music = &tracks[(int)track];
+    StopMusicStream(*music); // rewinds
+    PlayMusicStream(*music);
 }
 
 void MusicPause(bool paused)
 {
-    if (paused) PauseMusicStream(music);
-    else ResumeMusicStream(music);
+    if (paused) PauseMusicStream(*music);
+    else ResumeMusicStream(*music);
 }
 
 void MusicUpdate()
 {
-    UpdateMusicStream(music);
+    UpdateMusicStream(*music);
 }

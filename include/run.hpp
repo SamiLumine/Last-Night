@@ -4,6 +4,7 @@
 #include <cstdio>
 
 enum class RunPhase {
+    TITLE,    // title screen, at launch
     SELECT,   // paused, waiting for the character choice
     PLAYING,
     LEVEL_UP, // paused, waiting for an upgrade choice
@@ -14,7 +15,7 @@ enum class RunPhase {
 };
 
 struct Run {
-    RunPhase phase = RunPhase::SELECT;
+    RunPhase phase = RunPhase::TITLE;
     float    time  = 0.0f; // seconds survived
     float    deathTime = 0.0f; // seconds since the hero died
     int      choices[UPGRADE_CHOICES] = {}; // upgrades or abilities offered

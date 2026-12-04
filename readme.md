@@ -1,4 +1,4 @@
-# MyGame
+# Last Night
 
 Small 2D C++17 game using [Raylib](https://www.raylib.com/) and CMake.
 
@@ -73,6 +73,6 @@ The archer and her arrow (`assets/sprite-sheets/archer.png`, `arrow.png`) are [H
 
 The sound effects (`assets/sounds/`) come from [512 Sound Effects (8-bit style)](https://opengameart.org/content/512-sound-effects-8-bit-style) by Juhani Junkala (SubspaceAudio), licensed CC0. Thirteen of them are used, unchanged, under their original file names.
 
-The music (`assets/music/level1.qoa`) is "Level 1" from [5 Chiptunes (Action)](https://opengameart.org/content/5-chiptunes-action) by Juhani Junkala (SubspaceAudio), licensed CC0. It was re-encoded from WAV to raylib's QOA format to make it five times smaller.
+The music (`assets/music/title.qoa`, `level1.qoa`, `ending.qoa`) is "Title Screen", "Level 1" and "Ending" from [5 Chiptunes (Action)](https://opengameart.org/content/5-chiptunes-action) by Juhani Junkala (SubspaceAudio), licensed CC0. They were re-encoded from WAV to raylib's QOA format to make them five times smaller.
 
 The background (`assets/cemetery/`) comes from [GothicVania Cemetery Pack](https://opengameart.org/content/gothicvania-cemetery-pack) by Luis Zuno ([ansimuz](https://www.patreon.com/ansimuz)). The page lists it as CC0, while the license file in the pack says CC-BY 3.0: this credit covers both. `sky.png`, `mountains.png` and `graveyard.png` are the pack's background layers, unchanged; `ground.png` is a strip cut from its tileset.

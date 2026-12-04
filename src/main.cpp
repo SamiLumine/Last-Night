@@ -14,7 +14,12 @@
 #include <cstdio>
 #include <cstdlib>
 
+static const char* GAME_TITLE = "Last Night";
+
 static const int LAYER_COUNT = 4;
+
+// Speed of the background on the title screen, as if the hero walked
+static const float TITLE_SCROLL = 60.0f;
 
 // Longest simulated step: a frozen window must not produce a huge jump
 static const float MAX_DT = 0.05f;
@@ -52,6 +57,15 @@ static void SaveRecords(const float best[CHARACTER_COUNT])
 static void DrawTextCentered(const char* text, int y, int fontSize, Color color)
 {
     DrawText(text, (GetScreenWidth() - MeasureText(text, fontSize)) / 2, y, fontSize, color);
+}
+
+static void DrawTitle()
+{
+    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.45f));
+    DrawTextCentered(GAME_TITLE, 190, 130, GOLD);
+    DrawTextCentered("How long will you last?", 340, 30, LIGHTGRAY);
+    if (fmod(GetTime(), 1.0) < 0.6) DrawTextCentered("Press Enter", 470, 40, WHITE); // blinks
+    DrawText("Esc: quit", 20, GetScreenHeight() - 40, 20, LIGHTGRAY);
 }
 
 static void DrawHealthBar(const Stats& stats)
@@ -120,7 +134,7 @@ int main()
     // Assets are copied next to the executable
     ChangeDirectory(GetApplicationDirectory());
 
-    InitWindow(1280, 720, "My Game");
+    InitWindow(1280, 720, GAME_TITLE);
     SetTargetFPS(60);
     InitAudioDevice();
     AudioLoad();
@@ -148,7 +162,8 @@ int main()
     Combat combat;
     Abilities abilities;
 
-    SetExitKey(KEY_NULL); // Esc pauses the run; it quits from the hero choice
+    MusicStart(Track::TITLE);
+    SetExitKey(KEY_NULL); // Esc pauses the run, goes back, and quits from the title screen
     bool quit = false;
     while (!quit && !WindowShouldClose())
     {
@@ -162,7 +177,12 @@ int main()
         if (IsKeyPressed(KEY_ESCAPE)) {
             if (run.phase == RunPhase::PLAYING) { run.phase = RunPhase::PAUSED; MusicPause(true); }
             else if (run.phase == RunPhase::PAUSED) { run.phase = RunPhase::PLAYING; MusicPause(false); }
-            else if (run.phase == RunPhase::SELECT) quit = true;
+            else if (run.phase == RunPhase::SELECT) run.phase = RunPhase::TITLE;
+            else if (run.phase == RunPhase::TITLE) quit = true;
+        }
+        else if (run.phase == RunPhase::TITLE && IsKeyPressed(KEY_ENTER)) {
+            PlaySfx(Sfx::SELECT);
+            run.phase = RunPhase::SELECT;
         }
         bool paused = run.phase == RunPhase::PAUSED;
         if (paused && IsKeyPressed(KEY_A)) quit = true; // Q on an AZERTY keyboard
@@ -170,7 +190,7 @@ int main()
         bool deathShown = run.phase == RunPhase::GAME_OVER && run.deathTime >= PLAYER_DEATH_TIME;
         if ((deathShown || paused) && IsKeyPressed(KEY_C)) {
             run.phase = RunPhase::SELECT;
-            MusicStop();
+            MusicStart(Track::TITLE);
         }
 
         int start = -1; // character of the run to start
@@ -183,7 +203,7 @@ int main()
 
         if (start >= 0) {
             PlaySfx(Sfx::SELECT);
-            MusicStart();
+            MusicStart(Track::LEVEL);
             chosen = start;
             run = Run{};
             run.phase = RunPhase::PLAYING;
@@ -252,7 +272,7 @@ int main()
 
             if (!player.isAlive()) {
                 run.phase = RunPhase::GAME_OVER;
-                MusicStop();
+                MusicStart(Track::ENDING);
                 if (run.time > best[chosen]) { // only a death counts: an abandoned run is no record
                     best[chosen] = run.time;
                     run.record = true;
@@ -262,6 +282,9 @@ int main()
             else if (player.CanLevelUp()) {
                 Resume(run, player, abilities);
             }
+        }
+        else if (run.phase == RunPhase::TITLE) {
+            BackgroundUpdate(layers, LAYER_COUNT, TITLE_SCROLL, dt);
         }
         else if (run.phase == RunPhase::GAME_OVER) {
             run.deathTime += dt;
@@ -273,57 +296,60 @@ int main()
 
         BackgroundDraw(layers, LAYER_COUNT);
 
-        // Follow the player horizontally
-        float halfWidth = GetScreenWidth() / 2.0f;
-        Rectangle playerHitbox = player.getHitbox();
-        Camera2D camera = {};
-        camera.offset = { halfWidth, 0.0f };
-        camera.target = { playerHitbox.x + playerHitbox.width / 2.0f, 0.0f };
-        camera.zoom = 1.0f;
-        world.ground.x = camera.target.x - halfWidth;
+        if (run.phase == RunPhase::TITLE) DrawTitle();
+        else {
+            // Follow the player horizontally
+            float halfWidth = GetScreenWidth() / 2.0f;
+            Rectangle playerHitbox = player.getHitbox();
+            Camera2D camera = {};
+            camera.offset = { halfWidth, 0.0f };
+            camera.target = { playerHitbox.x + playerHitbox.width / 2.0f, 0.0f };
+            camera.zoom = 1.0f;
+            world.ground.x = camera.target.x - halfWidth;
 
-        BeginMode2D(camera);
-        player.Draw();
-        EnemiesDraw(enemies, enemyTextures, camera.target.x, run.time);
-        AbilitiesDraw(abilities, player);
-        CombatDraw(combat, arrowTexture);
+            BeginMode2D(camera);
+            player.Draw();
+            EnemiesDraw(enemies, enemyTextures, camera.target.x, run.time);
+            AbilitiesDraw(abilities, player);
+            CombatDraw(combat, arrowTexture);
 
-        if (showDebug) DrawRectangleLinesEx(world.ground, 1.0f, BLUE);
-        EndMode2D();
+            if (showDebug) DrawRectangleLinesEx(world.ground, 1.0f, BLUE);
+            EndMode2D();
 
-        DrawHealthBar(player.getStats());
-        DrawXpBar(player);
-        DrawPassive(player.getCharacter());
-        DrawTakenUpgrades(run);
-        AbilitiesDrawHud(abilities, player.getStats());
-        DrawSprintHud(player);
-        DrawBossHud(enemies);
+            DrawHealthBar(player.getStats());
+            DrawXpBar(player);
+            DrawPassive(player.getCharacter());
+            DrawTakenUpgrades(run);
+            AbilitiesDrawHud(abilities, player.getStats());
+            DrawSprintHud(player);
+            DrawBossHud(enemies);
 
-        char clock[16]; // own buffer: TextFormat recycles its few buffers before the game over text
-        FormatTime(clock, sizeof clock, run.time);
-        DrawTextCentered(clock, 20, 40, WHITE);
+            char clock[16]; // own buffer: TextFormat recycles its few buffers before the game over text
+            FormatTime(clock, sizeof clock, run.time);
+            DrawTextCentered(clock, 20, 40, WHITE);
 
-        if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats(), player.getCharacter().base, player.getCharacter().canRegen);
-        if (run.phase == RunPhase::SELECT) DrawCharacterSelect(characterTextures, best);
-        if (run.phase == RunPhase::ABILITY) DrawAbilityMenu(run, abilities);
-        if (run.phase == RunPhase::REPLACE) DrawReplaceMenu(run, abilities);
+            if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats(), player.getCharacter().base, player.getCharacter().canRegen);
+            if (run.phase == RunPhase::SELECT) DrawCharacterSelect(characterTextures, best);
+            if (run.phase == RunPhase::ABILITY) DrawAbilityMenu(run, abilities);
+            if (run.phase == RunPhase::REPLACE) DrawReplaceMenu(run, abilities);
 
-        // Stats help choosing: always shown during a choice, else while TAB is held
-        bool choosing = run.phase == RunPhase::LEVEL_UP || run.phase == RunPhase::ABILITY || run.phase == RunPhase::REPLACE;
-        if (choosing || (run.phase == RunPhase::PLAYING && IsKeyDown(KEY_TAB))) DrawStatsPanel(player.getCharacter(), player.getStats());
+            // Stats help choosing: always shown during a choice, else while TAB is held
+            bool choosing = run.phase == RunPhase::LEVEL_UP || run.phase == RunPhase::ABILITY || run.phase == RunPhase::REPLACE;
+            if (choosing || (run.phase == RunPhase::PLAYING && IsKeyDown(KEY_TAB))) DrawStatsPanel(player.getCharacter(), player.getStats());
 
-        if (run.phase == RunPhase::GAME_OVER) {
-            // The screen darkens while the hero falls, the text comes once the body lies still
-            float shown = std::min(1.0f, run.deathTime / PLAYER_DEATH_TIME);
-            DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f * shown));
-            if (shown >= 1.0f) {
-                DrawTextCentered("GAME OVER", 260, 80, RED);
-                DrawTextCentered(TextFormat("Survived %s", clock), 360, 40, WHITE);
-                DrawTextCentered("Press R to restart, C to change hero", 430, 30, WHITE);
-                char record[16];
-                FormatTime(record, sizeof record, best[chosen]);
-                if (run.record) DrawTextCentered("New record!", 480, 30, GOLD);
-                else DrawTextCentered(TextFormat("Best %s", record), 480, 30, LIGHTGRAY);
+            if (run.phase == RunPhase::GAME_OVER) {
+                // The screen darkens while the hero falls, the text comes once the body lies still
+                float shown = std::min(1.0f, run.deathTime / PLAYER_DEATH_TIME);
+                DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f * shown));
+                if (shown >= 1.0f) {
+                    DrawTextCentered("GAME OVER", 260, 80, RED);
+                    DrawTextCentered(TextFormat("Survived %s", clock), 360, 40, WHITE);
+                    DrawTextCentered("Press R to restart, C to change hero", 430, 30, WHITE);
+                    char record[16];
+                    FormatTime(record, sizeof record, best[chosen]);
+                    if (run.record) DrawTextCentered("New record!", 480, 30, GOLD);
+                    else DrawTextCentered(TextFormat("Best %s", record), 480, 30, LIGHTGRAY);
+                }
             }
         }
 
@@ -337,7 +363,7 @@ int main()
         else if (muted) {
             DrawText("Muted (M)", GetScreenWidth() - MeasureText("Muted (M)", 20) - 20, 20, 20, LIGHTGRAY);
         }
-        if (run.phase == RunPhase::SELECT) DrawText("Esc: quit", 20, GetScreenHeight() - 40, 20, LIGHTGRAY);
+        if (run.phase == RunPhase::SELECT) DrawText("Esc: back", 20, GetScreenHeight() - 40, 20, LIGHTGRAY);
 
         EndDrawing();
     }

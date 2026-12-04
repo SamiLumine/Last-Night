@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 29 est fusionné dans `main` (pull request #13, 4 décembre 2026). L'étape 30 (meilleur temps par héros), validée en jouant, est sur la branche `best-time`, poussée. Prochaines étapes :
-1. Pull request de `best-time` vers `main`.
+Tout le travail jusqu'à l'étape 30 est fusionné dans `main` (pull request #14, 4 décembre 2026). L'étape 31 (écran titre « Last Night » et musiques du titre et de fin), validée en jouant, est sur la branche `title-screen`, poussée. Prochaines étapes :
+1. Pull request de `title-screen` vers `main`.
 2. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
@@ -84,6 +84,7 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [x] Mobs au sol séparés (étape 22) : ils se poussent le long du sol, 80 % de la somme des rayons au minimum. Les volants se superposent toujours, comme voulu. Simulation : mage 4:51 / 4:25 / 4:02 (4:35 / 4:20 / 4:01 sans), épéiste 5:44 / 10:21 / 15:00+ (5:42 / 11:36 / 15:00+ sans), à 15 min de limite
 - [x] Sons (étape 27, à la demande) : treize effets du pack CC0 [512 Sound Effects (8-bit style)](https://opengameart.org/content/512-sound-effects-8-bit-style) de Juhani Junkala, choisis sur leur nom et leur durée (courts pour les sons fréquents), sans les avoir écoutés. **À écouter en jouant** : choix et volumes, surtout la flèche (un « single shot » d'arme à feu rétro) et le sort (un son de portail de 0,9 s). Le reste du pack (512 sons) peut fournir des remplaçants. Sons validés en jouant
 - [x] Musique (étape 27, à la demande) : « Level 1 » de [5 Chiptunes (Action)](https://opengameart.org/content/5-chiptunes-action), même auteur, CC0, réencodée en QOA (2,6 Mo au lieu de 13). Les quatre autres morceaux du pack (dont un écran titre de 11 s et une fin) pourront servir à des menus
+- [x] Écran titre (étape 31) : le jeu s'appelle **Last Night** (choix de l'auteur, 4 décembre 2026). Nom sur le décor qui défile, `Entrée` pour commencer, `Échap` pour quitter ; « Title Screen » boucle sur le titre et le choix du héros, « Ending » joue une fois après la mort. L'exécutable garde le nom `MyGame.exe`. Restent dans le pack : « Level 2 » et « Level 3 »
 - [x] Décor de cimetière de nuit (étape 28, à la demande : la plaine de jour ne collait ni aux chauves-souris et squelettes ni à la musique). [GothicVania Cemetery](https://opengameart.org/content/gothicvania-cemetery-pack) d'ansimuz : ciel, montagnes et cimetière du pack, plus une bande d'herbe découpée dans sa planche de tuiles, calée sur le sol du jeu. **À juger en jouant** : lisibilité des ennemis bruns (chauve-souris, gobelin) sur le fond sombre
 - [x] Pause et coupure du son (étape 29) : `Échap` met en pause (reprendre, `R` recommencer, `C` changer de héros, `Q` quitter) au lieu de fermer la fenêtre, et quitte depuis le choix du héros ; `M` coupe ou remet tout le son. Touches aux positions AZERTY, comme `A Z E`
 - [x] Meilleur temps par héros (étape 30) : enregistré à la mort dans `records.txt` à côté de l'exécutable, affiché sur l'écran de choix et au game over. Une run abandonnée ne compte pas
