@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 19 est fusionné dans `main` (pull request #4, 3 décembre 2026). L'étape 20 est sur la branche `feedback-animations`, poussée, pas encore fusionnée. En cours : mini-boss et boss, branche `bosses`. Prochaines étapes :
-1. Mini-boss et boss (section B), branche `bosses`.
+Tout le travail jusqu'à l'étape 19 est fusionné dans `main` (pull request #4, 3 décembre 2026). L'étape 20 est sur la branche `feedback-animations`, poussée, pas encore fusionnée. L'étape 21 (élites et boss) est sur la branche `bosses`, poussée, pas encore fusionnée. Prochaines étapes :
+1. Pull request de `feedback-animations` et `bosses` vers `main`.
 2. Rejouer les deux héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux (section B).
 3. Mobs au sol empilés.
 
@@ -46,7 +46,9 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [ ] **À rejouer** : ressenti de la croissance et des monstres après 7 min
 - [x] Vol de vie à 1 % essayé en jouant : bien en début de partie, trop fort en fin de partie. Ramené à 0,66 % (étape 19), avec une invulnérabilité de l'épéiste divisée par deux (0,25 s) et une **réduction des dégâts finaux** des monstres (0 avant 5 min, puis vers 95 %, demi-vie 5 min, à la demande pour l'étaler sur 20 à 30 min ; une première version à 97 % et 2 min coupait les parties vers 12 à 15 min). Simulation : aucune partie n'atteint 30 min, les 10 % les plus longues finissent vers 17 à 20 min (23 à 25 min sans la réduction)
 - [x] Rééquilibrage de l'étape 19 validé en jouant le 3 décembre 2026
-- [ ] Mini-boss et boss : l'armure des monstres plafonne déjà à 70 % et la réduction finale monte vers 95 % ; leur donner plutôt des PV et des attaques propres, et peut-être une pénétration d'armure au joueur (qui ne traverserait pas la réduction finale)
+- [x] Élites et boss (étape 21) : PV et attaques propres plutôt que plus d'armure. Élite toutes les 90 s (×12 PV, ×1,5 dégâts et taille), Goblin Warlord toutes les 5 min (charge à sauter). Simulation : ils coûtent 10 à 40 s de survie, le mage meurt en général avant le boss
+- [ ] **À rejouer** : lisibilité de l'élan du boss, difficulté de la charge, PV du boss à 5 et 10 min
+- [ ] Piste : pénétration d'armure au joueur (qui ne traverserait pas la réduction finale)
 - [x] Croissance par niveau affichée sur les cartes de sélection (étape 20)
 - [x] Soin du vol de vie visible : chiffre vert cumulé au-dessus de l'épéiste (étape 20)
 - [ ] Armor reste un choix faible pour le robot (−5 % de survie à toujours la prendre, −9 % pour le mage). Plus fort (+15 ou +20 points, 60 %), il se cumule avec le vol de vie et rend jusqu'à 27 % des parties sans fin. Piste : un plafond commun esquive + armure, d'autres stats défensives pour une future classe tank

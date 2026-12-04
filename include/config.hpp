@@ -109,7 +109,35 @@ constexpr int   MAX_ENEMY_SHOTS   = 48;
 constexpr float ENEMY_SHOT_SPEED  = 320.0f; // pixels per second, straight at where the player was
 constexpr float ENEMY_SHOT_RADIUS = 9.0f;
 constexpr float ENEMY_SHOT_LIFETIME = 3.0f;
-constexpr float ENEMY_RADIUS_MAX  = SKELETON_RADIUS;
+// Elites (mini-bosses): a bigger copy of a monster of the moment, every ELITE_INTERVAL seconds
+constexpr float ELITE_FIRST       = 90.0f;
+constexpr float ELITE_INTERVAL    = 90.0f;
+constexpr float ELITE_HEALTH      = 12.0f;  // multiplier of the monster health
+constexpr float ELITE_DAMAGE      = 1.5f;   // multiplier of its damage
+constexpr float ELITE_SIZE        = 1.5f;   // sprite and hitbox
+constexpr int   ELITE_XP          = 10;
+constexpr float ELITE_STAGGER     = 0.4f;   // share of the knockback it takes
+// Boss: the goblin warlord, every BOSS_INTERVAL seconds, one at a time. Health and damage double with time like the others.
+constexpr float BOSS_FIRST        = 300.0f;
+constexpr float BOSS_INTERVAL     = 300.0f;
+constexpr float BOSS_RADIUS       = 55.0f;  // hitbox 110 px tall: a jump (160 px) clears it
+constexpr float BOSS_HEALTH       = 2500.0f;
+constexpr float BOSS_DAMAGE       = 20.0f;
+constexpr float BOSS_SPEED        = 90.0f;
+constexpr int   BOSS_XP           = 40;
+constexpr float BOSS_STAGGER      = 0.1f;
+// Charge: stops and flashes for WINDUP seconds, then rushes for TIME seconds toward where the player was
+constexpr float BOSS_CHARGE_RELOAD = 6.0f;
+constexpr float BOSS_CHARGE_WINDUP = 0.8f;
+constexpr float BOSS_CHARGE_TIME   = 0.8f;
+constexpr float BOSS_CHARGE_SPEED  = 700.0f;
+constexpr float BOSS_CHARGE_RANGE  = 700.0f;
+constexpr float BOSS_BANNER_TIME   = 3.0f;  // seconds the boss name stays on screen
+constexpr float ENEMY_RADIUS_MAX  = BOSS_RADIUS;
+
+static_assert(SKELETON_RADIUS * ELITE_SIZE <= ENEMY_RADIUS_MAX, "ENEMY_RADIUS_MAX must stay the biggest radius");
+static_assert(BOSS_FIRST >= ELITE_FIRST && BOSS_CHARGE_WINDUP + BOSS_CHARGE_TIME < BOSS_CHARGE_RELOAD, "invalid boss timings");
+static_assert(BOSS_CHARGE_SPEED > SWORDSMAN_SPEED && BOSS_CHARGE_SPEED > WIZARD_SPEED, "the charge must be jumped over, not outrun");
 
 static_assert(BAT_UNLOCK == 0.0f, "the first type must be there from the start");
 static_assert(EYE_SPEED * (1.0f + ENEMY_SPEED_VARIATION) < SWORDSMAN_SPEED, "fleeing must stay possible");

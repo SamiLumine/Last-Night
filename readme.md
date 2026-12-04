@@ -66,6 +66,6 @@ Their original authors and licenses have not been identified yet and will be add
 
 The bat (`assets/sprite-sheets/bat.png`) is [Bat (32x32)](https://opengameart.org/content/bat-32x32) by MoikMellah, licensed CC0. It was cropped to the brown flight frames and its background made transparent.
 
-The flying eye, skeleton and mushroom (`assets/sprite-sheets/flying-eye.png`, `skeleton.png`, `mushroom.png`) come from [Monsters Creatures Fantasy](https://luizmelo.itch.io/monsters-creatures-fantasy) by LuizMelo, licensed CC0. Each sheet stacks the pack's animation strips, one per row: move, idle (skeleton and mushroom), attack, hit and death.
+The flying eye, skeleton, mushroom and goblin (`assets/sprite-sheets/flying-eye.png`, `skeleton.png`, `mushroom.png`, `goblin.png`) come from [Monsters Creatures Fantasy](https://luizmelo.itch.io/monsters-creatures-fantasy) by LuizMelo, licensed CC0. Each sheet stacks the pack's animation strips, one per row: move, idle (skeleton, mushroom and goblin), attack, hit and death.
 
 The wizard (`assets/sprite-sheets/wizard.png`) is [Wizard Pack](https://luizmelo.itch.io/wizard-pack) by LuizMelo, licensed CC0. Its eight animation strips were assembled into one sheet.

@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 20 (animations des mobs, soin visible).
+Dernière mise à jour : étape 21 (élites et boss).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -268,7 +268,7 @@ Une amélioration arrivée à sa limite n'est plus proposée.
 
 ## Mobs
 
-Quatre types, décrits par un tableau (`ENEMY_TYPES` dans `src/enemy.cpp`) et leurs constantes (`BAT_*`, `EYE_*`, `SKELETON_*`, `MUSHROOM_*`). Les nouveaux types arrivent au fil de la partie, puis se mêlent aux chauves-souris.
+Quatre types, décrits par un tableau (`ENEMY_TYPES` dans `src/enemy.cpp`) et leurs constantes (`BAT_*`, `EYE_*`, `SKELETON_*`, `MUSHROOM_*`). Les nouveaux types arrivent au fil de la partie, puis se mêlent aux chauves-souris. S'y ajoutent des **élites** (copies renforcées d'un mob, toutes les 90 s) et un **boss**, le Goblin Warlord (toutes les 5 min).
 
 ### Règles communes
 - **PV** : valeur de la fiche à l'apparition, ± 30 %, doublés toutes les 110 s de partie (`ENEMY_HEALTH_VARIATION`, `ENEMY_HEALTH_DOUBLING`).
@@ -374,6 +374,45 @@ Plus d'XP le rend trop rentable : avec 4 XP, jusqu'à 42 % des parties simulées
 
 **Apparition** : à partir de 3:00. **Sprite** : `mushroom.png`, Monsters Creatures Fantasy, LuizMelo, CC0.
 
+### Fiche : élite
+
+Un mob ordinaire tiré comme une apparition normale (chauve-souris comprise), en version renforcée : plus grand, teinté d'or, avec une petite barre de PV dorée au-dessus de lui.
+
+| Stat | Valeur | Constante |
+|---|---|---|
+| PV | 12 × ceux du mob au même moment | `ELITE_HEALTH` |
+| Dégâts (contact et spores) | 1,5 × | `ELITE_DAMAGE` |
+| Taille (sprite et hitbox) | 1,5 × | `ELITE_SIZE` |
+| Recul subi | 40 % | `ELITE_STAGGER` |
+| Butin | 10 XP, grosse gemme dorée | `ELITE_XP` |
+
+**Moveset** : celui de son type.
+
+**Apparition** : une à 1:30, puis toutes les 90 s (`ELITE_FIRST`, `ELITE_INTERVAL`). Elle attend une place libre si 200 ennemis sont déjà là, et ne disparaît jamais en s'éloignant.
+
+### Fiche : boss, Goblin Warlord
+
+![Goblin Warlord](assets/sprite-sheets/goblin.png)
+
+| Stat | Valeur | Constante |
+|---|---|---|
+| PV | 2500, avec les règles communes : environ 16 500 à 5:00 | `BOSS_HEALTH` |
+| Dégâts au contact | 20, avec les règles communes : 48 à 5:00 | `BOSS_DAMAGE` |
+| Vitesse | 90 px/s (63 à 117) | `BOSS_SPEED` |
+| Hitbox | Cercle de 55 px, sprite deux fois plus haut que le héros | `BOSS_RADIUS` |
+| Recul subi | 10 % | `BOSS_STAGGER` |
+| Butin | 40 XP, grosse gemme dorée | `BOSS_XP` |
+
+**Moveset**
+- **Marche** vers le joueur, au sol.
+- **Charge** : toutes les 6 s (la première 3 s après son arrivée), si le joueur est à moins de 700 px à l'horizontale (`BOSS_CHARGE_RELOAD`, `BOSS_CHARGE_RANGE`). Il s'arrête et clignote en orange pendant 0,8 s (`BOSS_CHARGE_WINDUP`), puis fonce 0,8 s à 700 px/s, environ 560 px, vers le côté où était le joueur (`BOSS_CHARGE_TIME`, `BOSS_CHARGE_SPEED`). Frost Nova ne ralentit pas la course. Elle blesse comme un contact. **Pour l'esquiver** : sauter par-dessus (le saut dépasse sa hitbox), courir ne suffit pas.
+
+**Apparition** : à 5:00, puis toutes les 5 min (`BOSS_FIRST`, `BOSS_INTERVAL`). Un seul boss à la fois : le suivant attend la mort du précédent. À son arrivée, son nom s'affiche en grand pendant 3 s (`BOSS_BANNER_TIME`) ; tant qu'il vit, sa barre de PV et son nom restent en haut de l'écran. Il ne disparaît jamais en s'éloignant.
+
+**Sprite** : `goblin.png`, Monsters Creatures Fantasy, LuizMelo, CC0.
+
+**Simulation** (médiane de survie, robot bon / moyen / faible) : épéiste 5:52 / 11:46 / 18:39, mage 4:35 / 4:20 / 4:01. Élites et boss coûtent de 10 à 40 s ; la plupart des parties du mage finissent avant le boss.
+
 ### Animations
 Les monstres du pack jouent cinq animations, la chauve-souris n'a que son vol :
 
@@ -383,6 +422,7 @@ Les monstres du pack jouent cinq animations, la chauve-souris n'a que son vol :
 | Repos | Squelette ou champignon arrêté |
 | Attaque | Au contact du joueur ; lancer de spore pour le champignon (l'élan de 0,5 s, puis la fin du geste) |
 | Coup reçu | 0,25 s après chaque coup (`ENEMY_HURT_TIME`), en plus du flash rouge |
+| Charge (boss) | Clignote en orange pendant l'élan, puis déplacement accéléré |
 | Mort | 0,7 s (`ENEMY_DEATH_TIME`) : le corps joue sa chute, s'efface, et un volant tombe au sol. Un corps ne gêne plus rien et ne compte plus comme ennemi |
 
 Les animations ne changent rien au jeu, sauf l'élan du champignon.
@@ -422,7 +462,8 @@ Les animations ne changent rien au jeu, sauf l'élan du champignon.
 | 10:00 | 9,5 |
 
 - **Plafond** : 200 ennemis en même temps (`MAX_ENEMIES`). Au-delà, les apparitions sont ignorées jusqu'à ce qu'une place se libère.
-- **Recyclage** : un ennemi à plus de 1500 px disparaît, sans donner d'XP.
+- **Recyclage** : un ennemi à plus de 1500 px disparaît, sans donner d'XP. Pas les élites ni le boss.
+- **Élites et boss** : en plus de ce débit, une élite toutes les 90 s et un boss toutes les 5 min (voir leurs fiches).
 
 Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 
@@ -443,7 +484,6 @@ Rien de cette liste n'est dans le jeu.
 - **Personnages** : d'autres personnages, chacun avec son passif.
 - **Joueur** : course avec Maj, animation de mort, nouveaux mouvements.
 - **Compétences** : beaucoup d'autres.
-- **Mobs** : mini-boss et boss.
 - Menus, sons, sauvegarde.
 
 ## Tenir ce document à jour
@@ -478,3 +518,4 @@ Rien de cette liste n'est dans le jeu.
 | 18 | Trois nouveaux mobs : œil volant (rapide et fragile, 1:00), squelette (lent et résistant, au sol, 2:00), champignon (tireur de spores, 3:00) |
 | 19 | Rééquilibrage : vol de vie à 0,66 %, mage à 65 dégâts, champignon à 6 dégâts ; invulnérabilité propre à chaque héros (épéiste 0,25 s) ; réduction des dégâts finaux des monstres, vers 95 % à partir de 5 min, étalée sur 20 à 30 min |
 | 20 | Animations des mobs (repos, attaque, coup reçu, mort) ; élan de 0,5 s avant chaque spore ; chiffre vert du vol de vie ; croissance par niveau sur les cartes de sélection ; vol de vie à 1,25 % |
+| 21 | Élites toutes les 90 s (×12 PV, ×1,5 dégâts et taille, 10 XP) ; boss Goblin Warlord toutes les 5 min, avec une charge à esquiver en sautant, une barre de PV et son nom à l'écran |

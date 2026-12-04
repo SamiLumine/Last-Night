@@ -215,7 +215,7 @@ void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, P
         for (Enemy& enemy : enemies.enemies) {
             if (!enemy.active || !InArea(abilities, ability, playerCenter, enemy.position, enemy.radius)) continue;
 
-            enemy.knockback = enemy.position.x < center.x ? -ability.knockback : ability.knockback;
+            enemy.knockback = (enemy.position.x < center.x ? -ability.knockback : ability.knockback) * enemy.stagger;
             enemy.slow = std::max(enemy.slow, ability.slow);
             DamageEnemy(combat, player, enemy, damage);
         }
