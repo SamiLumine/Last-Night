@@ -64,6 +64,8 @@ static constexpr Ability ABILITIES[] = {
     { "Arrow Rain",  "Arrows over the nearest crowd",     ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK3, Color{ 235, 200, 120, 255 }, 40.0f, 9.0f,  1.50f, 0.25f, 170.0f, 0.8f, 0.0f,    0.0f, 0.0f,    false },
 };
 static const int ABILITY_COUNT = (int)std::size(ABILITIES);
+static const int ARCANE_RAY = 4;
+static_assert(ABILITIES[ARCANE_RAY].heroes == WIZARD && ABILITIES[ARCANE_RAY].shape == AbilityShape::BEAM, "ARCANE_RAY must point to the wizard's ray");
 static_assert(std::size(ICONS) == std::size(ABILITIES), "one icon per ability");
 
 static constexpr int CountAbilities(unsigned hero)
@@ -276,10 +278,16 @@ void AbilitiesDraw(const Abilities& abilities, const Player& player)
     }
 }
 
+// An empty slot, until an ability is learned there
+static void DrawPadlock(Vector2 center)
+{
+    DrawRing({ center.x, center.y - 6.0f }, 7.0f, 10.0f, 180.0f, 360.0f, 16, GRAY);
+    DrawRectangleRec({ center.x - 13.0f, center.y - 6.0f, 26.0f, 20.0f }, GRAY);
+    DrawCircleV({ center.x, center.y + 2.0f }, 3.0f, BLACK);
+}
+
 void AbilitiesDrawHud(const Abilities& abilities, const Stats& stats)
 {
-    if (!HasAbility(abilities)) return;
-
     const float size = 64.0f;
     const float gap = 10.0f;
     const float width = ABILITY_SLOTS * size + (ABILITY_SLOTS - 1) * gap;
@@ -307,6 +315,9 @@ void AbilitiesDrawHud(const Abilities& abilities, const Stats& stats)
 
             float ratio = slot.cooldown / (ability.cooldown * stats.abilityCooldown);
             DrawRectangleRec({ box.x, box.y, size, size * std::min(1.0f, ratio) }, Fade(BLACK, 0.7f));
+        }
+        else {
+            DrawPadlock({ box.x + size / 2.0f, box.y + 32.0f });
         }
 
         DrawRectangleLinesEx(box, 2.0f, WHITE);
@@ -337,6 +348,12 @@ static const AbilitySlot* FindAbility(const Abilities& abilities, int ability)
 void ReplaceAbility(Abilities& abilities, int slot, int ability)
 {
     abilities.slots[slot] = { ability, 1, 0.0f };
+}
+
+// The wizard's bolts are weak: without a spell he would wait until level 10 to clear a crowd
+void LearnStartingAbility(Abilities& abilities, Hero hero)
+{
+    if (hero == Hero::WIZARD) LearnAbility(abilities, ARCANE_RAY);
 }
 
 bool LearnAbility(Abilities& abilities, int ability)

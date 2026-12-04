@@ -211,6 +211,7 @@ int main()
             enemies = EnemyPool{};
             combat = Combat{};
             abilities = Abilities{};
+            LearnStartingAbility(abilities, CHARACTERS[chosen].hero);
             for (ParallaxLayer& layer : layers) layer.offsetX = 0.0f;
         }
         else if (run.phase == RunPhase::LEVEL_UP) {
