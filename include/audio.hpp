@@ -26,7 +26,9 @@ void PlaySfx(Sfx sfx);
 // Background music: one track plays at a time
 enum class Track {
     TITLE,  // title screen and hero choice, looping
-    LEVEL,  // during a run, looping
+    LEVEL1, // during a run, looping: from the start
+    LEVEL2, // from MUSIC_LEVEL2_TIME
+    LEVEL3, // from MUSIC_LEVEL3_TIME to the end
     ENDING, // after a death, once
     COUNT
 };

@@ -172,6 +172,11 @@ static_assert(BOSS_FIRST >= ELITE_FIRST && BOSS_CHARGE_WINDUP + BOSS_CHARGE_TIME
 static_assert(BOSS_CHARGE_SPEED > SWORDSMAN_SPEED && BOSS_CHARGE_SPEED > WIZARD_SPEED && BOSS_CHARGE_SPEED > ARCHER_SPEED, "the charge must be jumped over, not outrun");
 static_assert(JUMP_SPEED * JUMP_SPEED / (2.0f * GRAVITY) > 2.0f * BOSS_RADIUS, "a jump must clear the boss");
 
+// The music of the run changes with the first two bosses
+constexpr float MUSIC_LEVEL2_TIME  = BOSS_FIRST;
+constexpr float MUSIC_LEVEL3_TIME  = BOSS_FIRST + BOSS_INTERVAL;
+static_assert(MUSIC_LEVEL2_TIME < MUSIC_LEVEL3_TIME, "the tracks follow each other");
+
 static_assert(BAT_UNLOCK == 0.0f, "the first type must be there from the start");
 static_assert(EYE_SPEED * (1.0f + ENEMY_SPEED_VARIATION) < SWORDSMAN_SPEED, "fleeing must stay possible");
 static_assert(SHOOTER_RANGE_MIN < SHOOTER_RANGE_MAX && SHOOTER_RANGE_MAX < SHOOTER_FIRE_RANGE, "a shooter must fire from where it stops");

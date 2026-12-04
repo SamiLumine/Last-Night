@@ -30,6 +30,8 @@ static Sound sounds[(int)Sfx::COUNT] = {};
 static const char* TRACK_PATHS[(int)Track::COUNT] = {
     "assets/music/title.qoa",
     "assets/music/level1.qoa",
+    "assets/music/level2.qoa",
+    "assets/music/level3.qoa",
     "assets/music/ending.qoa",
 };
 static const float MUSIC_VOLUME = 0.35f; // under the sound effects
