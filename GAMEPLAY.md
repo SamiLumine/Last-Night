@@ -30,8 +30,9 @@ Dernière mise à jour : étape 28 (le cimetière de nuit).
 
 | État | Ce qui se passe | Sortie |
 |---|---|---|
+| Écran titre | Au lancement : nom du jeu sur le décor qui défile | `Entrée` : sélection ; `Échap` : quitter |
 | Partie en cours | Tout bouge | PV à 0 → game over ; XP suffisante → choix |
-| Sélection | Au lancement et après `C` : choix du personnage | Touche `1`, `2` ou `3` |
+| Sélection | Après l'écran titre et après `C` : choix du personnage | Touche `1`, `2` ou `3` ; `Échap` : retour au titre |
 | Choix d'amélioration | Jeu figé, 3 propositions | Touche `1`, `2` ou `3` |
 | Choix de compétence | Jeu figé, 3 propositions, aux niveaux 10, 20, 30... | Touche `1`, `2` ou `3` |
 | Remplacement | Jeu figé, quand les 3 emplacements sont pris | `1` `2` `3` remplace, `4` revient au choix |
@@ -53,7 +54,8 @@ Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qu
 | `R` | Recommencer, en pause ou après un game over (une fois l'animation de mort finie) |
 | `Maj gauche` | Sprint, voir [Moveset actuel](#moveset-actuel) |
 | `F1` | Afficher ou masquer les repères de débogage |
-| `Échap` | Mettre en pause ou reprendre pendant la partie ; quitter depuis l'écran de choix du héros |
+| `Entrée` | Passer l'écran titre |
+| `Échap` | Mettre en pause ou reprendre pendant la partie ; revenir à l'écran titre depuis le choix du héros ; quitter depuis l'écran titre |
 | `Q` | Quitter, depuis la pause (position physique d'un clavier AZERTY) |
 | `M` | Couper ou remettre le son, à tout moment (position physique d'un clavier AZERTY) |
 
@@ -71,7 +73,7 @@ L'attaque de base est automatique, il n'y a pas de touche.
 | Mage (Wizard) | Lanceur de sorts | **Arcane Mastery** : ses sorts font **×3 dégâts** (`ARCANE_MASTERY_SPELLS`), et chaque orbe de son attaque automatique qui touche rend **1,5 mana** (`ARCANE_MASTERY_MANA`). Les sorts arrivent au niveau 10, comme pour tous les héros |
 | Archère (Archer) | Distance | **Explosive Arrows** : une flèche critique explose et inflige 100 % des dégâts aux ennemis à moins de 110 px de sa cible (`EXPLOSIVE_ARROW_DAMAGE`, `EXPLOSIVE_ARROW_RADIUS`). Une explosion ne déclenche pas d'autre explosion. **Dégâts critiques de départ : 200 %** au lieu de 150 % (`ARCHER_CRIT_DAMAGE`) |
 
-Le personnage se choisit au lancement (touche `1`, `2` ou `3`) et après un game over (touche `C`).
+Le personnage se choisit après l'écran titre (touche `1`, `2` ou `3`) et après un game over (touche `C`).
 
 Le passif est un badge à droite de la barre de vie ; sa description s'affiche quand la souris le survole. **Le soin du vol de vie se voit** : un chiffre vert au-dessus de l'épéiste additionne les PV rendus et s'efface 1 s après le dernier soin (`HEAL_NUMBER_TIME`). Il ne compte que les PV réellement gagnés : à PV pleins, rien ne s'affiche.
 
@@ -503,7 +505,15 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 
 ## Sons et musique
 
-**Musique** : « Level 1 » de Juhani Junkala (CC0, voir `readme.md`), un morceau chiptune de 74 s qui boucle sans coupure, à 35 % du volume, sous les effets. Elle démarre du début à chaque partie et s'arrête à la mort ; l'écran de sélection est silencieux. En pause, elle s'arrête et reprend au même endroit.
+**Musique** : trois morceaux chiptune de Juhani Junkala (CC0, voir `readme.md`), à 35 % du volume, sous les effets. Un seul joue à la fois, et chacun repart du début quand il commence.
+
+| Moment | Morceau (`assets/music/`) | Durée | Boucle |
+|---|---|---|---|
+| Écran titre et choix du héros | « Title Screen » (`title.qoa`) | 11 s | oui |
+| Partie | « Level 1 » (`level1.qoa`) | 74 s | oui |
+| Après la mort | « Ending » (`ending.qoa`) | 45 s | non, puis silence |
+
+En pause, la musique de partie s'arrête et reprend au même endroit.
 
 Treize effets rétro 8 bits, un par événement (pack CC0 de Juhani Junkala, voir `readme.md`). Les sons fréquents sont plus faibles. Un son déjà en cours repart du début au lieu de s'empiler : dix ennemis touchés dans la même image ne font qu'un son. `M` coupe ou remet tout le son, effets et musique ; « Muted (M) » reste affiché en haut à droite tant qu'il est coupé. Pas de réglage plus fin du volume.
 
@@ -577,3 +587,4 @@ Rien de cette liste n'est dans le jeu.
 | 28 | Nouveau décor : cimetière de nuit en 4 couches de parallaxe, plus en accord avec les chauves-souris, squelettes et gobelins et avec la musique |
 | 29 | Pause (`Échap` : reprendre, recommencer, changer de héros, quitter) au lieu de fermer la fenêtre ; `M` coupe ou remet le son |
 | 30 | Meilleur temps de chaque héros, conservé entre les lancements : affiché sur l'écran de choix et au game over (« New record! ») |
+| 31 | Écran titre « Last Night » au lancement ; musiques du titre (titre et choix du héros) et de fin (après la mort) |
