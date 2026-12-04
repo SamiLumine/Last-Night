@@ -4,7 +4,7 @@ Survivors-like 2D en vue de côté. Le joueur survit le plus longtemps possible 
 
 **Ce document décrit ce qui est dans le jeu.** Il est mis à jour avec chaque fonctionnalité (voir [Tenir ce document à jour](#tenir-ce-document-à-jour)). Les valeurs viennent de `include/config.hpp` ; le nom de la constante est indiqué pour les retrouver.
 
-Dernière mise à jour : étape 22 (mobs au sol séparés).
+Dernière mise à jour : étape 23 (petites corrections).
 
 ## Sommaire
 1. [Règles du jeu](#règles-du-jeu)
@@ -41,7 +41,7 @@ Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qu
 
 | Touche | Action |
 |---|---|
-| `←` `→` | Se déplacer |
+| `←` `→` | Se déplacer ; les deux ensemble s'annulent |
 | `Espace` | Sauter (au sol uniquement) |
 | `1` `2` `3` | Choisir le personnage (écran de sélection), une amélioration, une compétence, ou l'emplacement à remplacer (touches du haut du clavier) |
 | `4` | Revenir au choix de compétence, depuis le remplacement |
@@ -50,6 +50,7 @@ Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qu
 | `A` `Z` `E` | Lancer la compétence de l'emplacement 1, 2 ou 3 (positions physiques d'un clavier AZERTY) |
 | `R` | Recommencer, après un game over |
 | `Maj gauche` | Animation de course seulement, sans effet sur la vitesse pour l'instant |
+| `F1` | Afficher ou masquer les repères de débogage |
 | `Échap` | Quitter |
 
 L'attaque de base est automatique, il n'y a pas de touche.
@@ -470,11 +471,12 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 ## Monde et affichage
 
 - Sol plat et infini, caméra centrée sur le joueur horizontalement, décor à 7 couches en parallaxe.
-- **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements : icône de la compétence (grise si le mana manque), niveau, recharge qui se vide. **En haut au centre** : chronomètre (mm:ss).
+- **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements : icône de la compétence (grise si le mana manque), niveau, recharge qui se vide. **En haut au centre** : chronomètre (mm:ss, puis h:mm:ss après une heure).
 - **Dégâts** : un nombre s'envole de chaque ennemi touché. Les coups rapprochés (0,4 s) sur un même ennemi s'additionnent et le nombre grossit. **Seul le critique a une couleur** (orange, avec « ! ») ; un coup qui tue est un peu plus gros. 48 nombres au maximum, les plus anciens cèdent leur place (`MAX_POPUPS`, `POPUP_*`). Avant l'étape 11, l'orange signalait 3 coups fusionnés et le doré un coup fatal, ce qui ressemblait à des critiques.
 - **Panneau de stats** : toutes les stats et la valeur du passif, en colonne à droite. Affiché pendant les choix (niveau, compétence, remplacement), sinon en maintenant `TAB`.
 - **Ennemi touché** : teinté en rouge pendant 0,12 s (`ENEMY_FLASH_TIME`).
-- Les rectangles vert, rouge et bleu sont des repères de débogage (sprite, hitbox, sol).
+- Les rectangles vert, rouge et bleu sont des repères de débogage (sprite, hitbox, sol), masqués par défaut et affichés avec `F1`.
+- Le décor revient à sa position de départ à chaque nouvelle partie.
 
 ## À venir
 
@@ -520,3 +522,4 @@ Rien de cette liste n'est dans le jeu.
 | 20 | Animations des mobs (repos, attaque, coup reçu, mort) ; élan de 0,5 s avant chaque spore ; chiffre vert du vol de vie ; croissance par niveau sur les cartes de sélection ; vol de vie à 1,25 % |
 | 21 | Élites toutes les 90 s (×12 PV, ×1,5 dégâts et taille, 10 XP) ; boss Goblin Warlord toutes les 5 min, avec une charge à esquiver en sautant, une barre de PV et son nom à l'écran |
 | 22 | Les mobs au sol se poussent entre eux et forment une file au lieu de s'empiler |
+| 23 | Corrections : gauche et droite ensemble s'annulent, pieds jamais dans le sol à l'atterrissage, décor remis à zéro au redémarrage, repères de débogage sur `F1`, chronomètre avec les heures |

@@ -4,6 +4,8 @@
 #include "background.hpp"
 #include "world.hpp"
 
+inline bool showDebug = false; // sprite, hitbox and ground rectangles, toggled with F1
+
 struct Stats {
     float maxHealth;
     float currentHealth;

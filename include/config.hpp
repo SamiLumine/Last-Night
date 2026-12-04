@@ -6,6 +6,8 @@
 constexpr float PICKUP_RADIUS     = 90.0f;
 constexpr float CRIT_DAMAGE       = 1.5f;   // base damage multiplier of a critical hit
 constexpr float BLINK_PERIOD      = 0.1f; // seconds, sprite hidden half of the period
+constexpr float GRAVITY           = 2000.0f; // pixels per second squared
+constexpr float JUMP_SPEED        = 800.0f;  // pixels per second, a jump peaks at JUMP_SPEED² / (2 GRAVITY) = 160 px
 
 // Base stats of each hero: its own profile, not tied to melee or ranged.
 // Swordsman: sturdy and steady
@@ -121,7 +123,7 @@ constexpr float ELITE_STAGGER     = 0.4f;   // share of the knockback it takes
 // Boss: the goblin warlord, every BOSS_INTERVAL seconds, one at a time. Health and damage double with time like the others.
 constexpr float BOSS_FIRST        = 300.0f;
 constexpr float BOSS_INTERVAL     = 300.0f;
-constexpr float BOSS_RADIUS       = 55.0f;  // hitbox 110 px tall: a jump (160 px) clears it
+constexpr float BOSS_RADIUS       = 55.0f;  // hitbox 110 px tall: a jump clears it
 constexpr float BOSS_HEALTH       = 2500.0f;
 constexpr float BOSS_DAMAGE       = 20.0f;
 constexpr float BOSS_SPEED        = 90.0f;
@@ -139,6 +141,7 @@ constexpr float ENEMY_RADIUS_MAX  = BOSS_RADIUS;
 static_assert(SKELETON_RADIUS * ELITE_SIZE <= ENEMY_RADIUS_MAX, "ENEMY_RADIUS_MAX must stay the biggest radius");
 static_assert(BOSS_FIRST >= ELITE_FIRST && BOSS_CHARGE_WINDUP + BOSS_CHARGE_TIME < BOSS_CHARGE_RELOAD, "invalid boss timings");
 static_assert(BOSS_CHARGE_SPEED > SWORDSMAN_SPEED && BOSS_CHARGE_SPEED > WIZARD_SPEED, "the charge must be jumped over, not outrun");
+static_assert(JUMP_SPEED * JUMP_SPEED / (2.0f * GRAVITY) > 2.0f * BOSS_RADIUS, "a jump must clear the boss");
 
 static_assert(BAT_UNLOCK == 0.0f, "the first type must be there from the start");
 static_assert(EYE_SPEED * (1.0f + ENEMY_SPEED_VARIATION) < SWORDSMAN_SPEED, "fleeing must stay possible");
