@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 31 est fusionné dans `main` (pull request #15, 4 décembre 2026). L'étape 32 (musiques de niveau, avec fondu enchaîné), validée en jouant, est sur la branche `level-music`, poussée. Prochaines étapes :
-1. Pull request de `level-music` vers `main`.
+Tout le travail jusqu'à l'étape 32 est fusionné dans `main` (pull request #16, 4 décembre 2026). L'étape 33 (invocateur, Evil Wizard), validée en jouant, est sur la branche `evil-wizard`, poussée. Prochaines étapes :
+1. Pull request de `evil-wizard` vers `main`.
 2. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
@@ -78,6 +78,7 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [x] Nouveaux mobs (étape 18) : œil volant (rapide et fragile, 1:00), squelette (lent et résistant, au sol, 2:00), champignon (tireur de spores, 3:00), sprites CC0 de LuizMelo. Un tableau `ENEMY_TYPES`, une ligne par type
 - [x] Nouveaux mobs essayés en jouant (3 décembre 2026) : jeu jugé plus difficile, d'où l'étape 19 (vol de vie, mage 65 dégâts, champignon 6 dégâts). Mage simulé : 4:55 / 4:34 / 4:03, comme avant les nouveaux mobs
 - [x] Étape 19 validée en jouant le 3 décembre 2026. Avant elle, survie médiane épéiste 4:31 / 3:52 / 3:39, mage 4:10 / 4:00 / 3:40 ; le robot ne saute pas par-dessus les spores. Squelette et champignon coûtent chacun 20 à 40 s de survie ; l'XP du squelette relance vite les parties sans fin (4 XP : 22 à 42 %)
+- [x] Invocateur (étape 33) : [Evil Wizard](https://luizmelo.itch.io/evil-wizard) de LuizMelo, CC0, à 4:00. Garde ses distances comme le champignon et appelle 3 chauves-souris toutes les 6 s. Ses chauves-souris ne rapportent rien : avec de l'XP, il rendait le jeu plus facile en simulation (épéiste moyen 13:13 au lieu de 10:21). **À juger en jouant** : fréquence et nombre des chauves-souris, lisibilité de l'invocation
 - [x] Animations des mobs : repos, attaque, coup reçu, mort (étape 20). Le champignon prend un élan de 0,5 s avant chaque spore
 - [x] Animations des mobs et chiffre de soin validés le 4 décembre 2026 (branche `feedback-animations`)
 - [ ] Vol de vie à 1,25 % (étape 20, à la demande) : sorts vérifiés en jeu, ils soignent au même taux, même lancés pendant une attaque automatique. Simulation : épéiste 6:27 / 10:18 / 20:12 de survie médiane contre 4:56 / 4:29 / 4:10 pour le mage ; aucune partie n'atteint 30 min grâce à la réduction finale. **À juger en jouant** : l'épéiste survit bien plus longtemps que le mage

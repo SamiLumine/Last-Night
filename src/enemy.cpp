@@ -24,6 +24,9 @@ const EnemyType ENEMY_TYPES[ENEMY_TYPE_COUNT] = {
     { "Goblin Warlord", "assets/sprite-sheets/goblin.png", 150.0f,
       { { 0, 8, 10.0f }, { 1, 4, 6.0f }, { 2, 8, 12.0f }, { 3, 4, 16.0f }, { 4, 4, 8.0f } }, 5.0f, { 75.0f, 87.0f }, false, Movement::CHARGE,
       BOSS_RADIUS, BOSS_HEALTH, BOSS_DAMAGE, BOSS_SPEED, BOSS_XP, BOSS_FIRST, 0 },
+    { "Evil Wizard", "assets/sprite-sheets/evil-wizard.png", 150.0f,
+      { { 0, 8, 10.0f }, { 1, 8, 8.0f }, { 2, 8, 12.0f }, { 3, 4, 16.0f }, { 4, 5, 8.0f } }, 2.0f, { 72.0f, 86.0f }, false, Movement::SUMMON,
+      SUMMONER_RADIUS, SUMMONER_HEALTH, SUMMONER_DAMAGE, SUMMONER_SPEED, SUMMONER_XP, SUMMONER_UNLOCK, SUMMONER_WEIGHT },
 };
 
 static float Duration(const EnemyAnimation& animation) { return animation.frameCount / animation.fps; }
@@ -45,11 +48,11 @@ static int PickType(float runTime)
 
 static float GroundY(const World& world, const Enemy& enemy) { return world.ground.y - enemy.radius; }
 
-// Spawns off screen: flyers left, right or above, walkers left or right on the ground. Returns false when the pool is full.
-static bool SpawnEnemy(EnemyPool& pool, const World& world, float cameraX, float runTime, int typeIndex, Rank rank)
+// Spawns off screen: flyers left, right or above, walkers left or right on the ground. Returns nullptr when the pool is full.
+static Enemy* SpawnEnemy(EnemyPool& pool, const World& world, float cameraX, float runTime, int typeIndex, Rank rank)
 {
     Enemy* slot = std::find_if(std::begin(pool.enemies), std::end(pool.enemies), [](const Enemy& e) { return !e.active; });
-    if (slot == std::end(pool.enemies)) return false;
+    if (slot == std::end(pool.enemies)) return nullptr;
 
     *slot = {};
     slot->type = typeIndex;
@@ -83,10 +86,10 @@ static bool SpawnEnemy(EnemyPool& pool, const World& world, float cameraX, float
     slot->maxHealth = slot->health;
     slot->armor = std::min(ENEMY_ARMOR_MAX, ENEMY_ARMOR_PER_MINUTE * runTime / 60.0f);
     slot->reduction = ENEMY_REDUCTION_MAX * (1.0f - exp2f(-std::max(0.0f, runTime - ENEMY_REDUCTION_START) / ENEMY_REDUCTION_HALF_TIME));
-    slot->reload = type.movement == Movement::CHARGE ? BOSS_CHARGE_RELOAD / 2.0f : SHOOTER_RELOAD;
+    slot->reload = type.movement == Movement::CHARGE ? BOSS_CHARGE_RELOAD / 2.0f : type.movement == Movement::SUMMON ? SUMMON_RELOAD / 2.0f : SHOOTER_RELOAD;
     slot->moving = true;
     slot->active = true;
-    return true;
+    return slot;
 }
 
 static bool BossAlive(const EnemyPool& pool)
@@ -122,6 +125,17 @@ static void Shoot(EnemyPool& pool, Vector2 from, Vector2 to, float damage)
     Vector2 direction = Vector2Normalize(Vector2Subtract(to, from));
     if (Vector2LengthSqr(direction) == 0.0f) direction = { 1.0f, 0.0f };
     *slot = { from, Vector2Scale(direction, ENEMY_SHOT_SPEED), damage, ENEMY_SHOT_LIFETIME, true };
+}
+
+// The bats appear around and above the caster, already on screen
+static void Summon(EnemyPool& pool, const World& world, Vector2 at, float runTime)
+{
+    for (int i = 0; i < SUMMON_COUNT; i++) {
+        Enemy* bat = SpawnEnemy(pool, world, at.x, runTime, BAT_TYPE, Rank::NORMAL);
+        if (bat == nullptr) return; // pool full
+        bat->position = { at.x + GetRandomValue((int)-SUMMON_SPREAD, (int)SUMMON_SPREAD), at.y - GetRandomValue(0, (int)SUMMON_SPREAD) };
+        bat->xp = 0; // no farming: only the summoner rewards
+    }
 }
 
 void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float runTime, float dt)
@@ -166,7 +180,8 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
         }
         else {
             float target = aim.x;
-            if (type.movement == Movement::SHOOT) {
+            if (type.movement == Movement::SHOOT || type.movement == Movement::SUMMON) {
+                const bool summons = type.movement == Movement::SUMMON;
                 // Stays between its two distances, on the side where it is
                 float gap = enemy.position.x - center.x;
                 float side = gap < 0.0f ? -1.0f : 1.0f;
@@ -175,19 +190,21 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
                 else if (distance > SHOOTER_RANGE_MAX) target = center.x + side * SHOOTER_RANGE_MIN;
                 else target = enemy.position.x;
 
-                // Throw: stands still, the spore leaves at SHOOTER_WINDUP toward where the player is then
+                // Throw: stands still, the spore leaves (or the bats appear) after the windup, toward where the player is then
                 const float throwTime = Duration(type.animations[(int)EnemyAnim::ATTACK]);
+                const float windup = summons ? SUMMON_WINDUP : SHOOTER_WINDUP;
                 enemy.reload -= dt;
                 if (enemy.reload <= 0.0f && Vector2Distance(enemy.position, center) <= SHOOTER_FIRE_RANGE) {
                     enemy.attack = enemy.attackLength = throwTime;
                     enemy.loaded = true;
-                    enemy.reload = SHOOTER_RELOAD;
+                    enemy.reload = summons ? SUMMON_RELOAD : SHOOTER_RELOAD;
                 }
                 if (enemy.attack > 0.0f) {
                     enemy.attack -= dt;
                     target = enemy.position.x;
-                    if (enemy.loaded && throwTime - enemy.attack >= SHOOTER_WINDUP) {
-                        Shoot(pool, enemy.position, center, type.damage * damageScale * (enemy.rank == Rank::ELITE ? ELITE_DAMAGE : 1.0f));
+                    if (enemy.loaded && throwTime - enemy.attack >= windup) {
+                        if (summons) Summon(pool, world, enemy.position, runTime);
+                        else Shoot(pool, enemy.position, center, type.damage * damageScale * (enemy.rank == Rank::ELITE ? ELITE_DAMAGE : 1.0f));
                         enemy.loaded = false;
                     }
                 }

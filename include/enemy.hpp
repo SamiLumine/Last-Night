@@ -5,7 +5,7 @@
 #include "player.hpp"
 #include "world.hpp"
 
-enum class Movement { FLY, WALK, SHOOT, CHARGE }; // SHOOT walks but keeps its distance, CHARGE walks and rushes
+enum class Movement { FLY, WALK, SHOOT, CHARGE, SUMMON }; // SHOOT and SUMMON walk but keep their distance, CHARGE walks and rushes
 
 enum class EnemyAnim { MOVE, IDLE, ATTACK, HIT, DEATH, COUNT };
 
@@ -35,7 +35,8 @@ struct EnemyType {
     int     weight;         // share of the spawns among the unlocked types
 };
 
-constexpr int ENEMY_TYPE_COUNT = 5;
+constexpr int ENEMY_TYPE_COUNT = 6;
+constexpr int BAT_TYPE = 0;  // the summoner calls these
 constexpr int BOSS_TYPE = 4; // weight 0: only the boss timer spawns it
 extern const EnemyType ENEMY_TYPES[ENEMY_TYPE_COUNT];
 

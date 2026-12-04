@@ -316,18 +316,21 @@ Quatre types, décrits par un tableau (`ENEMY_TYPES` dans `src/enemy.cpp`) et le
 
 - **Contact** : un mob blesse le joueur tant qu'il le touche, sans mourir.
 - **Point visé** : chaque mob vise un point légèrement décalé du joueur (± 40 px, `ENEMY_AIM_SPREAD`), pour ne pas tous s'empiler.
-- **Volants** : ils traversent les autres mobs, en ligne droite vers le joueur, et ne descendent pas sous le sol. **Marcheurs** (squelette, champignon, boss) : ils restent au sol et n'avancent qu'à l'horizontale ; sauter par-dessus les évite. Ils se poussent entre eux pour ne pas s'empiler : deux marcheurs gardent au moins 80 % de la somme de leurs rayons entre leurs centres (`ENEMY_GROUND_SPACING`), le plus gros bouge moins. Face à un joueur immobile, ils forment une file au lieu d'un tas.
+- **Volants** : ils traversent les autres mobs, en ligne droite vers le joueur, et ne descendent pas sous le sol. **Marcheurs** (squelette, champignon, invocateur, boss) : ils restent au sol et n'avancent qu'à l'horizontale ; sauter par-dessus les évite. Ils se poussent entre eux pour ne pas s'empiler : deux marcheurs gardent au moins 80 % de la somme de leurs rayons entre leurs centres (`ENEMY_GROUND_SPACING`), le plus gros bouge moins. Face à un joueur immobile, ils forment une file au lieu d'un tas.
 - Tous sont repoussés par l'épée et les compétences, ralentis par Frost Nova, teintés en rouge quand ils sont touchés.
 
 ### Apparition
 Chaque apparition tire un type parmi ceux déjà arrivés, selon son poids (`*_UNLOCK`, `*_WEIGHT`).
 
-| Type | Arrive à | Poids | Part des apparitions après 3:00 |
+| Type | Arrive à | Poids | Part des apparitions après 4:00 |
 |---|---|---|---|
-| Chauve-souris | 0:00 | 6 | 50 % |
-| Œil volant | 1:00 | 3 | 25 % |
-| Squelette | 2:00 | 2 | 17 % |
+| Chauve-souris | 0:00 | 6 | 46 % |
+| Œil volant | 1:00 | 3 | 23 % |
+| Squelette | 2:00 | 2 | 15 % |
 | Champignon | 3:00 | 1 | 8 % |
+| Invocateur | 4:00 | 1 | 8 % |
+
+Les chauves-souris invoquées s'ajoutent à ces apparitions.
 
 ### Fiche : chauve-souris
 
@@ -439,19 +442,40 @@ Un mob ordinaire tiré comme une apparition normale (chauve-souris comprise), en
 
 **Simulation** (médiane de survie, robot bon / moyen / faible) : épéiste 5:52 / 11:46 / 18:39, mage 4:35 / 4:20 / 4:01. Élites et boss coûtent de 10 à 40 s ; la plupart des parties du mage finissent avant le boss.
 
+### Fiche : invocateur (Evil Wizard)
+
+![Invocateur](assets/sprite-sheets/evil-wizard.png)
+
+| Stat | Valeur | Constante |
+|---|---|---|
+| PV | 120 | `SUMMONER_HEALTH` |
+| Dégâts au contact | 10 | `SUMMONER_DAMAGE` |
+| Vitesse | 90 px/s (63 à 117) | `SUMMONER_SPEED` |
+| Hitbox | Cercle de 28 px | `SUMMONER_RADIUS` |
+| Butin | 4 XP | `SUMMONER_XP` |
+
+**Moveset**
+- **Garde ses distances** comme le champignon : recule sous 300 px, se rapproche au-delà de 450 px, s'arrête entre les deux.
+- **Invocation** : toutes les 6 s (`SUMMON_RELOAD`, la première 3 s après son arrivée), si le joueur est à moins de 650 px, il s'arrête et lève sa flamme : 0,4 s plus tard (`SUMMON_WINDUP`), 3 chauves-souris (`SUMMON_COUNT`) apparaissent autour de lui, jusqu'à 60 px de côté et au-dessus (`SUMMON_SPREAD`). Ce sont des chauves-souris normales, aux PV du moment, mais **sans XP ni cristal** : seul l'invocateur rapporte. **Pour s'en débarrasser** : aller le tuer, ses chauves-souris restent.
+- Un invocateur élite invoque des chauves-souris normales.
+
+**Apparition** : à partir de 4:00. **Sprite** : `evil-wizard.png`, Evil Wizard, LuizMelo, CC0.
+
+**Simulation** (médiane de survie, robot bon / moyen / faible) : épéiste 5:47 / 10:16 / 15:00+, comme sans lui ; mage 5:13 / 4:26 / 4:00 contre 5:31 / 4:32 / 4:00 sans lui. Quand ses chauves-souris rapportaient de l'XP, il rendait le jeu plus facile (épéiste moyen 13:13 au lieu de 10:21).
+
 ### Animations
 Les monstres du pack jouent cinq animations, la chauve-souris n'a que son vol :
 
 | Animation | Quand |
 |---|---|
 | Déplacement | En mouvement (vol, marche, course) |
-| Repos | Squelette ou champignon arrêté |
-| Attaque | Au contact du joueur ; lancer de spore pour le champignon (l'élan de 0,5 s, puis la fin du geste) |
+| Repos | Squelette, champignon ou invocateur arrêté |
+| Attaque | Au contact du joueur ; lancer de spore pour le champignon (l'élan de 0,5 s, puis la fin du geste) ; invocation pour l'invocateur |
 | Coup reçu | 0,25 s après chaque coup (`ENEMY_HURT_TIME`), en plus du flash rouge |
 | Charge (boss) | Clignote en orange pendant l'élan, puis déplacement accéléré |
 | Mort | 0,7 s (`ENEMY_DEATH_TIME`) : le corps joue sa chute, s'efface, et un volant tombe au sol. Un corps ne gêne plus rien et ne compte plus comme ennemi |
 
-Les animations ne changent rien au jeu, sauf l'élan du champignon.
+Les animations ne changent rien au jeu, sauf l'élan du champignon et de l'invocateur.
 
 ### Modèle pour un nouveau mob
 
@@ -591,3 +615,4 @@ Rien de cette liste n'est dans le jeu.
 | 30 | Meilleur temps de chaque héros, conservé entre les lancements : affiché sur l'écran de choix et au game over (« New record! ») |
 | 31 | Écran titre « Last Night » au lancement ; musiques du titre (titre et choix du héros) et de fin (après la mort) |
 | 32 | La musique de partie change avec les deux premiers boss, en fondu enchaîné de 2 s : « Level 2 » à 5:00, « Level 3 » à 10:00 |
+| 33 | Nouveau mob, l'invocateur (Evil Wizard, 4:00) : garde ses distances et appelle 3 chauves-souris sans XP toutes les 6 s |
