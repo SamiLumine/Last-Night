@@ -23,9 +23,14 @@ struct Abilities {
     float castTimer    = 0.0f;
     float tickTimer    = 0.0f;
     Vector2 origin     = {}; // player center when cast
-    Vector2 target     = {}; // nearest enemy when cast, or a point ahead
+    Vector2 target     = {}; // where it hits the most enemies when cast, or a point ahead
     Vector2 effect     = {}; // where a tornado or a clone is
     float   arrival    = -1.0f; // seconds into the cast when the clone stopped, negative while it rushes
+    bool    overloaded = false; // earned a stack of Resonance: every hit is critical
+
+    // Last ability cast: its effect plays to the end, after the cast if it is longer
+    int   shown     = NO_ABILITY;
+    float shownTime = 0.0f;
 };
 
 bool HasAbility(const Abilities& abilities);

@@ -3,9 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 38 est fusionné dans `main` (pull request #22, 5 décembre 2026). L'étape 39 (sorts du samouraï, effets animés, Pommel Strike), validée, est sur la branche `samurai-spells`, poussée. Prochaines étapes :
-1. Pull request de `samurai-spells` vers `main`.
-2. Même travail pour les autres classes (à la demande) : sorts et effets animés pris dans PVFX Foundry pour le mage, l'archère et le chevalier.
+Tout le travail jusqu'à l'étape 39 est fusionné dans `main` (pull request #23, 5 décembre 2026). Les étapes 40 (effets animés du mage, de l'archère et du chevalier) et 41 (Résonance du mage, visée des sorts, renforts du chevalier) validées, sont sur la branche `class-vfx`, poussée. Prochaines étapes :
+1. Pull request de `class-vfx` vers `main`.
 2. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026) : l'équilibrage, y compris les points « À rejouer » et « À juger en jouant », est reporté à la fin.
 3. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
@@ -75,7 +74,8 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [x] Une réserve de compétences par héros (champ `heroes`), trois formes de zone (autour, rayon, ciblée) et le ralentissement
 - [x] Sorts du mage essayés en jouant et validés le 3 décembre 2026 (le simulateur ne les départage pas : son robot ne lance ses sorts qu'au hasard)
 - [x] Sorts du samouraï (étape 39, à la demande) : Wind Slash (tornade, nouvelle forme projectile), Phantom Dance (clone, nouvelle forme), Iaido (dégainé avec ruée). Ils remplacent Dash, Whirlwind, Flurry et Shockwave. Effets animés de [PVFX Foundry](https://nerijs.itch.io/pvfx-foundry) (CC0, 353 effets, étiqueté « AI Assisted » par son auteur). Simulation : 496 / 654 / 900 s (avant 399 / 671 / 900). **À juger en jouant**
-- [ ] Effets animés et sorts revus pour le mage, l'archère et le chevalier, avec le même pack
+- [x] Effets animés pour le mage, l'archère et le chevalier, avec le même pack (étape 40) : chaque compétence, l'orbe du mage, l'explosion d'Explosive Arrows et la barrière. Les effets au sol se posent sur le point d'ancrage donné par le pack. Sorts inchangés. **À juger en jouant**
+- [x] Mage trop faible face à l'archère, sorts de zone lancés sur une chauve-souris isolée, chevalier qui ne tient plus (retour de jeu, étape 41). Mage : **Résonance**, +0,5 % de dégâts par 100 mana dépensés, sort critique à chaque palier ; sorts ×2 au lieu de ×3. Visée : rayons et zones là où ils touchent le plus d'ennemis, une flèche tenue choisit le côté. Chevalier : aura qui soigne par ennemi, Taunt selon la robustesse et soin par ennemi attiré, Rampart renvoie les spores. Simulation, survie médiane (robot bon / moyen / faible) : mage 563 / 416 / 357 s → 663 / 622 / 573 s, chevalier 301 / 211 / 168 s → 467 / 509 / 191 s (aura 0,08 %/s par ennemi, soin de la Taunt plafonné à 10 ennemis ; c'est ce soin qui fait durer 15 à 36 % des parties jusqu'à 900 s, comme le samouraï), archère 519 / 442 / 369 s → 584 / 481 / 443 s (visée), samouraï 496 / 654 / 900 s → 503 / 734 / 900 s. **À juger en jouant**
 - [ ] D'autres compétences, sur le long terme : soin, invocation demanderont encore du code
 - [ ] Vérifier les 60 FPS avec les compétences au plafond d'ennemis
 

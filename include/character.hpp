@@ -96,9 +96,11 @@ inline float AuraRadius(const Stats& stats)
     return radius < KNIGHT_AURA_RADIUS_MAX ? radius : KNIGHT_AURA_RADIUS_MAX;
 }
 inline float AuraDamage(const Stats& stats) { return stats.maxHealth * KNIGHT_AURA_DAMAGE_PER_HEALTH; }
+// The damage it takes to fall, armor included: Taunt and the spores sent back by Rampart grow with it
+inline float EffectiveHealth(const Stats& stats) { return stats.maxHealth / (1.0f - stats.armor); }
 
 // Passive badge next to the health bar, with its description when the mouse hovers it
-void DrawPassive(const Character& character);
+void DrawPassive(const Character& character, int stacks); // stacks: Resonance of the wizard, shown beside it
 
 // Every stat, in a narrow column on the right of the screen
 void DrawStatsPanel(const Character& character, const Stats& stats);

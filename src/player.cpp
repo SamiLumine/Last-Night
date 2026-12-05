@@ -1,6 +1,7 @@
 #include "../include/player.hpp"
 #include "../include/audio.hpp"
 #include "../include/config.hpp"
+#include "../include/vfx.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -36,6 +37,7 @@ void Player::Reset(const Character& c, Texture2D tex, Vector2 pos) {
     barrier = 0.0f;
     barrierTimer = 0.0f;
     shownHeal = 0.0f;
+    manaSpent = 0.0f;
     healAge = HEAL_NUMBER_TIME;
     state = PlayerState::IDLE;
     SetAnimState(PlayerAnimState::IDLE);
@@ -73,13 +75,17 @@ float Player::Heal(float amount) {
     return s.currentHealth - before;
 }
 
+void Player::HealShown(float amount) {
+    if (!isAlive()) return; // a hit taken in the same frame can be lethal
+    if (healAge >= HEAL_NUMBER_TIME) shownHeal = 0.0f;
+    shownHeal += Heal(amount);
+    if (shownHeal > 0.0f) healAge = 0.0f; // at full health nothing shows
+}
+
 void Player::OnHit(float dealt) {
     switch (character.passive) {
         case Passive::LIFE_STEAL:
-            if (!isAlive()) break; // a hit taken in the same frame can be lethal
-            if (healAge >= HEAL_NUMBER_TIME) shownHeal = 0.0f;
-            shownHeal += Heal(dealt * LIFE_STEAL);
-            if (shownHeal > 0.0f) healAge = 0.0f; // at full health nothing shows
+            HealShown(dealt * LIFE_STEAL);
             break;
         case Passive::EXPLOSIVE_ARROWS:
         case Passive::ARCANE_MASTERY:
@@ -118,6 +124,7 @@ void Player::SpendMana(float amount) {
     Stats s = getStats();
     s.currentMana = std::max(0.0f, s.currentMana - amount);
     setStats(s);
+    manaSpent += amount;
 }
 
 int Player::XpForNextLevel() const {
@@ -226,13 +233,12 @@ void Player::Draw() {
         DrawRing(middle, radius - 3.0f, radius, 0.0f, 360.0f, 48, Fade(SKYBLUE, 0.7f));
     }
 
-    if (barrier > 0.0f && isAlive()) { // Rampart: a golden wall, fading as it wears out
+    if (barrier > 0.0f && isAlive()) { // Rampart: a bubble around the knight, fading as it wears out
         Rectangle box = getHitbox();
         Vector2 middle = { box.x + box.width / 2.0f, box.y + box.height / 2.0f };
-        float radius = std::max(box.width, box.height) * 0.75f;
         float alpha = std::min(1.0f, barrier / (RAMPART_BARRIER * getStats().maxHealth));
-        DrawCircleV(middle, radius, Fade(GOLD, 0.12f + 0.12f * alpha));
-        DrawRing(middle, radius - 4.0f, radius, 0.0f, 360.0f, 48, Fade(GOLD, 0.4f + 0.5f * alpha));
+        float scale = box.height * 1.4f / VfxSize(Vfx::SHIELD_BUBBLE).y;
+        VfxDraw(Vfx::SHIELD_BUBBLE, middle, RAMPART_TIME - barrierTimer, scale, 0.0f, false, Fade(WHITE, 0.45f + 0.55f * alpha), true);
     }
 
     // Life steal: one green number that adds up the heals and fades after the last one

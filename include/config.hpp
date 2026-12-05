@@ -56,7 +56,7 @@ constexpr float ARCHER_GROWTH_CRIT       = 0.003f;
 constexpr float ARCHER_SHOT_TIME         = 0.3f;  // seconds, the draw and release animation
 constexpr float EXPLOSIVE_ARROW_DAMAGE   = 1.0f;  // ratio of the attack damage, passive of the archer
 constexpr float EXPLOSIVE_ARROW_RADIUS   = 110.0f;
-constexpr float EXPLOSION_TIME           = 0.25f; // seconds, drawing only
+constexpr float EXPLOSION_TIME           = 0.5f;  // seconds, drawing only
 // Wizard: a spell caster, its bolts mostly feed its mana
 constexpr float WIZARD_MAX_HEALTH        = 90.0f;  // a caster stands its ground longer than the archer
 constexpr float WIZARD_SPEED             = 330.0f;
@@ -73,8 +73,10 @@ constexpr float WIZARD_GROWTH_ARMOR      = 0.0f;
 constexpr float WIZARD_GROWTH_DAMAGE     = 2.0f;
 constexpr float WIZARD_GROWTH_CRIT       = 0.003f;
 constexpr float WIZARD_CAST_TIME       = 0.3f;  // seconds, the cast animation of a bolt
-constexpr float ARCANE_MASTERY_SPELLS  = 3.0f;  // spell damage multiplier, passive of the wizard
+constexpr float ARCANE_MASTERY_SPELLS  = 2.0f;  // spell damage multiplier, passive of the wizard
 constexpr float ARCANE_MASTERY_MANA    = 1.5f;  // mana given back by each bolt that hits
+constexpr float ARCANE_RESONANCE_MANA   = 100.0f; // mana spent on spells for one stack of Resonance...
+constexpr float ARCANE_RESONANCE_DAMAGE = 0.005f; // ...which adds this share to all the wizard's damage for the run. The spell that earns a stack crits on every hit.
 // Knight: a tank, slow but tough. Slower than the fastest eyes: he stands and fights instead of fleeing.
 constexpr float KNIGHT_MAX_HEALTH        = 160.0f;
 constexpr float KNIGHT_SPEED             = 270.0f;
@@ -96,6 +98,8 @@ constexpr float KNIGHT_AURA_RADIUS            = 80.0f;  // pixels, plus...
 constexpr float KNIGHT_AURA_RADIUS_PER_HEALTH = 0.5f;   // ...this per point of max health
 constexpr float KNIGHT_AURA_RADIUS_MAX        = 350.0f;
 constexpr float KNIGHT_AURA_DAMAGE_PER_HEALTH = 0.05f;  // damage of each hit, per point of max health
+constexpr float KNIGHT_AURA_HEAL              = 0.0008f; // share of the max health healed per second for each enemy in the aura...
+constexpr int   KNIGHT_AURA_HEAL_ENEMIES      = 10;     // ...counting this many at most
 static_assert(SWORDSMAN_MAX_HEALTH > 0.0f && WIZARD_MAX_HEALTH > 0.0f && ARCHER_MAX_HEALTH > 0.0f && KNIGHT_MAX_HEALTH > 0.0f, "every hero must start alive");
 static_assert(BLINK_PERIOD > 0.0f && BLINK_PERIOD <= SWORDSMAN_INVULN_TIME && BLINK_PERIOD <= WIZARD_INVULN_TIME && BLINK_PERIOD <= ARCHER_INVULN_TIME && BLINK_PERIOD <= KNIGHT_INVULN_TIME, "the blink must fit in the invulnerability");
 static_assert(KNIGHT_AURA_TICK > 0.0f && KNIGHT_AURA_RADIUS < KNIGHT_AURA_RADIUS_MAX, "invalid aura");
@@ -283,6 +287,10 @@ constexpr float TAUNT_WEAKEN_FACTOR = 0.5f;  // ...this share of it
 constexpr float RAMPART_BARRIER     = 0.3f;  // damage absorbed, as a share of the max health
 constexpr float RAMPART_TIME        = 6.0f;  // seconds before the unspent barrier fades
 constexpr float POMMEL_STRIKE_STUN  = 2.0f;  // seconds frozen, times the share of the knockback the enemy takes
+constexpr float TAUNT_HEAL          = 0.015f; // share of the max health healed for each enemy pulled...
+constexpr int   TAUNT_HEAL_ENEMIES  = 10;    // ...counting this many at most
+constexpr float RAMPART_REFLECT     = 0.2f;  // damage of a spore sent back by the barrier, share of the knight's effective health
+// Taunt's damage ratio applies to the effective health, max health / (1 - armor), instead of the attack damage
 static_assert(TAUNT_PULL < 1.0f && TAUNT_WEAKEN_FACTOR < 1.0f, "a taunt pulls short of the knight and weakens");
 
 // Damage numbers

@@ -42,8 +42,9 @@ private:
     float           shieldTimer = 0.0f; // seconds before the shield blocks again
     float           barrier = 0.0f;      // damage absorbed before the health, Rampart
     float           barrierTimer = 0.0f; // seconds before the barrier fades
-    float           shownHeal = 0.0f;   // life steal healed since the green number appeared
+    float           shownHeal = 0.0f;   // healed since the green number appeared
     float           healAge = 0.0f;     // seconds since the last heal of that number
+    float           manaSpent = 0.0f;   // over the run, for the Resonance of the wizard
     PlayerState     state;      // logic state
     PlayerAnimState animState;  // rendering state
 
@@ -58,6 +59,7 @@ public:
     void TakeDamage(float amount);
     float Heal(float amount); // returns the health really gained, under the maximum
     void OnHit(float dealt); // damage really dealt to an enemy, triggers the passive
+    void HealShown(float amount); // a heal shown as a green number over the hero
 
     // Plays an attack or ability animation toward the given side
     void PlayAction(PlayerAnimState anim, bool left, float duration);
@@ -67,6 +69,8 @@ public:
     inline void AddShield() { shields++; }
     inline int getShields() const { return shields; }
     inline void RaiseBarrier(float amount, float time) { barrier = std::max(barrier, amount); barrierTimer = time; }
+    inline bool hasBarrier() const { return barrier > 0.0f; }
+    inline int getResonance() const { return (int)(manaSpent / ARCANE_RESONANCE_MANA); } // stacks earned so far
     void RestoreMana(float amount);
     inline bool isFacingLeft() const { return facingLeft; }
     inline AttackClass getAttackClass() const { return character.attackClass; }

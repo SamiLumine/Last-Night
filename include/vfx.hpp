@@ -2,21 +2,35 @@
 
 #include "raylib.h"
 
-// Animated effects drawn over the abilities, from PVFX Foundry (CC0)
+// Animated effects of the abilities and attacks, from PVFX Foundry (CC0)
 enum class Vfx {
     NONE,
-    TORNADO,     // Wind Slash, loops
-    QUICKDRAW,   // Iaido, stretched along its line
-    BLADE_DANCE, // Phantom Dance, loops over the clone
-    STUN_STARS,  // over a stunned enemy, loops
+    TORNADO,       // Wind Slash, loops
+    QUICKDRAW,     // Iaido, stretched along its line
+    BLADE_DANCE,   // Phantom Dance, loops over the clone
+    STUN_STARS,    // over a stunned enemy, loops
+    SPEED_LINES,   // Dash and Charge, behind the hero
+    ARCANE_BEAM,   // Arcane Ray, stretched along its line
+    METEOR,        // Fire Rain, a few falling on the zone
+    FROST_NOVA,    // Frost Nova, on the ground
+    ARROW,         // Piercing Arrow and Arrow Rain, an arrow pointing right
+    ROAR,          // Taunt
+    SHIELD_BUBBLE, // Rampart's barrier, loops around the knight
+    GROUND_SLAM,   // Rampart's cast, on the ground
+    THRUST,        // Pommel Strike, stretched along its line
+    ARCANE_BOLT,   // the wizard's orb, pointing right
+    EXPLOSION,     // Explosive Arrows
     COUNT
 };
 
 void VfxLoad();
 void VfxUnload();
-float VfxLength(Vfx vfx); // seconds of one play
+float VfxLength(Vfx vfx);  // seconds of one play
+Vector2 VfxSize(Vfx vfx);  // of a frame, pixels
+float VfxGround(Vfx vfx); // from the frame center down to its ground line (pixels), 0 if it floats
 
-// The frame shown at that time, centered on center. Past its end, loops or stays on the last frame.
-void VfxDraw(Vfx vfx, Vector2 center, float time, float scale, bool flip, Color tint, bool loop);
+// The frame shown at that time, centered on center and turned by rotation (degrees).
+// Past its end, loops or stays on the last frame.
+void VfxDraw(Vfx vfx, Vector2 center, float time, float scale, float rotation, bool flip, Color tint, bool loop);
 // Stretched from one point to another, as tall as height
 void VfxDrawAlong(Vfx vfx, Vector2 from, Vector2 to, float height, float time, Color tint);
