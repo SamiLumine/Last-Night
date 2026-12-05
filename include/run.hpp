@@ -10,6 +10,7 @@ enum class RunPhase {
     LEVEL_UP, // paused, waiting for an upgrade choice
     ABILITY,  // paused, waiting for an ability choice
     REPLACE,  // paused, waiting for the slot to replace
+    CHEST,    // paused, waiting for an item choice
     GAME_OVER,
     PAUSED    // Esc during the run
 };
@@ -18,7 +19,7 @@ struct Run {
     RunPhase phase = RunPhase::TITLE;
     float    time  = 0.0f; // seconds survived
     float    deathTime = 0.0f; // seconds since the hero died
-    int      choices[UPGRADE_CHOICES] = {}; // upgrades or abilities offered
+    int      choices[UPGRADE_CHOICES] = {}; // upgrades, abilities or items offered
     int      pendingAbility = 0;            // ability to put in the replaced slot
     int      taken[UPGRADE_COUNT] = {};     // times each upgrade was chosen
     bool     record = false;                // the run beat the hero's best time

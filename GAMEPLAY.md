@@ -13,6 +13,7 @@ Dernière mise à jour : étape 28 (le cimetière de nuit).
 4. [Attaque](#attaque)
 5. [Compétences actives](#compétences-actives)
 6. [Progression](#progression)
+   - [Coffres et objets](#coffres-et-objets)
 7. [Mobs](#mobs)
 8. [Vagues](#vagues)
 9. [Monde et affichage](#monde-et-affichage)
@@ -26,16 +27,17 @@ Dernière mise à jour : étape 28 (le cimetière de nuit).
 - **Défaite** : les PV tombent à 0. Le temps survécu s'affiche, `R` relance une run.
 - **Rien n'est conservé** entre deux runs : niveau, stats, compétences, ennemis et cristaux repartent de zéro. Seul le **meilleur temps** de chaque héros reste, même après avoir fermé le jeu.
 - **Meilleur temps** : enregistré à la mort, s'il bat le précédent (une run abandonnée par `R`, `C` ou `Q` depuis la pause ne compte pas). L'écran de choix l'affiche en doré sur la carte du héros ; le game over affiche « New record! » ou le record à battre. Il est gardé dans `records.txt`, à côté de l'exécutable : supprimer ce fichier remet les records à zéro.
-- Pendant un choix (amélioration, compétence, remplacement), **tout est figé** : joueur, ennemis, projectiles, cristaux, recharges, chronomètre.
+- Pendant un choix (amélioration, compétence, remplacement, objet), **tout est figé** : joueur, ennemis, projectiles, cristaux, recharges, chronomètre.
 
 | État | Ce qui se passe | Sortie |
 |---|---|---|
 | Écran titre | Au lancement : nom du jeu sur le décor qui défile | `Entrée` : sélection ; `Échap` : quitter |
-| Partie en cours | Tout bouge | PV à 0 → game over ; XP suffisante → choix |
+| Partie en cours | Tout bouge | PV à 0 → game over ; coffre touché ou XP suffisante → choix |
 | Sélection | Après l'écran titre et après `C` : choix du personnage | Touche `1`, `2` ou `3` ; `Échap` : retour au titre |
 | Choix d'amélioration | Jeu figé, 3 propositions | Touche `1`, `2` ou `3` |
 | Choix de compétence | Jeu figé, 3 propositions, aux niveaux 10, 20, 30... | Touche `1`, `2` ou `3` |
 | Remplacement | Jeu figé, quand les 3 emplacements sont pris | `1` `2` `3` remplace, `4` revient au choix |
+| Coffre | Jeu figé, 3 objets ; passe avant les niveaux en attente | Touche `1`, `2` ou `3` |
 | Game over | Jeu figé, temps et record affichés | `R` : même personnage ; `C` : sélection |
 
 Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qui l'emporte.
@@ -46,7 +48,7 @@ Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qu
 |---|---|
 | `←` `→` | Se déplacer ; les deux ensemble s'annulent |
 | `Espace` | Sauter (au sol uniquement) |
-| `1` `2` `3` | Choisir le personnage (écran de sélection), une amélioration, une compétence, ou l'emplacement à remplacer (touches du haut du clavier) |
+| `1` `2` `3` | Choisir le personnage (écran de sélection), une amélioration, une compétence, un objet de coffre, ou l'emplacement à remplacer (touches du haut du clavier) |
 | `4` | Revenir au choix de compétence, depuis le remplacement |
 | `C` | Changer de personnage, en pause ou après un game over (une fois l'animation de mort finie) |
 | `TAB` (maintenue) | Afficher le panneau de stats |
@@ -296,6 +298,20 @@ Ability Haste n'est proposée qu'à partir de la première compétence, donc dè
 
 Une amélioration arrivée à sa limite n'est plus proposée.
 
+### Coffres et objets
+
+Chaque **élite** et chaque **boss** laisse un **coffre** en mourant, en plus de sa gemme : une boîte en bois cerclée d'or, de 48 px (`CHEST_SIZE`), avec un halo doré. Elle tombe au sol comme les cristaux et s'ouvre quand le héros passe à portée de ramassage (la même que pour les cristaux). Le jeu se fige et propose **3 objets**, touches `1`, `2` ou `3`. Plusieurs coffres touchés à la suite s'ouvrent l'un après l'autre, avant les passages de niveau en attente. Au plus 8 coffres au sol (`MAX_CHESTS`) : au-delà, le coffre s'ouvre tout de suite.
+
+| Objet | Effet | Constante |
+|---|---|---|
+| Aimant (Magnet) | Immédiat : ramasse tous les cristaux au sol, partout sur la carte | |
+| Bombe (Bomb) | Immédiat : frappe chaque ennemi à l'écran pour 10 × les dégâts d'attaque, armure et réduction finale comprises, avec un flash blanc de 0,3 s. Le boss y survit ; ses coups peuvent être critiques et soignent l'épéiste comme les autres | `BOMB_DAMAGE`, `BOMB_FLASH_TIME` |
+| Bouclier (Shield) | Gardé toute la partie : bloque **entièrement** un coup, puis se recharge 20 s. Chaque bouclier en plus divise l'attente : 10 s avec deux, 6,7 s avec trois. Prêt, il entoure le héros d'une bulle bleue. Il passe avant l'esquive, et le coup bloqué déclenche l'invulnérabilité habituelle | `SHIELD_COOLDOWN` |
+
+Il n'y a que 3 objets pour l'instant : le menu les propose donc tous, dans un ordre au hasard.
+
+Simulation (survie médiane bon / moyen / faible, objet pris au hasard) : épéiste 361 / 631 / 900 s (347 / 616 / 900 sans coffres), mage 563 / 416 / 357 s (514 / 381 / 330), archère 519 / 442 / 369 s (438 / 415 / 360).
+
 ## Mobs
 
 Quatre types, décrits par un tableau (`ENEMY_TYPES` dans `src/enemy.cpp`) et leurs constantes (`BAT_*`, `EYE_*`, `SKELETON_*`, `MUSHROOM_*`). Les nouveaux types arrivent au fil de la partie, puis se mêlent aux chauves-souris. S'y ajoutent des **élites** (copies renforcées d'un mob, toutes les 90 s) et un **boss**, le Goblin Warlord (toutes les 5 min).
@@ -417,7 +433,7 @@ Un mob ordinaire tiré comme une apparition normale (chauve-souris comprise), en
 | Dégâts (contact et spores) | 1,5 × | `ELITE_DAMAGE` |
 | Taille (sprite et hitbox) | 1,5 × | `ELITE_SIZE` |
 | Recul subi | 40 % | `ELITE_STAGGER` |
-| Butin | 10 XP, grosse gemme dorée | `ELITE_XP` |
+| Butin | 10 XP, grosse gemme dorée, et un [coffre](#coffres-et-objets) | `ELITE_XP` |
 
 **Moveset** : celui de son type.
 
@@ -434,7 +450,7 @@ Un mob ordinaire tiré comme une apparition normale (chauve-souris comprise), en
 | Vitesse | 90 px/s (63 à 117) | `BOSS_SPEED` |
 | Hitbox | Cercle de 55 px, sprite deux fois plus haut que le héros | `BOSS_RADIUS` |
 | Recul subi | 10 % | `BOSS_STAGGER` |
-| Butin | 40 XP, grosse gemme dorée | `BOSS_XP` |
+| Butin | 40 XP, grosse gemme dorée, et un [coffre](#coffres-et-objets) | `BOSS_XP` |
 
 **Moveset**
 - **Marche** vers le joueur, au sol.
@@ -622,3 +638,4 @@ Rien de cette liste n'est dans le jeu.
 | 33 | Nouveau mob, l'invocateur (Evil Wizard, 4:00) : garde ses distances et appelle 3 chauves-souris sans XP toutes les 6 s |
 | 34 | Le mage commence la partie avec Arcane Ray, régénère 2 PV/s et frappe à 100 (au lieu de 0 et 80) ; emplacements de compétence toujours affichés, cadenas sur les vides |
 | 35 | L'archère régénère 2 PV/s, comme le mage ; l'écran de choix du héros ne montre plus le HUD de la partie précédente |
+| 36 | Coffres : chaque élite et chaque boss en laisse un, qui propose 3 objets (Aimant, Bombe, Bouclier) |

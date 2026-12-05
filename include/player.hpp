@@ -37,6 +37,8 @@ private:
     float           sprintTimer = 0.0f;    // seconds of sprint left
     float           sprintCooldown = 0.0f; // seconds before the next sprint
     float           invulnTimer = 0.0f; // seconds of invulnerability left
+    int             shields = 0;        // Shield items found in chests
+    float           shieldTimer = 0.0f; // seconds before the shield blocks again
     float           shownHeal = 0.0f;   // life steal healed since the green number appeared
     float           healAge = 0.0f;     // seconds since the last heal of that number
     PlayerState     state;      // logic state
@@ -59,6 +61,8 @@ public:
     void Dash(float speed, float duration);
     void MakeInvulnerable(float duration);
     void SpendMana(float amount);
+    inline void AddShield() { shields++; }
+    inline int getShields() const { return shields; }
     void RestoreMana(float amount);
     inline bool isFacingLeft() const { return facingLeft; }
     inline AttackClass getAttackClass() const { return character.attackClass; }

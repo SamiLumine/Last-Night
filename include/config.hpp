@@ -190,6 +190,13 @@ constexpr float MUSIC_LEVEL2_TIME  = BOSS_FIRST;
 constexpr float MUSIC_LEVEL3_TIME  = BOSS_FIRST + BOSS_INTERVAL;
 static_assert(MUSIC_LEVEL2_TIME < MUSIC_LEVEL3_TIME, "the tracks follow each other");
 
+// Chests: every elite and boss leaves one. Touching it offers a choice of items.
+constexpr int   MAX_CHESTS        = 8;      // a chest that finds no slot is opened at once
+constexpr float CHEST_SIZE        = 48.0f;  // pixels, width of the box
+constexpr float BOMB_DAMAGE       = 10.0f;  // ratio of the attack damage, to every enemy on screen
+constexpr float BOMB_FLASH_TIME   = 0.3f;   // seconds, drawing only
+constexpr float SHIELD_COOLDOWN   = 20.0f;  // seconds between two blocked hits, divided by the shields owned
+
 static_assert(BAT_UNLOCK == 0.0f, "the first type must be there from the start");
 static_assert(EYE_SPEED * (1.0f + ENEMY_SPEED_VARIATION) < SWORDSMAN_SPEED, "fleeing must stay possible");
 static_assert(SHOOTER_RANGE_MIN < SHOOTER_RANGE_MAX && SHOOTER_RANGE_MAX < SHOOTER_FIRE_RANGE, "a shooter must fire from where it stops");

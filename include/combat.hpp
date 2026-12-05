@@ -20,6 +20,12 @@ struct Gem {
     bool    active;
 };
 
+// Left by elites and bosses, opened by touching it
+struct Chest {
+    Vector2 position;
+    bool    active;
+};
+
 // Explosion of a critical arrow, passive of the archer
 struct Burst {
     Vector2 position;
@@ -45,6 +51,9 @@ struct Combat {
     Gem        gems[MAX_GEMS] = {};
     Popup      popups[MAX_POPUPS] = {};
     Burst      bursts[MAX_BURSTS] = {};
+    Chest      chests[MAX_CHESTS] = {};
+    int        chestsFound = 0; // touched, waiting for the item choice
+    float      flash = 0.0f;    // seconds of bomb flash left
     float      attackTimer = 0.0f;
 };
 

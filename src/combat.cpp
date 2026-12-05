@@ -50,6 +50,16 @@ static void DropGem(Combat& combat, Vector2 position, int xp)
     nearest->xp += xp;
 }
 
+static void DropChest(Combat& combat, Vector2 position)
+{
+    for (Chest& chest : combat.chests) {
+        if (chest.active) continue;
+        chest = { position, true };
+        return;
+    }
+    combat.chestsFound++; // pool full: no chest is lost
+}
+
 static void AddPopup(Combat& combat, const Enemy& enemy, float damage, bool killed, bool crit)
 {
     Popup* slot = nullptr;
@@ -97,6 +107,7 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
         enemy.active = false;
         enemy.dying = ENEMY_DEATH_TIME; // only drawn from now on
         if (enemy.xp > 0) DropGem(combat, enemy.position, enemy.xp); // summoned bats leave nothing
+        if (enemy.rank != Rank::NORMAL) DropChest(combat, enemy.position);
     }
     return crit;
 }
@@ -217,6 +228,19 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
             PlaySfx(Sfx::PICKUP);
         }
     }
+
+    for (Chest& chest : combat.chests) {
+        if (!chest.active) continue;
+
+        chest.position.y = std::min(chest.position.y + GEM_FALL_SPEED * dt, world.ground.y - CHEST_SIZE * 0.4f);
+
+        if (Vector2Distance(chest.position, center) <= stats.pickupRadius) {
+            chest.active = false;
+            combat.chestsFound++;
+        }
+    }
+
+    combat.flash = std::max(0.0f, combat.flash - dt);
 }
 
 static const Color CRIT_COLOR = { 255, 110, 30, 255 };
@@ -230,6 +254,20 @@ void CombatDraw(const Combat& combat, Texture2D arrow)
         float radius = big ? GEM_RADIUS * 1.8f : GEM_RADIUS;
         DrawPoly(gem.position, 4, radius, 0.0f, big ? ORANGE : DARKBLUE);
         DrawPoly(gem.position, 4, radius * 0.7f, 0.0f, big ? GOLD : SKYBLUE);
+    }
+
+    // Over the crystals, which pile up at the same spot
+    for (const Chest& chest : combat.chests) {
+        if (!chest.active) continue;
+        // A wooden box with a golden band and lock, centered on its position
+        const float w = CHEST_SIZE, h = CHEST_SIZE * 0.8f;
+        const Rectangle body = { chest.position.x - w / 2.0f, chest.position.y - h / 2.0f, w, h };
+        DrawCircleV(chest.position, w, Fade(GOLD, 0.2f)); // a glow: it must stand out on the dark ground
+        DrawRectangleRec(body, BROWN);
+        DrawRectangleRec({ body.x, body.y, w, h * 0.35f }, DARKBROWN);
+        DrawRectangleRec({ body.x, body.y + h * 0.35f, w, h * 0.12f }, GOLD);
+        DrawRectangleRec({ chest.position.x - w * 0.1f, body.y + h * 0.28f, w * 0.2f, h * 0.3f }, YELLOW);
+        DrawRectangleLinesEx(body, 2.0f, BLACK);
     }
 
     for (const Projectile& projectile : combat.projectiles) {
