@@ -267,6 +267,15 @@ constexpr float ENEMY_SLOW_FACTOR   = 0.4f;  // speed multiplier of a slowed ene
 constexpr int   ABILITY_LEVELS      = 10;   // an ability choice every this many levels
 constexpr float ABILITY_LEVEL_BONUS = 0.4f; // damage added by each ability level, as a ratio
 
+// Knight abilities
+constexpr float TAUNT_PULL          = 0.8f;  // share of the distance to the knight the enemies hit are pulled
+constexpr float TAUNT_WEAKEN_TIME   = 5.0f;  // seconds the enemies hit deal less damage...
+constexpr float TAUNT_WEAKEN_FACTOR = 0.5f;  // ...this share of it
+constexpr float RAMPART_BARRIER     = 0.3f;  // damage absorbed, as a share of the max health
+constexpr float RAMPART_TIME        = 6.0f;  // seconds before the unspent barrier fades
+constexpr float SHIELD_BASH_STUN    = 2.0f;  // seconds frozen, times the share of the knockback the enemy takes
+static_assert(TAUNT_PULL < 1.0f && TAUNT_WEAKEN_FACTOR < 1.0f, "a taunt pulls short of the knight and weakens");
+
 // Damage numbers
 constexpr int   MAX_POPUPS        = 48;
 constexpr float POPUP_LIFETIME    = 0.7f;  // seconds

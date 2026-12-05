@@ -33,6 +33,8 @@ void Player::Reset(const Character& c, Texture2D tex, Vector2 pos) {
     invulnTimer = 0.0f;
     shields = 0;
     shieldTimer = 0.0f;
+    barrier = 0.0f;
+    barrierTimer = 0.0f;
     shownHeal = 0.0f;
     healAge = HEAL_NUMBER_TIME;
     state = PlayerState::IDLE;
@@ -54,7 +56,10 @@ void Player::TakeDamage(float amount) {
     Stats s = getStats();
     if (GetRandomValue(0, 999) < (int)(s.dodge * 1000.0f)) return;
 
-    s.currentHealth = std::max(0.0f, s.currentHealth - amount * (1.0f - s.armor));
+    float damage = amount * (1.0f - s.armor);
+    float absorbed = std::min(barrier, damage);
+    barrier -= absorbed;
+    s.currentHealth = std::max(0.0f, s.currentHealth - (damage - absorbed));
     setStats(s);
     if (isAlive()) hitTimer = PLAYER_HIT_TIME;
     PlaySfx(isAlive() ? Sfx::PLAYER_HIT : Sfx::PLAYER_DEATH);
@@ -135,6 +140,8 @@ void Player::LevelUp(Stats upgraded) {
 void Player::Update(const World& world, float dt) {
     invulnTimer = std::max(0.0f, invulnTimer - dt);
     shieldTimer = std::max(0.0f, shieldTimer - dt);
+    barrierTimer = std::max(0.0f, barrierTimer - dt);
+    if (barrierTimer <= 0.0f) barrier = 0.0f;
     healAge += dt;
     actionTimer = std::max(0.0f, actionTimer - dt);
     hitTimer = std::max(0.0f, hitTimer - dt);
@@ -217,6 +224,15 @@ void Player::Draw() {
         float radius = std::max(box.width, box.height) * 0.65f;
         DrawCircleV(middle, radius, Fade(SKYBLUE, 0.15f));
         DrawRing(middle, radius - 3.0f, radius, 0.0f, 360.0f, 48, Fade(SKYBLUE, 0.7f));
+    }
+
+    if (barrier > 0.0f && isAlive()) { // Rampart: a golden wall, fading as it wears out
+        Rectangle box = getHitbox();
+        Vector2 middle = { box.x + box.width / 2.0f, box.y + box.height / 2.0f };
+        float radius = std::max(box.width, box.height) * 0.75f;
+        float alpha = std::min(1.0f, barrier / (RAMPART_BARRIER * getStats().maxHealth));
+        DrawCircleV(middle, radius, Fade(GOLD, 0.12f + 0.12f * alpha));
+        DrawRing(middle, radius - 4.0f, radius, 0.0f, 360.0f, 48, Fade(GOLD, 0.4f + 0.5f * alpha));
     }
 
     // Life steal: one green number that adds up the heals and fades after the last one

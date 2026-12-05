@@ -2,6 +2,7 @@
 
 #include "character.hpp"
 #include "entity.hpp"
+#include <algorithm>
 
 // Absorbs float rounding so that a resting player stays grounded (pixels)
 constexpr float GROUND_TOLERANCE = 0.5f;
@@ -39,6 +40,8 @@ private:
     float           invulnTimer = 0.0f; // seconds of invulnerability left
     int             shields = 0;        // Shield items found in chests
     float           shieldTimer = 0.0f; // seconds before the shield blocks again
+    float           barrier = 0.0f;      // damage absorbed before the health, Rampart
+    float           barrierTimer = 0.0f; // seconds before the barrier fades
     float           shownHeal = 0.0f;   // life steal healed since the green number appeared
     float           healAge = 0.0f;     // seconds since the last heal of that number
     PlayerState     state;      // logic state
@@ -63,6 +66,7 @@ public:
     void SpendMana(float amount);
     inline void AddShield() { shields++; }
     inline int getShields() const { return shields; }
+    inline void RaiseBarrier(float amount, float time) { barrier = std::max(barrier, amount); barrierTimer = time; }
     void RestoreMana(float amount);
     inline bool isFacingLeft() const { return facingLeft; }
     inline AttackClass getAttackClass() const { return character.attackClass; }
