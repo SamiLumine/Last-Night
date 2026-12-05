@@ -320,17 +320,18 @@ int main()
             if (showDebug) DrawRectangleLinesEx(world.ground, 1.0f, BLUE);
             EndMode2D();
 
-            DrawHealthBar(player.getStats());
-            DrawXpBar(player);
-            DrawPassive(player.getCharacter());
-            DrawTakenUpgrades(run);
-            AbilitiesDrawHud(abilities, player.getStats());
-            DrawSprintHud(player);
-            DrawBossHud(enemies);
-
             char clock[16]; // own buffer: TextFormat recycles its few buffers before the game over text
             FormatTime(clock, sizeof clock, run.time);
-            DrawTextCentered(clock, 20, 40, WHITE);
+            if (run.phase != RunPhase::SELECT) { // no run yet: the HUD would show the previous hero
+                DrawHealthBar(player.getStats());
+                DrawXpBar(player);
+                DrawPassive(player.getCharacter());
+                DrawTakenUpgrades(run);
+                AbilitiesDrawHud(abilities, player.getStats());
+                DrawSprintHud(player);
+                DrawBossHud(enemies);
+                DrawTextCentered(clock, 20, 40, WHITE);
+            }
 
             if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats(), player.getCharacter().base, player.getCharacter().canRegen);
             if (run.phase == RunPhase::SELECT) DrawCharacterSelect(characterTextures, best);

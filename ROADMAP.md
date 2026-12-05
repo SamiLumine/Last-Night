@@ -3,9 +3,10 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 33 est fusionné dans `main` (pull request #17, 4 décembre 2026). L'étape 34 (mage renforcé, cadenas du HUD), validée, est sur la branche `mage-first-spell`, poussée. Prochaines étapes :
-1. Pull request de `mage-first-spell` vers `main`.
-2. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
+Tout le travail jusqu'à l'étape 34 est fusionné dans `main` (pull request #18, 5 décembre 2026). L'étape 35 (archère renforcée), validée, est sur la branche `archer-buff`, poussée. Prochaines étapes :
+1. Pull request de `archer-buff` vers `main`.
+2. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026) : l'équilibrage, y compris les points « À rejouer » et « À juger en jouant », est reporté à la fin.
+3. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
 
@@ -57,7 +58,8 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [x] Archère et mage lanceur de sorts (étape 24, à la demande) : le mage jouait surtout sur ses attaques automatiques, ce qui va mieux à un archer. L'archère reprend son profil (70 PV, 65 dégâts, 10 % de critique) et son explosion sur critique (**Explosive Arrows**), avec des critiques à 200 % ; sorts Piercing Arrow et Arrow Rain ; sprite [Huntress 2](https://luizmelo.itch.io/huntress-2) (CC0). Le mage prend **Arcane Mastery** : sorts ×3, 1,5 mana par orbe qui touche, et 90 PV, 80 dégâts pour compenser la perte de l'explosion. Simulation : mage 5:31 / 4:32 / 4:00, archère 5:42 / 4:57 / 4:21 (ancien mage 4:51 / 4:25 / 4:02). Le mana rendu ne change presque rien en simulation (3 au lieu de 1,5 : mêmes chiffres) : le robot n'a qu'un ou deux sorts avant de mourir, limités par leur recharge ; commencer avec un sort non plus
 - [x] Premier sort du mage (étape 34) : il commence avec Arcane Ray, pour avoir un sort dès la première minute. Simulation : survie inchangée (5:04 / 4:28 / 4:02 contre 5:13 / 4:26 / 4:00 ; Fire Rain ou Frost Nova au départ pareil). **À juger en jouant** : le plaisir de jeu, pas l'équilibrage
 - [x] Mage renforcé (étape 34, à la demande) : il restait le plus faible (vers 4:30 en simulation, l'épéiste vers 10 min). Leviers essayés en simulation (médianes bon / moyen / faible, avant : 304 / 268 / 242 s) : 120 PV 312 / 274 / 252, 200 PV 343 / 310 / 273, 10 % d'armure 322 / 277 / 253, sorts ×5 313 / 280 / 242, 140 dégâts 369 / 318 / 278, 2 PV/s 441 / 394 / 280. Retenu : **2 PV/s de régénération et 100 dégâts**, 514 / 381 / 330 s (épéiste 347 / 616 / 900, archère 318 / 283 / 265). **À juger en jouant**
-- [ ] L'archère butte sur le même mur vers 4:30 en simulation : la régénération serait aussi son levier
+- [x] Archère renforcée (étape 35) : elle butait sur le même mur vers 4:30. Simulation (bon / moyen / faible, avant 318 / 283 / 265 s) : 80 dégâts 334 / 312 / 273, 2 PV/s 438 / 415 / 360, 2 PV/s et 80 dégâts 526 / 449 / 352. Retenu : **2 PV/s seulement**, au niveau du mage (514 / 381 / 330) sans le dépasser nettement. **À juger en jouant**
+- [ ] Les cartes de choix du héros n'affichent pas la régénération de départ (2 PV/s du mage et de l'archère)
 - [ ] Style : le mage a des proportions plus réalistes que l'épéiste. Autres sprites CC0 du même auteur à garder en tête : [Huntress](https://luizmelo.itch.io/huntress), [Hero Knight](https://luizmelo.itch.io/hero-knight), [Martial Hero](https://luizmelo.itch.io/martial-hero), [Evil Wizard](https://luizmelo.itch.io/evil-wizard) (ennemi possible)
 
 ## C. Mana et compétences actives

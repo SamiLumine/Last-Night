@@ -98,7 +98,7 @@ Constantes `SWORDSMAN_*`, `WIZARD_*` et `ARCHER_*` dans `config.hpp`, une par st
 | Esquive | 0 % | 10 % | 10 % | Oui (maximum 80 %) |
 | Armure | 20 % | 0 % | 0 % | Oui (maximum 50 %) |
 | Invulnérabilité après un coup | 0,25 s | 0,5 s | 0,5 s | Non |
-| Régénération | Jamais (même avec Vitality) | 2 PV/s | 0 PV/s | Oui, sauf l'épéiste |
+| Régénération | Jamais (même avec Vitality) | 2 PV/s | 2 PV/s | Oui, sauf l'épéiste |
 | Chance de critique | 3 % | 10 % | 10 % | Oui (maximum 75 %, `CRIT_CHANCE_MAX`) |
 | Dégâts critiques | 150 % | 150 % | 200 % | Oui |
 
@@ -125,7 +125,7 @@ Communes à tous les héros :
 
 Une régénération de départ pour l'épéiste (0,5 PV/s) a été essayée : avec le vol de vie, jusqu'à 37 % des parties devenaient sans fin. Une vitesse plus basse (280) avait le même effet : le robot restait plus longtemps dans la foule.
 
-Les soins viennent de l'amélioration Vitality (sauf pour l'épéiste), du vol de vie de l'épéiste et de la régénération de départ du mage (2 PV/s, `WIZARD_REGEN`). Celle-ci est la seule aide qui l'a sorti de son mur vers 4:30 en simulation : +33 % de PV, des sorts ×5 ou 10 % d'armure ne gagnaient que 10 à 40 s. Pour l'épéiste, le menu de niveau n'affiche pas la régénération de Vitality, et le panneau de stats affiche « none ».
+Les soins viennent de l'amélioration Vitality (sauf pour l'épéiste), du vol de vie de l'épéiste et de la régénération de départ du mage et de l'archère (2 PV/s, `WIZARD_REGEN`, `ARCHER_REGEN`). C'est la seule aide qui les a sortis de leur mur vers 4:30 en simulation : pour le mage, +33 % de PV, des sorts ×5 ou 10 % d'armure ne gagnaient que 10 à 40 s ; pour l'archère, 80 dégâts au lieu de 65 gagnaient 10 à 30 s, la régénération 95 à 130 s. Pour l'épéiste, le menu de niveau n'affiche pas la régénération de Vitality, et le panneau de stats affiche « none ».
 
 ### Moveset actuel
 
@@ -621,3 +621,4 @@ Rien de cette liste n'est dans le jeu.
 | 32 | La musique de partie change avec les deux premiers boss, en fondu enchaîné de 2 s : « Level 2 » à 5:00, « Level 3 » à 10:00 |
 | 33 | Nouveau mob, l'invocateur (Evil Wizard, 4:00) : garde ses distances et appelle 3 chauves-souris sans XP toutes les 6 s |
 | 34 | Le mage commence la partie avec Arcane Ray, régénère 2 PV/s et frappe à 100 (au lieu de 0 et 80) ; emplacements de compétence toujours affichés, cadenas sur les vides |
+| 35 | L'archère régénère 2 PV/s, comme le mage ; l'écran de choix du héros ne montre plus le HUD de la partie précédente |
