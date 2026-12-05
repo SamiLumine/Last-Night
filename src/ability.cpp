@@ -1,5 +1,6 @@
 #include "../include/ability.hpp"
 #include "../include/audio.hpp"
+#include "../include/vfx.hpp"
 #include <algorithm>
 #include <iterator>
 #include "raymath.h"
@@ -8,7 +9,9 @@
 enum class AbilityShape {
     AROUND, // a circle around the player
     BEAM,   // a line from the player toward the nearest enemy, radius long
-    TARGET  // a circle on the nearest enemy
+    TARGET, // a circle on the nearest enemy
+    PROJECTILE, // a circle that leaves the player and travels along the ground toward the nearest enemy
+    CLONE   // a ghost of the player rushes to the nearest enemy, then hits around itself where it stops
 };
 
 // What a hit does besides damage, knockback and slow
@@ -35,16 +38,17 @@ struct Ability {
     float           damage;       // ratio of the attack damage
     float           knockback;
     float           slow;         // seconds at reduced speed for the enemies hit
-    float           dashSpeed;    // 0: the player moves freely
+    float           speed;        // a dash of the player, or the travel of a projectile or clone; 0: the player moves freely
     bool            invulnerable;
     AbilityEffect   effect;
+    Vfx             vfx;          // drawn instead of the plain circle or line
 };
 
 enum class AbilityIcon {
     DASH,
-    WHIRLWIND,
-    FLURRY,
-    SHOCKWAVE,
+    WIND_SLASH,
+    PHANTOM_DANCE,
+    IAIDO,
     BEAM,
     FIRE_RAIN,
     FROST_NOVA,
@@ -53,35 +57,36 @@ enum class AbilityIcon {
     CHARGE,
     TAUNT,
     RAMPART,
-    SHIELD_BASH
+    POMMEL_STRIKE
 };
 
-static const AbilityIcon ICONS[] = { AbilityIcon::DASH, AbilityIcon::WHIRLWIND, AbilityIcon::FLURRY, AbilityIcon::SHOCKWAVE,
+static const AbilityIcon ICONS[] = { AbilityIcon::DASH, AbilityIcon::WIND_SLASH, AbilityIcon::PHANTOM_DANCE, AbilityIcon::IAIDO,
                                      AbilityIcon::BEAM, AbilityIcon::FIRE_RAIN, AbilityIcon::FROST_NOVA,
                                      AbilityIcon::PIERCING_ARROW, AbilityIcon::ARROW_RAIN,
-                                     AbilityIcon::CHARGE, AbilityIcon::TAUNT, AbilityIcon::RAMPART, AbilityIcon::SHIELD_BASH };
+                                     AbilityIcon::CHARGE, AbilityIcon::TAUNT, AbilityIcon::RAMPART, AbilityIcon::POMMEL_STRIKE };
 
 static constexpr unsigned SWORDSMAN = HeroBit(Hero::SWORDSMAN);
 static constexpr unsigned WIZARD = HeroBit(Hero::WIZARD);
 static constexpr unsigned ARCHER = HeroBit(Hero::ARCHER);
 static constexpr unsigned KNIGHT = HeroBit(Hero::KNIGHT);
 
-// name, description, heroes, shape, animation, color, mana, cooldown, duration, tick, radius, damage, knockback, slow, dash speed, invulnerable, effect
+// name, description, heroes, shape, animation, color, mana, cooldown, duration, tick, radius, damage, knockback, slow, speed, invulnerable, effect, vfx
 static constexpr AbilityEffect NONE = AbilityEffect::NONE;
+static constexpr Vfx NO_VFX = Vfx::NONE;
 static constexpr Ability ABILITIES[] = {
-    { "Dash",        "Rush forward, untouchable",         SWORDSMAN | WIZARD | ARCHER, AbilityShape::AROUND, PlayerAnimState::DASH,    SKYBLUE,                 20.0f, 4.0f,  0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  0.0f, 1100.0f, true,  NONE },
-    { "Whirlwind",   "One heavy blow all around",         SWORDSMAN,          AbilityShape::AROUND, PlayerAnimState::ATTACK2, ORANGE,                  30.0f, 5.0f,  0.35f, 1.00f, 210.0f, 2.0f, 700.0f,  0.0f, 0.0f,    false, NONE },
-    { "Flurry",      "A storm of blows",                  SWORDSMAN,          AbilityShape::AROUND, PlayerAnimState::ATTACK3, GOLD,                    40.0f, 8.0f,  1.00f, 0.16f, 160.0f, 0.8f, 150.0f,  0.0f, 0.0f,    false, NONE },
-    { "Shockwave",   "Pushes everything far away",        SWORDSMAN,          AbilityShape::AROUND, PlayerAnimState::LANDING, VIOLET,                  30.0f, 10.0f, 0.40f, 1.00f, 340.0f, 0.7f, 2200.0f, 0.0f, 0.0f,    true,  NONE },
-    { "Arcane Ray",  "A ray through every enemy in line", WIZARD,             AbilityShape::BEAM,   PlayerAnimState::ATTACK3, Color{ 230, 90, 255, 255 },  30.0f, 6.0f,  0.60f, 0.20f, 700.0f, 1.2f, 150.0f,  0.0f, 0.0f,    false, NONE },
-    { "Fire Rain",   "Burns the nearest crowd",           WIZARD,             AbilityShape::TARGET, PlayerAnimState::ATTACK2, Color{ 255, 100, 40, 255 },  40.0f, 9.0f,  1.50f, 0.30f, 150.0f, 0.9f, 0.0f,    0.0f, 0.0f,    false, NONE },
-    { "Frost Nova",  "Pushes back and slows all around",  WIZARD,             AbilityShape::AROUND, PlayerAnimState::LANDING, Color{ 140, 200, 255, 255 }, 30.0f, 10.0f, 0.40f, 1.00f, 280.0f, 0.6f, 900.0f,  3.0f, 0.0f,    false, NONE },
-    { "Piercing Arrow", "Pierces every enemy in line",         ARCHER,  AbilityShape::BEAM,   PlayerAnimState::ATTACK2, Color{ 190, 230, 110, 255 }, 25.0f, 5.0f,  0.30f, 1.00f, 900.0f, 3.0f, 300.0f,  0.0f, 0.0f,    false, NONE },
-    { "Arrow Rain",  "Arrows over the nearest crowd",     ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK3, Color{ 235, 200, 120, 255 }, 40.0f, 9.0f,  1.50f, 0.25f, 170.0f, 0.8f, 0.0f,    0.0f, 0.0f,    false, NONE },
-    { "Charge",      "Rush forward behind the shield",    KNIGHT,             AbilityShape::AROUND, PlayerAnimState::DASH,    Color{ 210, 170, 100, 255 }, 20.0f, 5.0f,  0.35f, 0.10f, 120.0f, 1.0f, 600.0f,  0.0f, 1000.0f, true,  NONE },
-    { "Taunt",       "Pulls enemies in, they hit softer", KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK2, Color{ 230, 70, 60, 255 },   30.0f, 12.0f, 0.40f, 1.00f, 420.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TAUNT },
-    { "Rampart",     "A barrier that absorbs damage",     KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK3, Color{ 255, 210, 90, 255 },  30.0f, 14.0f, 0.30f, 1.00f, 150.0f, 0.5f, 500.0f,  0.0f, 0.0f,    false, AbilityEffect::BARRIER },
-    { "Shield Bash", "Stuns every enemy in front",        KNIGHT,             AbilityShape::BEAM,   PlayerAnimState::ATTACK2, Color{ 180, 195, 215, 255 }, 25.0f, 7.0f,  0.30f, 1.00f, 260.0f, 2.5f, 400.0f,  0.0f, 0.0f,    false, AbilityEffect::STUN },
+    { "Dash",        "Rush forward, untouchable",         WIZARD | ARCHER,    AbilityShape::AROUND, PlayerAnimState::DASH,    SKYBLUE,                 20.0f, 4.0f,  0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  0.0f, 1100.0f, true,  NONE, NO_VFX },
+    { "Wind Slash",  "A tornado through the crowd",       SWORDSMAN,          AbilityShape::PROJECTILE, PlayerAnimState::ATTACK2, Color{ 170, 220, 235, 255 }, 30.0f, 6.0f, 1.20f, 0.20f, 70.0f, 1.0f, 250.0f, 0.0f, 450.0f, false, NONE, Vfx::TORNADO },
+    { "Phantom Dance", "A ghost blade dances on a foe",   SWORDSMAN,          AbilityShape::CLONE,  PlayerAnimState::ATTACK3, Color{ 140, 150, 255, 255 }, 40.0f, 9.0f,  1.60f, 0.15f, 130.0f, 0.6f, 100.0f,  0.0f, 1400.0f, false, NONE, Vfx::BLADE_DANCE },
+    { "Iaido",       "One draw, one cut through the line", SWORDSMAN,         AbilityShape::BEAM,   PlayerAnimState::ATTACK1, Color{ 235, 235, 255, 255 }, 30.0f, 7.0f,  0.30f, 1.00f, 450.0f, 3.0f, 200.0f,  0.0f, 1000.0f, true,  NONE, Vfx::QUICKDRAW },
+    { "Arcane Ray",  "A ray through every enemy in line", WIZARD,             AbilityShape::BEAM,   PlayerAnimState::ATTACK3, Color{ 230, 90, 255, 255 },  30.0f, 6.0f,  0.60f, 0.20f, 700.0f, 1.2f, 150.0f,  0.0f, 0.0f,    false, NONE, NO_VFX },
+    { "Fire Rain",   "Burns the nearest crowd",           WIZARD,             AbilityShape::TARGET, PlayerAnimState::ATTACK2, Color{ 255, 100, 40, 255 },  40.0f, 9.0f,  1.50f, 0.30f, 150.0f, 0.9f, 0.0f,    0.0f, 0.0f,    false, NONE, NO_VFX },
+    { "Frost Nova",  "Pushes back and slows all around",  WIZARD,             AbilityShape::AROUND, PlayerAnimState::LANDING, Color{ 140, 200, 255, 255 }, 30.0f, 10.0f, 0.40f, 1.00f, 280.0f, 0.6f, 900.0f,  3.0f, 0.0f,    false, NONE, NO_VFX },
+    { "Piercing Arrow", "Pierces every enemy in line",         ARCHER,  AbilityShape::BEAM,   PlayerAnimState::ATTACK2, Color{ 190, 230, 110, 255 }, 25.0f, 5.0f,  0.30f, 1.00f, 900.0f, 3.0f, 300.0f,  0.0f, 0.0f,    false, NONE, NO_VFX },
+    { "Arrow Rain",  "Arrows over the nearest crowd",     ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK3, Color{ 235, 200, 120, 255 }, 40.0f, 9.0f,  1.50f, 0.25f, 170.0f, 0.8f, 0.0f,    0.0f, 0.0f,    false, NONE, NO_VFX },
+    { "Charge",      "Rush forward, sword first",         KNIGHT,             AbilityShape::AROUND, PlayerAnimState::DASH,    Color{ 210, 170, 100, 255 }, 20.0f, 5.0f,  0.35f, 0.10f, 120.0f, 1.0f, 600.0f,  0.0f, 1000.0f, true,  NONE, NO_VFX },
+    { "Taunt",       "Pulls enemies in, they hit softer", KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK2, Color{ 230, 70, 60, 255 },   30.0f, 12.0f, 0.40f, 1.00f, 420.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TAUNT, NO_VFX },
+    { "Rampart",     "A barrier that absorbs damage",     KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK3, Color{ 255, 210, 90, 255 },  30.0f, 14.0f, 0.30f, 1.00f, 150.0f, 0.5f, 500.0f,  0.0f, 0.0f,    false, AbilityEffect::BARRIER, NO_VFX },
+    { "Pommel Strike", "Stuns every enemy in front",      KNIGHT,             AbilityShape::BEAM,   PlayerAnimState::ATTACK2, Color{ 180, 195, 215, 255 }, 25.0f, 7.0f,  0.30f, 1.00f, 260.0f, 2.5f, 400.0f,  0.0f, 0.0f,    false, AbilityEffect::STUN, NO_VFX },
 };
 static const int ABILITY_COUNT = (int)std::size(ABILITIES);
 static const int ARCANE_RAY = 4;
@@ -114,21 +119,23 @@ static void DrawAbilityIcon(int ability, Vector2 center, float size, bool enable
             DrawLineEx(at(0.10f, 0.70f), at(0.55f, 0.70f), size * 0.07f, color);
             DrawTriangle(at(0.55f, 0.15f), at(0.55f, 0.85f), at(0.95f, 0.50f), color);
             break;
-        case AbilityIcon::WHIRLWIND:
-            DrawRing(at(0.50f, 0.50f), size * 0.30f, size * 0.40f, 30.0f, 300.0f, 24, color);
-            DrawRing(at(0.50f, 0.50f), size * 0.12f, size * 0.20f, 210.0f, 480.0f, 16, color);
-            DrawTriangle(at(0.50f, 0.02f), at(0.68f, 0.22f), at(0.80f, 0.04f), color);
-            break;
-        case AbilityIcon::FLURRY:
-            for (int i = 0; i < 3; i++) {
-                float y = 0.20f + 0.25f * i;
-                DrawLineEx(at(0.15f, y + 0.12f), at(0.85f, y - 0.08f), size * 0.08f, color);
+        case AbilityIcon::WIND_SLASH: // a funnel of wind, wide at the top
+            for (int i = 0; i < 4; i++) {
+                float half = 0.40f - 0.09f * i;
+                float x = 0.50f + 0.04f * (i % 2 == 0 ? 1.0f : -1.0f);
+                DrawLineEx(at(x - half, 0.18f + 0.20f * i), at(x + half, 0.18f + 0.20f * i), size * 0.08f, color);
             }
             break;
-        case AbilityIcon::SHOCKWAVE:
-            DrawCircleV(at(0.50f, 0.50f), size * 0.12f, color);
-            DrawRing(at(0.50f, 0.50f), size * 0.22f, size * 0.28f, 0.0f, 360.0f, 24, color);
-            DrawRing(at(0.50f, 0.50f), size * 0.38f, size * 0.44f, 0.0f, 360.0f, 32, color);
+        case AbilityIcon::PHANTOM_DANCE: // crossed blades, and their faded ghost
+            DrawLineEx(at(0.30f, 0.15f), at(0.95f, 0.80f), size * 0.07f, Fade(color, 0.4f));
+            DrawLineEx(at(0.95f, 0.15f), at(0.30f, 0.80f), size * 0.07f, Fade(color, 0.4f));
+            DrawLineEx(at(0.05f, 0.20f), at(0.70f, 0.85f), size * 0.08f, color);
+            DrawLineEx(at(0.70f, 0.20f), at(0.05f, 0.85f), size * 0.08f, color);
+            break;
+        case AbilityIcon::IAIDO: // one long cut, with its flash
+            DrawLineEx(at(0.05f, 0.75f), at(0.95f, 0.25f), size * 0.05f, color);
+            DrawLineEx(at(0.25f, 0.64f), at(0.75f, 0.36f), size * 0.12f, color);
+            DrawCircleV(at(0.50f, 0.50f), size * 0.07f, Fade(WHITE, enabled ? 1.0f : 0.3f));
             break;
         case AbilityIcon::BEAM:
             DrawLineEx(at(0.10f, 0.85f), at(0.95f, 0.15f), size * 0.16f, color);
@@ -156,11 +163,13 @@ static void DrawAbilityIcon(int ability, Vector2 center, float size, bool enable
                 DrawTriangle(at(x, y + 0.62f), at(x + 0.09f, y + 0.45f), at(x - 0.09f, y + 0.45f), color);
             }
             break;
-        case AbilityIcon::CHARGE: // a shield rushing forward
-            DrawLineEx(at(0.05f, 0.35f), at(0.35f, 0.35f), size * 0.07f, color);
-            DrawLineEx(at(0.05f, 0.65f), at(0.35f, 0.65f), size * 0.07f, color);
-            DrawRectangleV(at(0.45f, 0.15f), { size * 0.40f, size * 0.45f }, color);
-            DrawTriangle(at(0.45f, 0.60f), at(0.65f, 0.92f), at(0.85f, 0.60f), color);
+        case AbilityIcon::CHARGE: // a sword thrust forward, with speed lines
+            DrawLineEx(at(0.05f, 0.30f), at(0.30f, 0.30f), size * 0.06f, color);
+            DrawLineEx(at(0.05f, 0.70f), at(0.30f, 0.70f), size * 0.06f, color);
+            DrawLineEx(at(0.30f, 0.50f), at(0.85f, 0.50f), size * 0.10f, color);  // blade
+            DrawTriangle(at(0.85f, 0.43f), at(0.85f, 0.57f), at(0.97f, 0.50f), color);
+            DrawLineEx(at(0.32f, 0.28f), at(0.32f, 0.72f), size * 0.08f, color);  // guard
+            DrawLineEx(at(0.12f, 0.50f), at(0.32f, 0.50f), size * 0.08f, color);  // grip
             break;
         case AbilityIcon::TAUNT: // arrows pointing inward
             for (int i = 0; i < 2; i++) {
@@ -175,9 +184,11 @@ static void DrawAbilityIcon(int ability, Vector2 center, float size, bool enable
             DrawRectangleV(at(0.12f, 0.40f), { size * 0.76f, size * 0.48f }, color);
             for (int i = 0; i < 3; i++) DrawRectangleV(at(0.12f + 0.29f * i, 0.18f), { size * 0.18f, size * 0.24f }, color);
             break;
-        case AbilityIcon::SHIELD_BASH: // a shield with stars
-            DrawRectangleV(at(0.15f, 0.20f), { size * 0.42f, size * 0.42f }, color);
-            DrawTriangle(at(0.15f, 0.62f), at(0.36f, 0.92f), at(0.57f, 0.62f), color);
+        case AbilityIcon::POMMEL_STRIKE: // a sword hilt, pommel first, with stars
+            DrawLineEx(at(0.36f, 0.05f), at(0.36f, 0.45f), size * 0.08f, color);  // blade stub
+            DrawLineEx(at(0.12f, 0.48f), at(0.60f, 0.48f), size * 0.09f, color);  // guard
+            DrawLineEx(at(0.36f, 0.48f), at(0.36f, 0.78f), size * 0.10f, color);  // grip
+            DrawCircleV(at(0.36f, 0.85f), size * 0.10f, color);                  // pommel
             DrawPoly(at(0.80f, 0.25f), 5, size * 0.11f, 0.0f, enabled ? YELLOW : DARKGRAY);
             DrawPoly(at(0.78f, 0.62f), 5, size * 0.09f, 36.0f, enabled ? YELLOW : DARKGRAY);
             break;
@@ -229,9 +240,23 @@ static bool InArea(const Abilities& abilities, const Ability& ability, Vector2 p
     switch (ability.shape) {
         case AbilityShape::BEAM:   return CheckCollisionCircleLine(position, radius + ABILITY_BEAM_WIDTH / 2.0f, abilities.origin, BeamEnd(abilities, ability));
         case AbilityShape::TARGET: return CheckCollisionCircles(abilities.target, ability.radius, position, radius);
+        case AbilityShape::PROJECTILE:
+        case AbilityShape::CLONE:  return CheckCollisionCircles(abilities.effect, ability.radius, position, radius);
         case AbilityShape::AROUND: break;
     }
     return CheckCollisionCircles(playerCenter, ability.radius, position, radius);
+}
+
+static const Color CLONE_TINT = { 190, 210, 255, 255 };
+
+// A tornado or a clone goes on alone: the hero only throws it
+static bool Leaves(const Ability& ability) { return ability.shape == AbilityShape::PROJECTILE || ability.shape == AbilityShape::CLONE; }
+
+bool AbilityHoldsAttack(const Abilities& abilities)
+{
+    if (abilities.casting == NO_ABILITY) return false;
+    const Ability& ability = ABILITIES[abilities.casting];
+    return !Leaves(ability) || ability.duration - abilities.castTimer < ABILITY_THROW_TIME;
 }
 
 static void Cast(Abilities& abilities, AbilitySlot& slot, Player& player, const EnemyPool& enemies)
@@ -253,10 +278,12 @@ static void Cast(Abilities& abilities, AbilitySlot& slot, Player& player, const 
     abilities.origin = Center(player);
     abilities.target = AimPoint(enemies, abilities.origin, left);
     if (ability.shape != AbilityShape::AROUND) left = abilities.target.x < abilities.origin.x; // aimed spells face their target
+    abilities.effect = abilities.origin;
+    abilities.arrival = -1.0f;
 
     PlaySfx(Sfx::SPELL);
-    player.PlayAction(ability.anim, left, ability.duration);
-    if (ability.dashSpeed > 0.0f) player.Dash(ability.dashSpeed, ability.duration);
+    player.PlayAction(ability.anim, left, Leaves(ability) ? std::min(ability.duration, ABILITY_THROW_TIME) : ability.duration);
+    if (ability.speed > 0.0f && !Leaves(ability)) player.Dash(ability.speed, ability.duration);
     if (ability.invulnerable) player.MakeInvulnerable(ability.duration);
     if (ability.effect == AbilityEffect::BARRIER) player.RaiseBarrier(RAMPART_BARRIER * player.getStats().maxHealth, RAMPART_TIME);
 }
@@ -274,12 +301,27 @@ void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, P
     if (abilities.casting == NO_ABILITY) return;
 
     const Ability& ability = ABILITIES[abilities.casting];
+    const float elapsed = ability.duration - abilities.castTimer;
 
-    if (abilities.tickTimer <= 0.0f) {
+    if (ability.shape == AbilityShape::PROJECTILE) { // along the ground, toward the side of the target
+        float direction = abilities.target.x < abilities.origin.x ? -1.0f : 1.0f;
+        abilities.effect.x = abilities.origin.x + direction * ability.speed * elapsed;
+    }
+    if (ability.shape == AbilityShape::CLONE && abilities.arrival < 0.0f) { // rushes until it reaches its target or touches an enemy
+        abilities.effect = Vector2MoveTowards(abilities.effect, abilities.target, ability.speed * dt);
+        bool contact = Vector2Equals(abilities.effect, abilities.target) != 0;
+        for (const Enemy& enemy : enemies.enemies) {
+            if (enemy.active && CheckCollisionCircles(abilities.effect, CLONE_REACH, enemy.position, enemy.radius)) contact = true;
+        }
+        if (contact) abilities.arrival = elapsed;
+    }
+    const bool hits = ability.shape != AbilityShape::CLONE || abilities.arrival >= 0.0f; // the clone only strikes once there
+
+    if (hits && abilities.tickTimer <= 0.0f) {
         abilities.tickTimer += ability.tickInterval;
 
         Vector2 playerCenter = Center(player);
-        Vector2 center = ability.shape == AbilityShape::TARGET ? abilities.target : playerCenter; // pushed away from it
+        Vector2 center = ability.shape == AbilityShape::TARGET ? abilities.target : Leaves(ability) ? abilities.effect : playerCenter; // pushed away from it
         float damage = player.getStats().attackDamage * ability.damage * (1.0f + ABILITY_LEVEL_BONUS * (abilities.castingLevel - 1));
         if (player.getCharacter().passive == Passive::ARCANE_MASTERY) damage *= ARCANE_MASTERY_SPELLS;
 
@@ -292,12 +334,12 @@ void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, P
                 enemy.knockback = (center.x - enemy.position.x) * TAUNT_PULL * KNOCKBACK_DAMPING * enemy.stagger;
                 enemy.weaken = TAUNT_WEAKEN_TIME;
             }
-            if (ability.effect == AbilityEffect::STUN) enemy.stun = std::max(enemy.stun, SHIELD_BASH_STUN * enemy.stagger);
+            if (ability.effect == AbilityEffect::STUN) enemy.stun = std::max(enemy.stun, POMMEL_STRIKE_STUN * enemy.stagger);
             DamageEnemy(combat, player, enemy, damage);
         }
     }
 
-    abilities.tickTimer -= dt;
+    if (hits) abilities.tickTimer -= dt;
     abilities.castTimer -= dt;
     if (abilities.castTimer <= 0.0f) abilities.casting = NO_ABILITY;
 }
@@ -308,10 +350,31 @@ void AbilitiesDraw(const Abilities& abilities, const Player& player)
 
     const Ability& ability = ABILITIES[abilities.casting];
     float progress = 1.0f - abilities.castTimer / ability.duration;
+    float elapsed = ability.duration - abilities.castTimer;
+    float fade = std::min(1.0f, abilities.castTimer / ABILITY_FADE_TIME); // a lasting effect fades out at its end
+    bool left = abilities.target.x < abilities.origin.x;
 
     switch (ability.shape) {
+        case AbilityShape::PROJECTILE: // the effect stands on the ground line of the hero
+            VfxDraw(ability.vfx, { abilities.effect.x, abilities.effect.y - ABILITY_PROJECTILE_LIFT }, elapsed, ABILITY_VFX_SCALE, left, Fade(WHITE, fade), true);
+            break;
+        case AbilityShape::CLONE:
+            if (abilities.arrival < 0.0f) {
+                player.DrawGhost(abilities.effect, PlayerAnimState::DASH, elapsed, left, Fade(CLONE_TINT, 0.7f));
+            }
+            else { // alternates its two attacks while the blades dance around it
+                float dance = elapsed - abilities.arrival;
+                PlayerAnimState anim = (int)(dance / CLONE_STRIKE_TIME) % 2 == 0 ? PlayerAnimState::ATTACK1 : PlayerAnimState::ATTACK2;
+                player.DrawGhost(abilities.effect, anim, fmodf(dance, CLONE_STRIKE_TIME), left, Fade(CLONE_TINT, 0.7f * fade));
+                VfxDraw(ability.vfx, abilities.effect, dance, ABILITY_VFX_SCALE, (int)(dance / CLONE_STRIKE_TIME) % 2 != 0, Fade(WHITE, fade), true);
+            }
+            break;
         case AbilityShape::BEAM: {
             Vector2 end = BeamEnd(abilities, ability);
+            if (ability.vfx != Vfx::NONE) { // the whole slash plays within the cast
+                VfxDrawAlong(ability.vfx, abilities.origin, end, ABILITY_BEAM_WIDTH * 2.5f, progress * VfxLength(ability.vfx), WHITE);
+                break;
+            }
             DrawLineEx(abilities.origin, end, ABILITY_BEAM_WIDTH * (1.0f - 0.5f * progress), Fade(ability.color, 0.8f * (1.0f - progress)));
             DrawLineEx(abilities.origin, end, ABILITY_BEAM_WIDTH * 0.25f, Fade(WHITE, 1.0f - progress));
             break;
@@ -362,7 +425,10 @@ void AbilitiesDrawHud(const Abilities& abilities, const Stats& stats)
 
             DrawAbilityIcon(slot.ability, { box.x + size / 2.0f, box.y + 30.0f }, 34.0f, affordable);
             DrawText(TextFormat("%d", slot.level), (int)box.x + 48, (int)box.y + 2, 20, WHITE);
-            DrawText(ability.name, (int)(box.x + (size - MeasureText(ability.name, 10)) / 2.0f), (int)box.y + 51, 10, WHITE);
+            // A long name loses the space between its letters, the font keeps its size to stay sharp
+            float spacing = MeasureText(ability.name, 10) > size - 2.0f ? 0.0f : 1.0f;
+            float nameWidth = MeasureTextEx(GetFontDefault(), ability.name, 10.0f, spacing).x;
+            DrawTextEx(GetFontDefault(), ability.name, { floorf(box.x + (size - nameWidth) / 2.0f), box.y + 51.0f }, 10.0f, spacing, WHITE);
 
             float ratio = slot.cooldown / (ability.cooldown * stats.abilityCooldown);
             DrawRectangleRec({ box.x, box.y, size, size * std::min(1.0f, ratio) }, Fade(BLACK, 0.7f));

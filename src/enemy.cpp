@@ -1,4 +1,5 @@
 #include "../include/enemy.hpp"
+#include "../include/vfx.hpp"
 #include <algorithm>
 #include <cmath>
 #include "raymath.h"
@@ -311,6 +312,7 @@ void EnemiesDraw(const EnemyPool& pool, const Texture2D textures[ENEMY_TYPE_COUN
         Color tint = enemy.flash > 0.0f ? RED : !enemy.active ? normal : enemy.stun > 0.0f ? STUN_TINT : enemy.slow > 0.0f ? SLOW_TINT : normal;
         if (!enemy.active) tint = Fade(tint, std::min(1.0f, enemy.dying / DEATH_FADE_TIME));
         DrawTexturePro(textures[enemy.type], src, dest, { 0.0f, 0.0f }, 0.0f, tint);
+        if (enemy.active && enemy.stun > 0.0f) VfxDraw(Vfx::STUN_STARS, { enemy.position.x, enemy.position.y - enemy.radius - 14.0f }, animTime, 2.0f, false, WHITE, true);
 
         // Elites carry a small health bar; the boss has its own at the top of the screen
         if (enemy.active && enemy.rank == Rank::ELITE) {

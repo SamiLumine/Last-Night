@@ -9,6 +9,7 @@
 #include "../include/player.hpp"
 #include "../include/run.hpp"
 #include "../include/upgrade.hpp"
+#include "../include/vfx.hpp"
 #include "../include/world.hpp"
 #include <algorithm>
 #include <cmath>
@@ -157,6 +158,7 @@ int main()
     Texture2D arrowTexture = LoadTexture("assets/sprite-sheets/arrow.png");
     Texture2D enemyTextures[ENEMY_TYPE_COUNT];
     for (int i = 0; i < ENEMY_TYPE_COUNT; i++) enemyTextures[i] = LoadTexture(ENEMY_TYPES[i].sprite);
+    VfxLoad();
 
     float best[CHARACTER_COUNT];
     LoadRecords(best);
@@ -289,7 +291,7 @@ int main()
 
             AbilitiesUpdate(abilities, combat, enemies, player, dt);
 
-            CombatUpdate(combat, enemies, player, world, abilities.casting == NO_ABILITY, dt);
+            CombatUpdate(combat, enemies, player, world, !AbilityHoldsAttack(abilities), dt);
 
             if (!player.isAlive()) {
                 run.phase = RunPhase::GAME_OVER;
@@ -396,6 +398,7 @@ int main()
     for (Texture2D texture : characterTextures) UnloadTexture(texture);
     for (Texture2D texture : enemyTextures) UnloadTexture(texture);
     UnloadTexture(arrowTexture);
+    VfxUnload();
     BackgroundUnload(layers, LAYER_COUNT);
     AudioUnload();
 

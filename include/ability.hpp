@@ -24,9 +24,13 @@ struct Abilities {
     float tickTimer    = 0.0f;
     Vector2 origin     = {}; // player center when cast
     Vector2 target     = {}; // nearest enemy when cast, or a point ahead
+    Vector2 effect     = {}; // where a tornado or a clone is
+    float   arrival    = -1.0f; // seconds into the cast when the clone stopped, negative while it rushes
 };
 
 bool HasAbility(const Abilities& abilities);
+// The automatic attack waits during a cast, except while a tornado or a clone goes on alone
+bool AbilityHoldsAttack(const Abilities& abilities);
 
 // Casts with the A / Z / E keys, then applies the hits of the current ability
 void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, Player& player, float dt);

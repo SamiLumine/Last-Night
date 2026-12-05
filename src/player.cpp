@@ -252,6 +252,21 @@ void Player::Draw() {
     }
 }
 
+void Player::DrawGhost(Vector2 center, PlayerAnimState anim, float time, bool left, Color tint) const {
+    const SpriteSheet& sheet = *character.sprite;
+    const Animation& animation = sheet.animations[(int)anim];
+    int frame = (int)(time / GHOST_FRAME_TIME) % animation.frameCount;
+
+    Rectangle src = { frame * sheet.frameWidth, animation.row * sheet.frameHeight, left ? -sheet.frameWidth : sheet.frameWidth, sheet.frameHeight };
+    Rectangle dest = {
+        center.x - (sheet.hitbox.x + sheet.hitbox.width / 2.0f) * sheet.scale,
+        center.y - (sheet.hitbox.y + sheet.hitbox.height / 2.0f) * sheet.scale,
+        sheet.frameWidth * sheet.scale,
+        sheet.frameHeight * sheet.scale
+    };
+    DrawTexturePro(getTexture(), src, dest, { 0, 0 }, 0.0f, tint);
+}
+
 void Player::UpdateAnimation(float dt) {
     const Animation& anim = character.sprite->animations[(int)animState];
 

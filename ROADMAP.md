@@ -3,8 +3,9 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 37 est fusionné dans `main` (pull request #21, 5 décembre 2026). L'étape 38 (compétences du chevalier, nouveau sprite de l'épéiste), validée, est sur la branche `knight-spells`, poussée. Prochaines étapes :
-1. Pull request de `knight-spells` vers `main`.
+Tout le travail jusqu'à l'étape 38 est fusionné dans `main` (pull request #22, 5 décembre 2026). L'étape 39 (sorts du samouraï, effets animés, Pommel Strike), validée, est sur la branche `samurai-spells`, poussée. Prochaines étapes :
+1. Pull request de `samurai-spells` vers `main`.
+2. Même travail pour les autres classes (à la demande) : sorts et effets animés pris dans PVFX Foundry pour le mage, l'archère et le chevalier.
 2. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026) : l'équilibrage, y compris les points « À rejouer » et « À juger en jouant », est reporté à la fin.
 3. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
@@ -62,7 +63,7 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [ ] Les cartes de choix du héros n'affichent pas la régénération de départ (2 PV/s du mage et de l'archère)
 - [x] Chevalier tank (étape 37, à la demande) : sprite [Hero Knight](https://luizmelo.itch.io/hero-knight) de LuizMelo (CC0). 160 PV, 20 % d'armure, lent (270), 30 dégâts. Passif **Bastion** (idée de l'auteur) : +1 % d'armure par niveau, et une aura qui frappe toutes les 0,5 s, dont le rayon et les dégâts grandissent avec les PV max. Il partage les compétences de l'épéiste. Écran de choix à 4 cartes plus étroites, textes coupés à la largeur
 - [ ] **Équilibrage du chevalier** (reporté à la fin) : c'est le plus faible en simulation, 266 / 204 / 167 s de survie médiane (épéiste 361 / 631 / 900). Un tank qui meurt le premier contredit son rôle. Pistes : régénération de départ comme le mage et l'archère, aura plus forte, plus de PV par niveau
-- [x] Compétences propres au chevalier (étape 38) : Charge (ruée), Taunt (attire, ennemis affaiblis 5 s), Rampart (barrière de 30 % des PV max), Shield Bash (étourdit 2 s). Simulation : 301 / 211 / 168 s (avant : 266 / 204 / 167). **À juger en jouant**
+- [x] Compétences propres au chevalier (étape 38) : Charge (ruée), Taunt (attire, ennemis affaiblis 5 s), Rampart (barrière de 30 % des PV max), Shield Bash (étourdit 2 s, renommé Pommel Strike à l'étape 39 : le chevalier n'a pas de bouclier). Simulation : 301 / 211 / 168 s (avant : 266 / 204 / 167). **À juger en jouant**
 - [x] Épéiste au style des autres héros (étape 38, à la demande : il était le seul en chibi). Sprite [Martial Hero](https://luizmelo.itch.io/martial-hero) de LuizMelo (CC0), qui remplace Fantasy Character (licence non commerciale). Tout passer en chibi a été écarté : il aurait fallu trouver trois héros et cinq monstres chibi CC0 du même style
 - [x] Style : tous les héros sont maintenant de LuizMelo, aux mêmes proportions (étape 38). Autres sprites CC0 du même auteur à garder en tête : [Huntress](https://luizmelo.itch.io/huntress), [Hero Knight](https://luizmelo.itch.io/hero-knight), [Martial Hero](https://luizmelo.itch.io/martial-hero), [Evil Wizard](https://luizmelo.itch.io/evil-wizard) (ennemi possible)
 
@@ -73,7 +74,9 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [x] Icônes de compétences dessinées en code, comme celles des améliorations
 - [x] Une réserve de compétences par héros (champ `heroes`), trois formes de zone (autour, rayon, ciblée) et le ralentissement
 - [x] Sorts du mage essayés en jouant et validés le 3 décembre 2026 (le simulateur ne les départage pas : son robot ne lance ses sorts qu'au hasard)
-- [ ] D'autres compétences, sur le long terme : projectile, soin, invocation demanderont encore du code
+- [x] Sorts du samouraï (étape 39, à la demande) : Wind Slash (tornade, nouvelle forme projectile), Phantom Dance (clone, nouvelle forme), Iaido (dégainé avec ruée). Ils remplacent Dash, Whirlwind, Flurry et Shockwave. Effets animés de [PVFX Foundry](https://nerijs.itch.io/pvfx-foundry) (CC0, 353 effets, étiqueté « AI Assisted » par son auteur). Simulation : 496 / 654 / 900 s (avant 399 / 671 / 900). **À juger en jouant**
+- [ ] Effets animés et sorts revus pour le mage, l'archère et le chevalier, avec le même pack
+- [ ] D'autres compétences, sur le long terme : soin, invocation demanderont encore du code
 - [ ] Vérifier les 60 FPS avec les compétences au plafond d'ennemis
 
 ## Équilibrage
