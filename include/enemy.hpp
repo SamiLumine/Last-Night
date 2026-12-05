@@ -66,6 +66,8 @@ struct Enemy {
     bool    loaded;    // the spore of the current throw has not left yet
     bool    touching;  // in contact with the player, plays its attack
     float   slow;      // seconds left at reduced speed
+    float   stun;      // seconds left frozen, harmless to the touch
+    float   weaken;    // seconds left dealing less damage
     float   reload;    // seconds before the next shot, shooters only
     bool    moving;    // a shooter stands still between its two distances
     bool    active;

@@ -7,10 +7,13 @@
 // Row and frame count of each animation, in the order of PlayerAnimState:
 // idle, walk, run, jump start, jump air, fall, wall slide, wall jump, grab, climb,
 // attack 1 (basic attack), attack 2, attack 3, dash, landing, hit, death
+
+// Martial Hero by LuizMelo, CC0. Rows: idle, run, jump, fall, attack 1, attack 2, hit, death.
+// Walking uses the run; the abilities use both attacks.
 static const SpriteSheet SWORDSMAN_SHEET = {
-    "assets/sprite-sheets/main-character.png", 128.0f, 128.0f, 3.0f, { 48.0f, 48.0f, 32.0f, 32.0f },
-    { {1, 10}, {3, 10}, {6, 10}, {10, 6}, {11, 4}, {12, 3}, {13, 4}, {14, 4}, {15, 7}, {16, 11},
-      {17, 3}, {19, 6}, {21, 12}, {5, 5}, {8, 7}, {23, 6}, {24, 23} }
+    "assets/sprite-sheets/swordsman.png", 200.0f, 200.0f, 2.2f, { 76.0f, 70.0f, 36.0f, 52.0f },
+    { {0, 8}, {1, 8}, {1, 8}, {2, 2}, {2, 2}, {3, 2}, {3, 2}, {2, 2}, {0, 8}, {0, 8},
+      {4, 6}, {5, 6}, {4, 6}, {1, 8}, {5, 6}, {6, 4}, {7, 6} }
 };
 
 // Rows: idle, run, attack 1 (big orb), attack 2 (bolt), jump, fall, hit, death. Walking uses the run.

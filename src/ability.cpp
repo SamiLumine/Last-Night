@@ -11,6 +11,14 @@ enum class AbilityShape {
     TARGET  // a circle on the nearest enemy
 };
 
+// What a hit does besides damage, knockback and slow
+enum class AbilityEffect {
+    NONE,
+    TAUNT,   // pulls toward the knight, the enemies hit deal less damage for a while
+    BARRIER, // the cast raises a barrier that absorbs damage
+    STUN     // the enemies hit are frozen for a while
+};
+
 // An ability hits its area once, or repeatedly while it lasts
 struct Ability {
     const char*     name;
@@ -29,6 +37,7 @@ struct Ability {
     float           slow;         // seconds at reduced speed for the enemies hit
     float           dashSpeed;    // 0: the player moves freely
     bool            invulnerable;
+    AbilityEffect   effect;
 };
 
 enum class AbilityIcon {
@@ -40,29 +49,39 @@ enum class AbilityIcon {
     FIRE_RAIN,
     FROST_NOVA,
     PIERCING_ARROW,
-    ARROW_RAIN
+    ARROW_RAIN,
+    CHARGE,
+    TAUNT,
+    RAMPART,
+    SHIELD_BASH
 };
 
 static const AbilityIcon ICONS[] = { AbilityIcon::DASH, AbilityIcon::WHIRLWIND, AbilityIcon::FLURRY, AbilityIcon::SHOCKWAVE,
                                      AbilityIcon::BEAM, AbilityIcon::FIRE_RAIN, AbilityIcon::FROST_NOVA,
-                                     AbilityIcon::PIERCING_ARROW, AbilityIcon::ARROW_RAIN };
+                                     AbilityIcon::PIERCING_ARROW, AbilityIcon::ARROW_RAIN,
+                                     AbilityIcon::CHARGE, AbilityIcon::TAUNT, AbilityIcon::RAMPART, AbilityIcon::SHIELD_BASH };
 
 static constexpr unsigned SWORDSMAN = HeroBit(Hero::SWORDSMAN);
 static constexpr unsigned WIZARD = HeroBit(Hero::WIZARD);
 static constexpr unsigned ARCHER = HeroBit(Hero::ARCHER);
 static constexpr unsigned KNIGHT = HeroBit(Hero::KNIGHT);
 
-// name, description, heroes, shape, animation, color, mana, cooldown, duration, tick, radius, damage, knockback, slow, dash speed, invulnerable
+// name, description, heroes, shape, animation, color, mana, cooldown, duration, tick, radius, damage, knockback, slow, dash speed, invulnerable, effect
+static constexpr AbilityEffect NONE = AbilityEffect::NONE;
 static constexpr Ability ABILITIES[] = {
-    { "Dash",        "Rush forward, untouchable",         SWORDSMAN | WIZARD | ARCHER | KNIGHT, AbilityShape::AROUND, PlayerAnimState::DASH,    SKYBLUE,                 20.0f, 4.0f,  0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  0.0f, 1100.0f, true  },
-    { "Whirlwind",   "One heavy blow all around",         SWORDSMAN | KNIGHT,          AbilityShape::AROUND, PlayerAnimState::ATTACK2, ORANGE,                  30.0f, 5.0f,  0.35f, 1.00f, 210.0f, 2.0f, 700.0f,  0.0f, 0.0f,    false },
-    { "Flurry",      "A storm of blows",                  SWORDSMAN | KNIGHT,          AbilityShape::AROUND, PlayerAnimState::ATTACK3, GOLD,                    40.0f, 8.0f,  1.00f, 0.16f, 160.0f, 0.8f, 150.0f,  0.0f, 0.0f,    false },
-    { "Shockwave",   "Pushes everything far away",        SWORDSMAN | KNIGHT,          AbilityShape::AROUND, PlayerAnimState::LANDING, VIOLET,                  30.0f, 10.0f, 0.40f, 1.00f, 340.0f, 0.7f, 2200.0f, 0.0f, 0.0f,    true  },
-    { "Arcane Ray",  "A ray through every enemy in line", WIZARD,             AbilityShape::BEAM,   PlayerAnimState::ATTACK3, Color{ 230, 90, 255, 255 },  30.0f, 6.0f,  0.60f, 0.20f, 700.0f, 1.2f, 150.0f,  0.0f, 0.0f,    false },
-    { "Fire Rain",   "Burns the nearest crowd",           WIZARD,             AbilityShape::TARGET, PlayerAnimState::ATTACK2, Color{ 255, 100, 40, 255 },  40.0f, 9.0f,  1.50f, 0.30f, 150.0f, 0.9f, 0.0f,    0.0f, 0.0f,    false },
-    { "Frost Nova",  "Pushes back and slows all around",  WIZARD,             AbilityShape::AROUND, PlayerAnimState::LANDING, Color{ 140, 200, 255, 255 }, 30.0f, 10.0f, 0.40f, 1.00f, 280.0f, 0.6f, 900.0f,  3.0f, 0.0f,    false },
-    { "Piercing Arrow", "Pierces every enemy in line",         ARCHER,  AbilityShape::BEAM,   PlayerAnimState::ATTACK2, Color{ 190, 230, 110, 255 }, 25.0f, 5.0f,  0.30f, 1.00f, 900.0f, 3.0f, 300.0f,  0.0f, 0.0f,    false },
-    { "Arrow Rain",  "Arrows over the nearest crowd",     ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK3, Color{ 235, 200, 120, 255 }, 40.0f, 9.0f,  1.50f, 0.25f, 170.0f, 0.8f, 0.0f,    0.0f, 0.0f,    false },
+    { "Dash",        "Rush forward, untouchable",         SWORDSMAN | WIZARD | ARCHER, AbilityShape::AROUND, PlayerAnimState::DASH,    SKYBLUE,                 20.0f, 4.0f,  0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  0.0f, 1100.0f, true,  NONE },
+    { "Whirlwind",   "One heavy blow all around",         SWORDSMAN,          AbilityShape::AROUND, PlayerAnimState::ATTACK2, ORANGE,                  30.0f, 5.0f,  0.35f, 1.00f, 210.0f, 2.0f, 700.0f,  0.0f, 0.0f,    false, NONE },
+    { "Flurry",      "A storm of blows",                  SWORDSMAN,          AbilityShape::AROUND, PlayerAnimState::ATTACK3, GOLD,                    40.0f, 8.0f,  1.00f, 0.16f, 160.0f, 0.8f, 150.0f,  0.0f, 0.0f,    false, NONE },
+    { "Shockwave",   "Pushes everything far away",        SWORDSMAN,          AbilityShape::AROUND, PlayerAnimState::LANDING, VIOLET,                  30.0f, 10.0f, 0.40f, 1.00f, 340.0f, 0.7f, 2200.0f, 0.0f, 0.0f,    true,  NONE },
+    { "Arcane Ray",  "A ray through every enemy in line", WIZARD,             AbilityShape::BEAM,   PlayerAnimState::ATTACK3, Color{ 230, 90, 255, 255 },  30.0f, 6.0f,  0.60f, 0.20f, 700.0f, 1.2f, 150.0f,  0.0f, 0.0f,    false, NONE },
+    { "Fire Rain",   "Burns the nearest crowd",           WIZARD,             AbilityShape::TARGET, PlayerAnimState::ATTACK2, Color{ 255, 100, 40, 255 },  40.0f, 9.0f,  1.50f, 0.30f, 150.0f, 0.9f, 0.0f,    0.0f, 0.0f,    false, NONE },
+    { "Frost Nova",  "Pushes back and slows all around",  WIZARD,             AbilityShape::AROUND, PlayerAnimState::LANDING, Color{ 140, 200, 255, 255 }, 30.0f, 10.0f, 0.40f, 1.00f, 280.0f, 0.6f, 900.0f,  3.0f, 0.0f,    false, NONE },
+    { "Piercing Arrow", "Pierces every enemy in line",         ARCHER,  AbilityShape::BEAM,   PlayerAnimState::ATTACK2, Color{ 190, 230, 110, 255 }, 25.0f, 5.0f,  0.30f, 1.00f, 900.0f, 3.0f, 300.0f,  0.0f, 0.0f,    false, NONE },
+    { "Arrow Rain",  "Arrows over the nearest crowd",     ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK3, Color{ 235, 200, 120, 255 }, 40.0f, 9.0f,  1.50f, 0.25f, 170.0f, 0.8f, 0.0f,    0.0f, 0.0f,    false, NONE },
+    { "Charge",      "Rush forward behind the shield",    KNIGHT,             AbilityShape::AROUND, PlayerAnimState::DASH,    Color{ 210, 170, 100, 255 }, 20.0f, 5.0f,  0.35f, 0.10f, 120.0f, 1.0f, 600.0f,  0.0f, 1000.0f, true,  NONE },
+    { "Taunt",       "Pulls enemies in, they hit softer", KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK2, Color{ 230, 70, 60, 255 },   30.0f, 12.0f, 0.40f, 1.00f, 420.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TAUNT },
+    { "Rampart",     "A barrier that absorbs damage",     KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK3, Color{ 255, 210, 90, 255 },  30.0f, 14.0f, 0.30f, 1.00f, 150.0f, 0.5f, 500.0f,  0.0f, 0.0f,    false, AbilityEffect::BARRIER },
+    { "Shield Bash", "Stuns every enemy in front",        KNIGHT,             AbilityShape::BEAM,   PlayerAnimState::ATTACK2, Color{ 180, 195, 215, 255 }, 25.0f, 7.0f,  0.30f, 1.00f, 260.0f, 2.5f, 400.0f,  0.0f, 0.0f,    false, AbilityEffect::STUN },
 };
 static const int ABILITY_COUNT = (int)std::size(ABILITIES);
 static const int ARCANE_RAY = 4;
@@ -136,6 +155,31 @@ static void DrawAbilityIcon(int ability, Vector2 center, float size, bool enable
                 DrawLineEx(at(x, y), at(x, y + 0.45f), size * 0.06f, color);
                 DrawTriangle(at(x, y + 0.62f), at(x + 0.09f, y + 0.45f), at(x - 0.09f, y + 0.45f), color);
             }
+            break;
+        case AbilityIcon::CHARGE: // a shield rushing forward
+            DrawLineEx(at(0.05f, 0.35f), at(0.35f, 0.35f), size * 0.07f, color);
+            DrawLineEx(at(0.05f, 0.65f), at(0.35f, 0.65f), size * 0.07f, color);
+            DrawRectangleV(at(0.45f, 0.15f), { size * 0.40f, size * 0.45f }, color);
+            DrawTriangle(at(0.45f, 0.60f), at(0.65f, 0.92f), at(0.85f, 0.60f), color);
+            break;
+        case AbilityIcon::TAUNT: // arrows pointing inward
+            for (int i = 0; i < 2; i++) {
+                float side = i == 0 ? 1.0f : -1.0f;
+                DrawLineEx(at(0.50f - 0.42f * side, 0.50f), at(0.50f - 0.18f * side, 0.50f), size * 0.08f, color);
+            }
+            DrawTriangle(at(0.30f, 0.32f), at(0.30f, 0.68f), at(0.42f, 0.50f), color);
+            DrawTriangle(at(0.70f, 0.68f), at(0.70f, 0.32f), at(0.58f, 0.50f), color);
+            DrawRing(at(0.50f, 0.50f), size * 0.40f, size * 0.46f, 0.0f, 360.0f, 32, color);
+            break;
+        case AbilityIcon::RAMPART: // a crenellated wall
+            DrawRectangleV(at(0.12f, 0.40f), { size * 0.76f, size * 0.48f }, color);
+            for (int i = 0; i < 3; i++) DrawRectangleV(at(0.12f + 0.29f * i, 0.18f), { size * 0.18f, size * 0.24f }, color);
+            break;
+        case AbilityIcon::SHIELD_BASH: // a shield with stars
+            DrawRectangleV(at(0.15f, 0.20f), { size * 0.42f, size * 0.42f }, color);
+            DrawTriangle(at(0.15f, 0.62f), at(0.36f, 0.92f), at(0.57f, 0.62f), color);
+            DrawPoly(at(0.80f, 0.25f), 5, size * 0.11f, 0.0f, enabled ? YELLOW : DARKGRAY);
+            DrawPoly(at(0.78f, 0.62f), 5, size * 0.09f, 36.0f, enabled ? YELLOW : DARKGRAY);
             break;
         case AbilityIcon::FROST_NOVA:
             for (int i = 0; i < 3; i++) {
@@ -214,6 +258,7 @@ static void Cast(Abilities& abilities, AbilitySlot& slot, Player& player, const 
     player.PlayAction(ability.anim, left, ability.duration);
     if (ability.dashSpeed > 0.0f) player.Dash(ability.dashSpeed, ability.duration);
     if (ability.invulnerable) player.MakeInvulnerable(ability.duration);
+    if (ability.effect == AbilityEffect::BARRIER) player.RaiseBarrier(RAMPART_BARRIER * player.getStats().maxHealth, RAMPART_TIME);
 }
 
 void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, Player& player, float dt)
@@ -243,6 +288,11 @@ void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, P
 
             enemy.knockback = (enemy.position.x < center.x ? -ability.knockback : ability.knockback) * enemy.stagger;
             enemy.slow = std::max(enemy.slow, ability.slow);
+            if (ability.effect == AbilityEffect::TAUNT) { // a push that covers most of the gap: about speed / damping pixels
+                enemy.knockback = (center.x - enemy.position.x) * TAUNT_PULL * KNOCKBACK_DAMPING * enemy.stagger;
+                enemy.weaken = TAUNT_WEAKEN_TIME;
+            }
+            if (ability.effect == AbilityEffect::STUN) enemy.stun = std::max(enemy.stun, SHIELD_BASH_STUN * enemy.stagger);
             DamageEnemy(combat, player, enemy, damage);
         }
     }

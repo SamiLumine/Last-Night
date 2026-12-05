@@ -86,7 +86,7 @@ Chaque personnage a un passif unique.
 
 **Chaque héros a son profil de départ et sa croissance**, propres à lui et non à sa classe d'attaque : une future classe de mêlée pourra être fragile, une classe à distance solide. L'épéiste est **solide et posé** (plus de PV, armure) et devient plus robuste à chaque niveau ; l'archère est **rapide et mortelle, mais fragile** (moins de PV, plus de dégâts, de vitesse, d'esquive et de critique) et devient plus meurtrière ; le mage est un **lanceur de sorts** : ses orbes nourrissent son mana, ses sorts frappent fort, et il tient un peu mieux que l'archère (90 PV) ; le chevalier est un **tank** : lent, beaucoup de PV et d'armure, peu de dégâts, et son aura grandit avec ses PV. Les profils de départ et la croissance par niveau s'affichent sur les cartes de sélection.
 
-Survie simulée (médiane, robot bon / moyen / faible, parties limitées à 15 min, élites et boss compris) : épéiste 5:44 / 10:21 / 15:00+, mage 5:31 / 4:32 / 4:00, archère 5:42 / 4:57 / 4:21. Le robot ne saute jamais par-dessus les spores et lance ses sorts dès que trois ennemis sont proches, sans viser : un joueur fait mieux, surtout avec le mage, dont les sorts comptent le plus. Avant l'étape 24, l'archère n'existait pas et le mage jouait sur ses tirs (Arcane Burst, 65 dégâts, 70 PV) : 4:51 / 4:25 / 4:02. Chevalier, à l'étape 37 (coffres compris) : 4:26 / 3:24 / 2:47, le plus faible des quatre ; son équilibrage est reporté à la fin.
+Survie simulée (médiane, robot bon / moyen / faible, parties limitées à 15 min, élites et boss compris) : épéiste 5:44 / 10:21 / 15:00+, mage 5:31 / 4:32 / 4:00, archère 5:42 / 4:57 / 4:21. Le robot ne saute jamais par-dessus les spores et lance ses sorts dès que trois ennemis sont proches, sans viser : un joueur fait mieux, surtout avec le mage, dont les sorts comptent le plus. Avant l'étape 24, l'archère n'existait pas et le mage jouait sur ses tirs (Arcane Burst, 65 dégâts, 70 PV) : 4:51 / 4:25 / 4:02. Chevalier, à l'étape 37 (coffres compris) : 4:26 / 3:24 / 2:47, le plus faible des quatre ; avec ses propres compétences (étape 38) : 5:01 / 3:31 / 2:48. Son équilibrage est reporté à la fin. À l'étape 38, la nouvelle hitbox de l'épéiste (plus étroite, plus haute) fait passer sa survie de 361 / 631 / 900 s à 399 / 671 / 900 s.
 
 ### Stats
 
@@ -152,21 +152,7 @@ Chaque coup, attaque de base ou compétence, a une chance d'être **critique** :
 - Le nombre d'ennemis au contact ne change rien : au plus un coup par période d'invulnérabilité. Les dégâts du mob augmentent avec le temps (voir [Mobs](#mobs)).
 - **Esquive** : le coup est ignoré, mais l'invulnérabilité se déclenche quand même.
 - **Armure** : retire une part fixe de chaque coup reçu, après l'esquive. L'épéiste part à 20 % : les héros de mêlée combattent au contact.
-
-### Moveset de l'épéiste disponible dans la spritesheet, non utilisé
-
-Ces animations existent déjà et peuvent servir à de futures mécaniques :
-
-| Ligne | Animation | Images |
-|---|---|---|
-| 9 | Glissade | 8 |
-| 11 | Saut (en l'air) | 4 |
-| 13 / 14 | Glissade murale / saut mural | 4 / 4 |
-| 15 / 16 | S'agripper / grimper | 7 / 11 |
-| 18 | Fin d'attaque 1 (l'attaque 1, ligne 17, est le coup d'épée actuel) | 4 |
-| 20 / 22 | Fins des attaques 2 et 3 | 4 / 6 |
-
-Déjà utilisées : ligne 17 (coup d'épée), 5 (Dash), 8 (Shockwave), 19 (Whirlwind), 21 (Flurry), 23 (coup reçu), 24 (mort).
+- **Barrière** (Rampart, chevalier) : absorbe les dégâts restants après l'armure, avant les PV, jusqu'à épuisement ou 6 s.
 
 ## Attaque
 
@@ -199,13 +185,13 @@ Déjà utilisées : ligne 17 (coup d'épée), 5 (Dash), 8 (Shockwave), 19 (Whirl
 
 ### Animations des compétences
 
-Chaque héros joue ses compétences avec ses propres animations. Le mage utilise son orbe, son geste de lancer et sa course (Dash). L'archère n'a qu'une animation de tir : elle la joue pour ses deux sorts, et court pendant le Dash.
+Chaque héros joue ses compétences avec ses propres animations. L'épéiste et le chevalier alternent leurs deux attaques et courent pendant le Dash ou la Charge. Le mage utilise son orbe, son geste de lancer et sa course (Dash). L'archère n'a qu'une animation de tir : elle la joue pour ses deux sorts, et court pendant le Dash.
 
 ## Compétences actives
 
 Coûtent du **mana** et ont un **temps de recharge**. 3 emplacements (`ABILITY_SLOTS`). L'attaque automatique est suspendue pendant leur durée.
 
-Chaque héros a **sa propre réserve** : seules ses compétences lui sont proposées. Le Dash est commun aux quatre. Le chevalier partage pour l'instant les compétences de l'épéiste.
+Chaque héros a **sa propre réserve** : seules ses compétences lui sont proposées. Le Dash est commun à l'épéiste, au mage et à l'archère ; le chevalier a sa Charge.
 
 Le **mage commence avec Arcane Ray** au niveau 1 (`LearnStartingAbility`) : il est lanceur de sorts, et ses orbes seuls ne retiennent pas une foule. Les autres héros commencent sans compétence. En simulation, ce sort de départ ne change pas la survie du mage (5:04 / 4:28 / 4:02 au lieu de 5:13 / 4:26 / 4:00, dans le bruit ; Fire Rain ou Frost Nova pareil) : il sert le plaisir de jeu dès la première minute, pas l'équilibrage.
 
@@ -218,7 +204,7 @@ Trois formes de zone :
 
 Sans ennemi à portée, un sort visé part devant le joueur. Le joueur se tourne vers sa cible.
 
-**Épéiste et chevalier** (toutes autour de lui) :
+**Épéiste** (toutes autour de lui) :
 
 | Compétence | Mana | Recharge | Rayon | Dégâts | Effet |
 |---|---|---|---|---|---|
@@ -226,6 +212,17 @@ Sans ennemi à portée, un sort visé part devant le joueur. Le joueur se tourne
 | Whirlwind | 30 | 5 s | 210 px | 200 % | Un coup lourd tout autour |
 | Flurry | 40 | 8 s | 160 px | 80 % × 7 impacts | Rafale de 1 s, en mouvement |
 | Shockwave | 30 | 10 s | 340 px | 70 % | Repousse très loin, invulnérable 0,4 s |
+
+**Chevalier** (quatre compétences de tank) :
+
+| Compétence | Mana | Recharge | Zone | Dégâts | Effet |
+|---|---|---|---|---|---|
+| Charge | 20 | 5 s | Cercle de 120 px, autour | 100 % × 4 impacts | Ruée d'environ 350 px, invulnérable, qui repousse plus fort que le Dash |
+| Taunt | 30 | 12 s | Cercle de 420 px, autour | 30 % | **Attire** les ennemis touchés aux 4/5 du chemin vers lui (`TAUNT_PULL`) ; pendant 5 s, ils infligent **moitié moins** de dégâts, au contact comme par leurs tirs (`TAUNT_WEAKEN_TIME`, `TAUNT_WEAKEN_FACTOR`) |
+| Rampart | 30 | 14 s | Cercle de 150 px, autour | 50 % | Repousse un peu et lève une **barrière dorée** qui absorbe 30 % des PV max en dégâts, pendant 6 s au plus (`RAMPART_BARRIER`, `RAMPART_TIME`) |
+| Shield Bash | 25 | 7 s | Rayon de 260 px | 250 % | **Étourdit** 2 s les ennemis touchés (`SHIELD_BASH_STUN`) : ils ne bougent plus, n'attaquent plus et ne blessent plus au contact, teintés en jaune. Durée × la part du recul qu'ils subissent : 0,8 s pour une élite, 0,2 s pour le boss |
+
+La Taunt attire les ennemis dans l'aura du chevalier. Vérifié en jeu : un ennemi à 261 px se trouve à 29 px 0,6 s plus tard ; ses coups sont réduits de moitié (5,2) ; la barrière absorbe un coup entier de 4,1 ; un ennemi étourdi reste figé à −205 px pendant 2 s.
 
 **Mage** (Dash, plus trois sorts) :
 
@@ -255,7 +252,7 @@ Tous les 10 niveaux (`ABILITY_LEVELS`), après l'amélioration habituelle, 3 com
 
 ### Modèle pour une nouvelle compétence
 
-Une ligne à ajouter au tableau `ABILITIES` de `src/ability.cpp` (animation, couleur, mana, recharge, durée, intervalle, rayon, dégâts, recul, ruée, invulnérabilité), son icône dans `ICONS` **à la même position** et dans `DrawAbilityIcon`, puis une ligne ci-dessus.
+Une ligne à ajouter au tableau `ABILITIES` de `src/ability.cpp` (animation, couleur, mana, recharge, durée, intervalle, rayon, dégâts, recul, ruée, invulnérabilité, effet : aucun, attirer et affaiblir, barrière ou étourdir), son icône dans `ICONS` **à la même position** et dans `DrawAbilityIcon`, puis une ligne ci-dessus.
 
 ## Progression
 
@@ -641,3 +638,4 @@ Rien de cette liste n'est dans le jeu.
 | 35 | L'archère régénère 2 PV/s, comme le mage ; l'écran de choix du héros ne montre plus le HUD de la partie précédente |
 | 36 | Coffres : chaque élite et chaque boss en laisse un, qui propose 3 objets (Aimant, Bombe, Bouclier) |
 | 37 | Nouveau héros, le chevalier (tank) : passif Bastion, +1 % d'armure par niveau et une aura de dégâts qui grandit avec les PV max ; compétences de l'épéiste ; écran de choix à 4 cartes |
+| 38 | Compétences propres au chevalier : Charge, Taunt (attire et affaiblit), Rampart (barrière), Shield Bash (étourdit). Nouveau sprite de l'épéiste, Martial Hero (LuizMelo, CC0), dans le style des autres héros ; sa hitbox passe de 96 × 96 à 79 × 114 px |

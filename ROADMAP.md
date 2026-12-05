@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 36 est fusionné dans `main` (pull request #20, 5 décembre 2026). L'étape 37 (chevalier tank), validée, est sur la branche `knight`, poussée. Prochaines étapes :
-1. Pull request de `knight` vers `main`.
+Tout le travail jusqu'à l'étape 37 est fusionné dans `main` (pull request #21, 5 décembre 2026). L'étape 38 (compétences du chevalier, nouveau sprite de l'épéiste), validée, est sur la branche `knight-spells`, poussée. Prochaines étapes :
+1. Pull request de `knight-spells` vers `main`.
 2. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026) : l'équilibrage, y compris les points « À rejouer » et « À juger en jouant », est reporté à la fin.
 3. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
@@ -62,8 +62,9 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [ ] Les cartes de choix du héros n'affichent pas la régénération de départ (2 PV/s du mage et de l'archère)
 - [x] Chevalier tank (étape 37, à la demande) : sprite [Hero Knight](https://luizmelo.itch.io/hero-knight) de LuizMelo (CC0). 160 PV, 20 % d'armure, lent (270), 30 dégâts. Passif **Bastion** (idée de l'auteur) : +1 % d'armure par niveau, et une aura qui frappe toutes les 0,5 s, dont le rayon et les dégâts grandissent avec les PV max. Il partage les compétences de l'épéiste. Écran de choix à 4 cartes plus étroites, textes coupés à la largeur
 - [ ] **Équilibrage du chevalier** (reporté à la fin) : c'est le plus faible en simulation, 266 / 204 / 167 s de survie médiane (épéiste 361 / 631 / 900). Un tank qui meurt le premier contredit son rôle. Pistes : régénération de départ comme le mage et l'archère, aura plus forte, plus de PV par niveau
-- [ ] Compétences propres au chevalier (provocation, bouclier, coup qui étourdit), en remplacement de celles de l'épéiste
-- [ ] Style : le mage a des proportions plus réalistes que l'épéiste. Autres sprites CC0 du même auteur à garder en tête : [Huntress](https://luizmelo.itch.io/huntress), [Hero Knight](https://luizmelo.itch.io/hero-knight), [Martial Hero](https://luizmelo.itch.io/martial-hero), [Evil Wizard](https://luizmelo.itch.io/evil-wizard) (ennemi possible)
+- [x] Compétences propres au chevalier (étape 38) : Charge (ruée), Taunt (attire, ennemis affaiblis 5 s), Rampart (barrière de 30 % des PV max), Shield Bash (étourdit 2 s). Simulation : 301 / 211 / 168 s (avant : 266 / 204 / 167). **À juger en jouant**
+- [x] Épéiste au style des autres héros (étape 38, à la demande : il était le seul en chibi). Sprite [Martial Hero](https://luizmelo.itch.io/martial-hero) de LuizMelo (CC0), qui remplace Fantasy Character (licence non commerciale). Tout passer en chibi a été écarté : il aurait fallu trouver trois héros et cinq monstres chibi CC0 du même style
+- [x] Style : tous les héros sont maintenant de LuizMelo, aux mêmes proportions (étape 38). Autres sprites CC0 du même auteur à garder en tête : [Huntress](https://luizmelo.itch.io/huntress), [Hero Knight](https://luizmelo.itch.io/hero-knight), [Martial Hero](https://luizmelo.itch.io/martial-hero), [Evil Wizard](https://luizmelo.itch.io/evil-wizard) (ennemi possible)
 
 ## C. Mana et compétences actives
 - [x] Mana, 3 emplacements A / Z / E, choix tous les 10 niveaux : apprendre, améliorer, remplacer
@@ -117,11 +118,11 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [x] Rectangles de débogage : masqués par défaut, `F1` pour les afficher (étape 23)
 - [x] Gravité et saut dans `config.hpp` (`GRAVITY`, `JUMP_SPEED`), avec un `static_assert` : le saut doit passer au-dessus du boss (étape 23)
 - [x] Chronomètre avec les heures au-delà de 60:00 (étape 23)
-- [x] Épéiste crédité dans `readme.md` : Fantasy Character d'Ozzbit Games (bebocipriano), version gratuite
+- [x] Épéiste crédité dans `readme.md` : Fantasy Character d'Ozzbit Games (bebocipriano), version gratuite, remplacé à l'étape 38 par Martial Hero (CC0)
 - [ ] Build Linux non testé
 
 ## Décisions à ne pas rediscuter
 - Vue de côté, sol infini, attaque de base automatique.
-- Assets **gratuits et libres de droit uniquement** (CC0) : ni payant, ni licence à attribution obligatoire. Licence vérifiée sur la page, auteur crédité dans `readme.md`. Meshy abandonné (payant). Exception acceptée le 4 décembre 2026 : le décor GothicVania Cemetery, CC0 sur sa page mais CC-BY 3.0 dans le fichier du pack ; le crédit dans `readme.md` couvre les deux. Exception acceptée le 4 décembre 2026 : l'épéiste, version gratuite de Fantasy Character, **usage personnel non commercial seulement**, crédit obligatoire. Avant toute sortie commerciale : acheter la version PRO (3,99 $) ou remplacer le sprite.
+- Assets **gratuits et libres de droit uniquement** (CC0) : ni payant, ni licence à attribution obligatoire. Licence vérifiée sur la page, auteur crédité dans `readme.md`. Meshy abandonné (payant). Exception acceptée le 4 décembre 2026 : le décor GothicVania Cemetery, CC0 sur sa page mais CC-BY 3.0 dans le fichier du pack ; le crédit dans `readme.md` couvre les deux. L'exception de l'épéiste (Fantasy Character, non commercial) a pris fin à l'étape 38 : son sprite est remplacé par Martial Hero (CC0).
 - Pourcentages réservés au menu de niveau, icônes à l'écran.
 - Les ennemis se renforcent par doublement : une croissance linéaire rendait le joueur immortel.

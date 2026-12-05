@@ -174,8 +174,12 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
 
         float speed = enemy.speed * (enemy.slow > 0.0f ? ENEMY_SLOW_FACTOR : 1.0f);
         Vector2 aim = Vector2Add(center, enemy.aimOffset);
+        float damage = type.damage * damageScale * (enemy.rank == Rank::ELITE ? ELITE_DAMAGE : 1.0f) * (enemy.weaken > 0.0f ? TAUNT_WEAKEN_FACTOR : 1.0f);
 
-        if (type.movement == Movement::FLY) {
+        if (enemy.stun > 0.0f) {
+            enemy.moving = false;
+        }
+        else if (type.movement == Movement::FLY) {
             enemy.position = Vector2MoveTowards(enemy.position, aim, speed * dt);
         }
         else {
@@ -204,7 +208,7 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
                     target = enemy.position.x;
                     if (enemy.loaded && throwTime - enemy.attack >= windup) {
                         if (summons) Summon(pool, world, enemy.position, runTime);
-                        else Shoot(pool, enemy.position, center, type.damage * damageScale * (enemy.rank == Rank::ELITE ? ELITE_DAMAGE : 1.0f));
+                        else Shoot(pool, enemy.position, center, damage);
                         enemy.loaded = false;
                     }
                 }
@@ -233,6 +237,8 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
         enemy.flash = std::max(0.0f, enemy.flash - dt);
         enemy.hurt = std::max(0.0f, enemy.hurt - dt);
         enemy.slow = std::max(0.0f, enemy.slow - dt);
+        enemy.stun = std::max(0.0f, enemy.stun - dt);
+        enemy.weaken = std::max(0.0f, enemy.weaken - dt);
         enemy.position.x += enemy.knockback * dt;
         enemy.knockback *= std::max(0.0f, 1.0f - KNOCKBACK_DAMPING * dt);
         enemy.position.y = type.movement == Movement::FLY ? std::min(enemy.position.y, GroundY(world, enemy)) : GroundY(world, enemy);
@@ -242,8 +248,8 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
             continue;
         }
 
-        enemy.touching = CheckCollisionCircleRec(enemy.position, enemy.radius, hitbox);
-        if (enemy.touching) player.TakeDamage(type.damage * damageScale * (enemy.rank == Rank::ELITE ? ELITE_DAMAGE : 1.0f));
+        enemy.touching = enemy.stun <= 0.0f && CheckCollisionCircleRec(enemy.position, enemy.radius, hitbox);
+        if (enemy.touching) player.TakeDamage(damage);
     }
     SeparateGroundEnemies(pool);
 
@@ -261,6 +267,7 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
 }
 
 static const Color SLOW_TINT  = { 140, 200, 255, 255 };
+static const Color STUN_TINT  = { 255, 230, 120, 255 };
 static const Color ELITE_TINT = { 255, 215, 120, 255 }; // golden
 static const Color WINDUP_TINT = { 255, 150, 40, 255 }; // the boss flashes before its rush
 static const Color SPORE_DARK = { 110, 20, 40, 255 };
@@ -301,7 +308,7 @@ void EnemiesDraw(const EnemyPool& pool, const Texture2D textures[ENEMY_TYPE_COUN
 
         Color normal = enemy.rank == Rank::ELITE ? ELITE_TINT : WHITE;
         if (windup && (int)(animTime * 12.0f) % 2 == 0) normal = WINDUP_TINT;
-        Color tint = enemy.flash > 0.0f ? RED : enemy.slow > 0.0f && enemy.active ? SLOW_TINT : normal;
+        Color tint = enemy.flash > 0.0f ? RED : !enemy.active ? normal : enemy.stun > 0.0f ? STUN_TINT : enemy.slow > 0.0f ? SLOW_TINT : normal;
         if (!enemy.active) tint = Fade(tint, std::min(1.0f, enemy.dying / DEATH_FADE_TIME));
         DrawTexturePro(textures[enemy.type], src, dest, { 0.0f, 0.0f }, 0.0f, tint);
 
