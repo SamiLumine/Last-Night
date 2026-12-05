@@ -13,7 +13,8 @@ enum class AttackClass {
 enum class Passive {
     LIFE_STEAL,       // every hit heals
     EXPLOSIVE_ARROWS, // critical arrows explode
-    ARCANE_MASTERY    // spells hit harder, bolts give mana back
+    ARCANE_MASTERY,   // spells hit harder, bolts give mana back
+    BASTION           // armor with each level, an aura that hurts the enemies around
 };
 
 enum class PlayerAnimState {
@@ -64,7 +65,8 @@ struct Growth {
 enum class Hero {
     SWORDSMAN,
     WIZARD,
-    ARCHER
+    ARCHER,
+    KNIGHT
 };
 
 constexpr unsigned HeroBit(Hero hero) { return 1u << (int)hero; }
@@ -82,10 +84,18 @@ struct Character {
     bool               canRegen; // false: no health regeneration at all, Vitality included
 };
 
-constexpr int CHARACTER_COUNT = 3;
+constexpr int CHARACTER_COUNT = 4;
 extern const Character CHARACTERS[CHARACTER_COUNT];
 
 const char* PassiveDescription(const Character& character);
+
+// Bastion, passive of the knight: the aura grows with the max health
+inline float AuraRadius(const Stats& stats)
+{
+    float radius = KNIGHT_AURA_RADIUS + stats.maxHealth * KNIGHT_AURA_RADIUS_PER_HEALTH;
+    return radius < KNIGHT_AURA_RADIUS_MAX ? radius : KNIGHT_AURA_RADIUS_MAX;
+}
+inline float AuraDamage(const Stats& stats) { return stats.maxHealth * KNIGHT_AURA_DAMAGE_PER_HEALTH; }
 
 // Passive badge next to the health bar, with its description when the mouse hovers it
 void DrawPassive(const Character& character);

@@ -54,6 +54,7 @@ struct Combat {
     Chest      chests[MAX_CHESTS] = {};
     int        chestsFound = 0; // touched, waiting for the item choice
     float      flash = 0.0f;    // seconds of bomb flash left
+    float      auraTimer = 0.0f; // seconds before the next hit of the knight's aura
     float      attackTimer = 0.0f;
 };
 

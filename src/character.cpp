@@ -27,6 +27,14 @@ static const SpriteSheet ARCHER_SHEET = {
       {4, 6}, {4, 6}, {4, 6}, {1, 8}, {4, 6}, {5, 3}, {6, 10} }
 };
 
+// Hero Knight by LuizMelo, CC0. Rows: idle, run, jump, fall, attack 1, attack 2, hit, death.
+// Walking uses the run; the abilities use both attacks.
+static const SpriteSheet KNIGHT_SHEET = {
+    "assets/sprite-sheets/knight.png", 180.0f, 180.0f, 2.2f, { 74.0f, 60.0f, 36.0f, 54.0f },
+    { {0, 11}, {1, 8}, {1, 8}, {2, 3}, {2, 3}, {3, 3}, {3, 3}, {2, 3}, {0, 11}, {0, 11},
+      {4, 7}, {5, 7}, {4, 7}, {1, 8}, {5, 7}, {6, 4}, {7, 11} }
+};
+
 // maxHealth, currentHealth, speed, dodge, attackDamage, attackInterval, pickupRadius, regen, xpGain,
 // maxMana, currentMana, manaRegen, abilityCooldown, critChance, critDamage, armor, invulnTime
 const Character CHARACTERS[CHARACTER_COUNT] = {
@@ -42,6 +50,10 @@ const Character CHARACTERS[CHARACTER_COUNT] = {
       { ARCHER_MAX_HEALTH, ARCHER_MAX_HEALTH, ARCHER_SPEED, ARCHER_DODGE, ARCHER_DAMAGE, ARCHER_ATTACK_INTERVAL, PICKUP_RADIUS, ARCHER_REGEN, 1.0f,
         PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, ARCHER_CRIT_CHANCE, ARCHER_CRIT_DAMAGE, ARCHER_ARMOR, ARCHER_INVULN_TIME },
       { ARCHER_GROWTH_HEALTH, ARCHER_GROWTH_ARMOR, ARCHER_GROWTH_DAMAGE, ARCHER_GROWTH_CRIT }, true },
+    { Hero::KNIGHT, "Knight", "Tank", AttackClass::MELEE, Passive::BASTION, "Bastion", &KNIGHT_SHEET,
+      { KNIGHT_MAX_HEALTH, KNIGHT_MAX_HEALTH, KNIGHT_SPEED, KNIGHT_DODGE, KNIGHT_DAMAGE, KNIGHT_ATTACK_INTERVAL, PICKUP_RADIUS, KNIGHT_REGEN, 1.0f,
+        PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, KNIGHT_CRIT_CHANCE, CRIT_DAMAGE, KNIGHT_ARMOR, KNIGHT_INVULN_TIME },
+      { KNIGHT_GROWTH_HEALTH, KNIGHT_GROWTH_ARMOR, KNIGHT_GROWTH_DAMAGE, KNIGHT_GROWTH_CRIT }, true },
 };
 
 const char* PassiveDescription(const Character& character)
@@ -53,6 +65,8 @@ const char* PassiveDescription(const Character& character)
             return TextFormat("Critical arrows explode: %.0f%% damage to enemies nearby.", EXPLOSIVE_ARROW_DAMAGE * 100.0f);
         case Passive::ARCANE_MASTERY:
             return TextFormat("Spells deal x%.0f damage. Each bolt that hits gives %.1f mana.", ARCANE_MASTERY_SPELLS, ARCANE_MASTERY_MANA);
+        case Passive::BASTION:
+            return TextFormat("+%.0f%% armor per level. An aura burns nearby enemies, wider and stronger with max health.", KNIGHT_GROWTH_ARMOR * 100.0f);
     }
     return "";
 }
@@ -74,6 +88,11 @@ static void DrawPassiveIcon(Passive passive, Vector2 center, float size)
             DrawCircleV({ center.x + size * 0.18f, center.y - size * 0.18f }, size * 0.11f, YELLOW);
             DrawLineEx({ center.x - size * 0.36f, center.y + size * 0.36f }, { center.x + size * 0.1f, center.y - size * 0.1f }, size * 0.07f, BEIGE);
             DrawTriangle({ center.x + size * 0.16f, center.y - size * 0.16f }, { center.x - size * 0.06f, center.y - size * 0.1f }, { center.x + size * 0.1f, center.y + size * 0.06f }, LIGHTGRAY);
+            break;
+        case Passive::BASTION: // a shield inside its aura
+            DrawRing(center, size * 0.36f, size * 0.44f, 0.0f, 360.0f, 32, ORANGE);
+            DrawRectangleV({ center.x - size * 0.17f, center.y - size * 0.2f }, { size * 0.34f, size * 0.2f }, LIGHTGRAY);
+            DrawTriangle({ center.x - size * 0.17f, center.y - size * 0.01f }, { center.x, center.y + size * 0.26f }, { center.x + size * 0.17f, center.y - size * 0.01f }, LIGHTGRAY);
             break;
     }
 }
@@ -99,12 +118,39 @@ void DrawPassive(const Character& character)
     DrawText(text, (int)box.x + 10, (int)box.y + 32, 20, WHITE);
 }
 
+// Splits the text at spaces into lines that fit the width. Returns the number of lines drawn.
+static int DrawWrapped(const char* text, float x, float y, float width, int fontSize, int lineHeight, Color color)
+{
+    char line[256] = "";
+    int lines = 0;
+    const char* word = text;
+    while (*word != '\0') {
+        const char* end = word;
+        while (*end != '\0' && *end != ' ') end++;
+
+        char candidate[256];
+        snprintf(candidate, sizeof candidate, "%s%s%.*s", line, line[0] != '\0' ? " " : "", (int)(end - word), word);
+        if (line[0] != '\0' && MeasureText(candidate, fontSize) > width) {
+            DrawText(line, (int)x, (int)y + lines * lineHeight, fontSize, color);
+            lines++;
+            snprintf(line, sizeof line, "%.*s", (int)(end - word), word);
+        }
+        else {
+            snprintf(line, sizeof line, "%s", candidate);
+        }
+        word = *end == ' ' ? end + 1 : end;
+    }
+    if (line[0] != '\0') DrawText(line, (int)x, (int)y + lines++ * lineHeight, fontSize, color);
+    return lines;
+}
+
 void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float best[CHARACTER_COUNT])
 {
-    const float width = 400.0f;
-    const float height = 456.0f;
-    const float gap = 20.0f;
-    const float x0 = (GetScreenWidth() - CHARACTER_COUNT * width - (CHARACTER_COUNT - 1) * gap) / 2.0f;
+    // The cards share the screen width
+    const float gap = 16.0f;
+    const float width = (GetScreenWidth() - 40.0f - (CHARACTER_COUNT - 1) * gap) / CHARACTER_COUNT;
+    const float height = 470.0f;
+    const float x0 = 20.0f;
 
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
     DrawText("CHOOSE YOUR HERO", (GetScreenWidth() - MeasureText("CHOOSE YOUR HERO", 50)) / 2, 60, 50, GOLD);
@@ -116,13 +162,13 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float 
 
         DrawRectangleRec(card, Fade(DARKBLUE, 0.85f));
         DrawRectangleLinesEx(card, 2.0f, WHITE);
-        DrawText(TextFormat("[%d]  %s", i + 1, character.name), (int)card.x + 20, (int)card.y + 16, 30, WHITE);
-        DrawText(character.className, (int)card.x + 20, (int)card.y + 52, 20, LIGHTGRAY);
+        DrawText(TextFormat("[%d]  %s", i + 1, character.name), (int)card.x + 16, (int)card.y + 14, 28, WHITE);
+        DrawText(character.className, (int)card.x + 16, (int)card.y + 48, 18, LIGHTGRAY);
         if (best[i] > 0.0f) {
             char time[16];
             FormatTime(time, sizeof time, best[i]);
             const char* label = TextFormat("Best %s", time);
-            DrawText(label, (int)(card.x + width) - 20 - MeasureText(label, 20), (int)card.y + 52, 20, GOLD);
+            DrawText(label, (int)(card.x + width) - 16 - MeasureText(label, 18), (int)card.y + 48, 18, GOLD);
         }
 
         // Idle animation, scaled so that both characters look the same height
@@ -130,27 +176,19 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float 
         int frame = (int)(GetTime() * 8.0) % idle.frameCount;
         Rectangle src = { frame * sheet.frameWidth, idle.row * sheet.frameHeight, sheet.frameWidth, sheet.frameHeight };
         float scale = sheet.scale * 1.2f;
-        Rectangle dest = { card.x + (width - sheet.frameWidth * scale) / 2.0f, card.y + 220.0f - (sheet.hitbox.y + sheet.hitbox.height) * scale, sheet.frameWidth * scale, sheet.frameHeight * scale };
+        Rectangle dest = { card.x + (width - sheet.frameWidth * scale) / 2.0f, card.y + 210.0f - (sheet.hitbox.y + sheet.hitbox.height) * scale, sheet.frameWidth * scale, sheet.frameHeight * scale };
         DrawTexturePro(textures[i], src, dest, { 0.0f, 0.0f }, 0.0f, WHITE);
 
-        DrawPassiveIcon(character.passive, { card.x + 40.0f, card.y + 290.0f }, 44.0f);
-        DrawText(character.passiveName, (int)card.x + 74, (int)card.y + 280, 24, GOLD);
+        DrawPassiveIcon(character.passive, { card.x + 36.0f, card.y + 250.0f }, 40.0f);
+        DrawText(character.passiveName, (int)card.x + 66, (int)card.y + 240, 22, GOLD);
 
-        // The description wraps on two lines at the first space after the middle
-        const char* text = PassiveDescription(character);
-        int length = (int)TextLength(text);
-        int split = length;
-        for (int k = length / 2; k < length; k++) {
-            if (text[k] == ' ') { split = k; break; }
-        }
-
-        DrawRectangle((int)card.x + 16, (int)card.y + 318, (int)width - 32, 1, Fade(WHITE, 0.4f));
-        DrawText(TextFormat("%.*s", split, text), (int)card.x + 20, (int)card.y + 330, 20, WHITE);
-        if (split < length) DrawText(text + split + 1, (int)card.x + 20, (int)card.y + 356, 20, WHITE);
+        DrawRectangle((int)card.x + 12, (int)card.y + 276, (int)width - 24, 1, Fade(WHITE, 0.4f));
+        DrawWrapped(PassiveDescription(character), card.x + 16, card.y + 286, width - 32, 18, 21, WHITE);
 
         const Stats& base = character.base;
-        DrawText(TextFormat("Health %.0f   Damage %.0f   Speed %.0f", base.maxHealth, base.attackDamage, base.speed), (int)card.x + 20, (int)card.y + 386, 18, LIGHTGRAY);
-        DrawText(TextFormat("Armor %.0f%%   Dodge %.0f%%   Crit %.0f%%", base.armor * 100.0f, base.dodge * 100.0f, base.critChance * 100.0f), (int)card.x + 20, (int)card.y + 406, 18, LIGHTGRAY);
+        DrawText(TextFormat("Health %.0f   Damage %.0f", base.maxHealth, base.attackDamage), (int)card.x + 16, (int)card.y + 372, 16, LIGHTGRAY);
+        DrawText(TextFormat("Speed %.0f   Armor %.0f%%", base.speed, base.armor * 100.0f), (int)card.x + 16, (int)card.y + 390, 16, LIGHTGRAY);
+        DrawText(TextFormat("Dodge %.0f%%   Crit %.0f%%", base.dodge * 100.0f, base.critChance * 100.0f), (int)card.x + 16, (int)card.y + 408, 16, LIGHTGRAY);
 
         // Growth per level: only the stats that grow
         const Growth& growth = character.growth;
@@ -162,10 +200,11 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float 
         add(growth.armor * 100.0f, "  +%.1f%% armor");
         add(growth.attackDamage, "  +%.0f damage");
         add(growth.critChance * 100.0f, "  +%.1f%% crit");
-        DrawText(perLevel, (int)card.x + 20, (int)card.y + 430, 16, GOLD);
+        DrawWrapped(perLevel, card.x + 16, card.y + 432, width - 32, 16, 18, GOLD);
     }
 
-    DrawText("Press 1, 2 or 3", (GetScreenWidth() - MeasureText("Press 1, 2 or 3", 24)) / 2, 620, 24, LIGHTGRAY);
+    const char* keys = TextFormat("Press 1 to %d", CHARACTER_COUNT);
+    DrawText(keys, (GetScreenWidth() - MeasureText(keys, 24)) / 2, 636, 24, LIGHTGRAY);
 }
 
 void DrawStatsPanel(const Character& character, const Stats& stats)
@@ -207,5 +246,6 @@ void DrawStatsPanel(const Character& character, const Stats& stats)
         case Passive::LIFE_STEAL:   line("Life steal", TextFormat("%.2f%%", LIFE_STEAL * 100.0f)); break;
         case Passive::EXPLOSIVE_ARROWS: line("Blast damage", TextFormat("%.0f", stats.attackDamage * EXPLOSIVE_ARROW_DAMAGE)); break;
         case Passive::ARCANE_MASTERY:   line("Spell damage", TextFormat("x%.0f", ARCANE_MASTERY_SPELLS)); break;
+        case Passive::BASTION:          line("Aura", TextFormat("%.0f/s, %.0f px", AuraDamage(stats) / KNIGHT_AURA_TICK, AuraRadius(stats))); break;
     }
 }

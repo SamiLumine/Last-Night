@@ -172,6 +172,19 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
     Rectangle hitbox = player.getHitbox();
     Vector2 center = { hitbox.x + hitbox.width / 2.0f, hitbox.y + hitbox.height / 2.0f };
 
+    // Bastion: the knight's aura hits every enemy it touches, even while he casts
+    if (player.getCharacter().passive == Passive::BASTION) {
+        combat.auraTimer -= dt;
+        if (combat.auraTimer <= 0.0f) {
+            combat.auraTimer += KNIGHT_AURA_TICK;
+            const float radius = AuraRadius(stats);
+            const float damage = AuraDamage(stats);
+            for (Enemy& enemy : enemies.enemies) {
+                if (enemy.active && CheckCollisionCircles(center, radius, enemy.position, enemy.radius)) DamageEnemy(combat, player, enemy, damage);
+            }
+        }
+    }
+
     combat.attackTimer -= dt;
     if (!canAttack) combat.attackTimer = std::max(combat.attackTimer, 0.0f);
 

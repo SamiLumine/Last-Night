@@ -75,8 +75,30 @@ constexpr float WIZARD_GROWTH_CRIT       = 0.003f;
 constexpr float WIZARD_CAST_TIME       = 0.3f;  // seconds, the cast animation of a bolt
 constexpr float ARCANE_MASTERY_SPELLS  = 3.0f;  // spell damage multiplier, passive of the wizard
 constexpr float ARCANE_MASTERY_MANA    = 1.5f;  // mana given back by each bolt that hits
-static_assert(SWORDSMAN_MAX_HEALTH > 0.0f && WIZARD_MAX_HEALTH > 0.0f && ARCHER_MAX_HEALTH > 0.0f, "every hero must start alive");
-static_assert(BLINK_PERIOD > 0.0f && BLINK_PERIOD <= SWORDSMAN_INVULN_TIME && BLINK_PERIOD <= WIZARD_INVULN_TIME && BLINK_PERIOD <= ARCHER_INVULN_TIME, "the blink must fit in the invulnerability");
+// Knight: a tank, slow but tough. Slower than the fastest eyes: he stands and fights instead of fleeing.
+constexpr float KNIGHT_MAX_HEALTH        = 160.0f;
+constexpr float KNIGHT_SPEED             = 270.0f;
+constexpr float KNIGHT_DODGE             = 0.0f;
+constexpr float KNIGHT_DAMAGE            = 30.0f;
+constexpr float KNIGHT_ATTACK_INTERVAL   = 0.4f;
+constexpr float KNIGHT_REGEN             = 0.0f;
+constexpr float KNIGHT_CRIT_CHANCE       = 0.03f;
+constexpr float KNIGHT_ARMOR             = 0.2f;
+constexpr float KNIGHT_INVULN_TIME       = 0.5f;
+// Added at each level up: the knight grows tougher. The armor is half of his passive, Bastion.
+constexpr float KNIGHT_GROWTH_HEALTH     = 4.0f;
+constexpr float KNIGHT_GROWTH_ARMOR      = 0.01f;
+constexpr float KNIGHT_GROWTH_DAMAGE     = 1.0f;
+constexpr float KNIGHT_GROWTH_CRIT       = 0.0f;
+// Bastion aura: hits every enemy that touches it, each AURA_TICK seconds. Size and damage grow with the max health.
+constexpr float KNIGHT_AURA_TICK              = 0.5f;
+constexpr float KNIGHT_AURA_RADIUS            = 80.0f;  // pixels, plus...
+constexpr float KNIGHT_AURA_RADIUS_PER_HEALTH = 0.5f;   // ...this per point of max health
+constexpr float KNIGHT_AURA_RADIUS_MAX        = 350.0f;
+constexpr float KNIGHT_AURA_DAMAGE_PER_HEALTH = 0.05f;  // damage of each hit, per point of max health
+static_assert(SWORDSMAN_MAX_HEALTH > 0.0f && WIZARD_MAX_HEALTH > 0.0f && ARCHER_MAX_HEALTH > 0.0f && KNIGHT_MAX_HEALTH > 0.0f, "every hero must start alive");
+static_assert(BLINK_PERIOD > 0.0f && BLINK_PERIOD <= SWORDSMAN_INVULN_TIME && BLINK_PERIOD <= WIZARD_INVULN_TIME && BLINK_PERIOD <= ARCHER_INVULN_TIME && BLINK_PERIOD <= KNIGHT_INVULN_TIME, "the blink must fit in the invulnerability");
+static_assert(KNIGHT_AURA_TICK > 0.0f && KNIGHT_AURA_RADIUS < KNIGHT_AURA_RADIUS_MAX, "invalid aura");
 
 // Enemies
 constexpr int   MAX_ENEMIES           = 200;
@@ -182,7 +204,7 @@ constexpr float ENEMY_RADIUS_MAX  = BOSS_RADIUS;
 
 static_assert(SKELETON_RADIUS * ELITE_SIZE <= ENEMY_RADIUS_MAX, "ENEMY_RADIUS_MAX must stay the biggest radius");
 static_assert(BOSS_FIRST >= ELITE_FIRST && BOSS_CHARGE_WINDUP + BOSS_CHARGE_TIME < BOSS_CHARGE_RELOAD, "invalid boss timings");
-static_assert(BOSS_CHARGE_SPEED > SWORDSMAN_SPEED && BOSS_CHARGE_SPEED > WIZARD_SPEED && BOSS_CHARGE_SPEED > ARCHER_SPEED, "the charge must be jumped over, not outrun");
+static_assert(BOSS_CHARGE_SPEED > SWORDSMAN_SPEED && BOSS_CHARGE_SPEED > WIZARD_SPEED && BOSS_CHARGE_SPEED > ARCHER_SPEED && BOSS_CHARGE_SPEED > KNIGHT_SPEED, "the charge must be jumped over, not outrun");
 static_assert(JUMP_SPEED * JUMP_SPEED / (2.0f * GRAVITY) > 2.0f * BOSS_RADIUS, "a jump must clear the boss");
 
 // The music of the run changes with the first two bosses
@@ -234,7 +256,7 @@ constexpr float GEM_RADIUS          = 10.0f;
 constexpr float GEM_FALL_SPEED      = 300.0f;
 
 static_assert(MAX_PROJECTILES * ATTACK_INTERVAL_MIN > PROJECTILE_LIFETIME, "the projectile pool can run out");
-static_assert(SWORDSMAN_ATTACK_INTERVAL >= ATTACK_INTERVAL_MIN && WIZARD_ATTACK_INTERVAL >= ATTACK_INTERVAL_MIN, "invalid attack interval");
+static_assert(SWORDSMAN_ATTACK_INTERVAL >= ATTACK_INTERVAL_MIN && WIZARD_ATTACK_INTERVAL >= ATTACK_INTERVAL_MIN && KNIGHT_ATTACK_INTERVAL >= ATTACK_INTERVAL_MIN, "invalid attack interval");
 
 // Mana and abilities
 constexpr float PLAYER_MAX_MANA     = 100.0f;

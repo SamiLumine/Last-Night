@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 35 est fusionné dans `main` (pull request #19, 5 décembre 2026). L'étape 36 (coffres et objets), validée, est sur la branche `chests`, poussée. Prochaines étapes :
-1. Pull request de `chests` vers `main`.
+Tout le travail jusqu'à l'étape 36 est fusionné dans `main` (pull request #20, 5 décembre 2026). L'étape 37 (chevalier tank), validée, est sur la branche `knight`, poussée. Prochaines étapes :
+1. Pull request de `knight` vers `main`.
 2. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026) : l'équilibrage, y compris les points « À rejouer » et « À juger en jouant », est reporté à la fin.
 3. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
@@ -60,6 +60,9 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [x] Mage renforcé (étape 34, à la demande) : il restait le plus faible (vers 4:30 en simulation, l'épéiste vers 10 min). Leviers essayés en simulation (médianes bon / moyen / faible, avant : 304 / 268 / 242 s) : 120 PV 312 / 274 / 252, 200 PV 343 / 310 / 273, 10 % d'armure 322 / 277 / 253, sorts ×5 313 / 280 / 242, 140 dégâts 369 / 318 / 278, 2 PV/s 441 / 394 / 280. Retenu : **2 PV/s de régénération et 100 dégâts**, 514 / 381 / 330 s (épéiste 347 / 616 / 900, archère 318 / 283 / 265). **À juger en jouant**
 - [x] Archère renforcée (étape 35) : elle butait sur le même mur vers 4:30. Simulation (bon / moyen / faible, avant 318 / 283 / 265 s) : 80 dégâts 334 / 312 / 273, 2 PV/s 438 / 415 / 360, 2 PV/s et 80 dégâts 526 / 449 / 352. Retenu : **2 PV/s seulement**, au niveau du mage (514 / 381 / 330) sans le dépasser nettement. **À juger en jouant**
 - [ ] Les cartes de choix du héros n'affichent pas la régénération de départ (2 PV/s du mage et de l'archère)
+- [x] Chevalier tank (étape 37, à la demande) : sprite [Hero Knight](https://luizmelo.itch.io/hero-knight) de LuizMelo (CC0). 160 PV, 20 % d'armure, lent (270), 30 dégâts. Passif **Bastion** (idée de l'auteur) : +1 % d'armure par niveau, et une aura qui frappe toutes les 0,5 s, dont le rayon et les dégâts grandissent avec les PV max. Il partage les compétences de l'épéiste. Écran de choix à 4 cartes plus étroites, textes coupés à la largeur
+- [ ] **Équilibrage du chevalier** (reporté à la fin) : c'est le plus faible en simulation, 266 / 204 / 167 s de survie médiane (épéiste 361 / 631 / 900). Un tank qui meurt le premier contredit son rôle. Pistes : régénération de départ comme le mage et l'archère, aura plus forte, plus de PV par niveau
+- [ ] Compétences propres au chevalier (provocation, bouclier, coup qui étourdit), en remplacement de celles de l'épéiste
 - [ ] Style : le mage a des proportions plus réalistes que l'épéiste. Autres sprites CC0 du même auteur à garder en tête : [Huntress](https://luizmelo.itch.io/huntress), [Hero Knight](https://luizmelo.itch.io/hero-knight), [Martial Hero](https://luizmelo.itch.io/martial-hero), [Evil Wizard](https://luizmelo.itch.io/evil-wizard) (ennemi possible)
 
 ## C. Mana et compétences actives
