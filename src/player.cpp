@@ -78,7 +78,8 @@ void Player::OnHit(float dealt) {
             break;
         case Passive::EXPLOSIVE_ARROWS:
         case Passive::ARCANE_MASTERY:
-            break; // handled by the projectiles and the abilities
+        case Passive::BASTION:
+            break; // handled by the projectiles, the abilities and the combat update
     }
 }
 
@@ -188,6 +189,15 @@ void Player::Draw() {
         sheet.frameWidth * sheet.scale,
         sheet.frameHeight * sheet.scale
     };
+
+    // Bastion aura, under the hero
+    if (character.passive == Passive::BASTION && isAlive()) {
+        Rectangle box = getHitbox();
+        Vector2 middle = { box.x + box.width / 2.0f, box.y + box.height / 2.0f };
+        float radius = AuraRadius(getStats());
+        DrawCircleV(middle, radius, Fade(ORANGE, 0.08f));
+        DrawRing(middle, radius - 3.0f, radius, 0.0f, 360.0f, 64, Fade(ORANGE, 0.35f));
+    }
 
     // Blink while invulnerable: faded, not hidden, so the hit animation stays readable
     bool faded = isAlive() && invulnTimer > 0.0f && fmodf(invulnTimer, BLINK_PERIOD) < BLINK_PERIOD / 2.0f;

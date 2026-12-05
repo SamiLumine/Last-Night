@@ -71,6 +71,8 @@ The summoner (`assets/sprite-sheets/evil-wizard.png`) is [Evil Wizard](https://l
 
 The wizard (`assets/sprite-sheets/wizard.png`) is [Wizard Pack](https://luizmelo.itch.io/wizard-pack) by LuizMelo, licensed CC0. Its eight animation strips were assembled into one sheet.
 
+The knight (`assets/sprite-sheets/knight.png`) is [Hero Knight](https://luizmelo.itch.io/hero-knight) by LuizMelo, licensed CC0. Its eight animation strips were assembled into one sheet: idle, run, jump, fall, attack 1, attack 2, hit and death.
+
 The archer and her arrow (`assets/sprite-sheets/archer.png`, `arrow.png`) are [Huntress 2](https://luizmelo.itch.io/huntress-2) by LuizMelo, licensed CC0. Its seven animation strips were assembled into one sheet: idle, run, jump, fall, attack, hit and death.
 
 The sound effects (`assets/sounds/`) come from [512 Sound Effects (8-bit style)](https://opengameart.org/content/512-sound-effects-8-bit-style) by Juhani Junkala (SubspaceAudio), licensed CC0. Thirteen of them are used, unchanged, under their original file names.

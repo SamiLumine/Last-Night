@@ -33,7 +33,7 @@ Dernière mise à jour : étape 28 (le cimetière de nuit).
 |---|---|---|
 | Écran titre | Au lancement : nom du jeu sur le décor qui défile | `Entrée` : sélection ; `Échap` : quitter |
 | Partie en cours | Tout bouge | PV à 0 → game over ; coffre touché ou XP suffisante → choix |
-| Sélection | Après l'écran titre et après `C` : choix du personnage | Touche `1`, `2` ou `3` ; `Échap` : retour au titre |
+| Sélection | Après l'écran titre et après `C` : choix du personnage | Touche `1` à `4` ; `Échap` : retour au titre |
 | Choix d'amélioration | Jeu figé, 3 propositions | Touche `1`, `2` ou `3` |
 | Choix de compétence | Jeu figé, 3 propositions, aux niveaux 10, 20, 30... | Touche `1`, `2` ou `3` |
 | Remplacement | Jeu figé, quand les 3 emplacements sont pris | `1` `2` `3` remplace, `4` revient au choix |
@@ -48,7 +48,7 @@ Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qu
 |---|---|
 | `←` `→` | Se déplacer ; les deux ensemble s'annulent |
 | `Espace` | Sauter (au sol uniquement) |
-| `1` `2` `3` | Choisir le personnage (écran de sélection), une amélioration, une compétence, un objet de coffre, ou l'emplacement à remplacer (touches du haut du clavier) |
+| `1` `2` `3` | Choisir le personnage (écran de sélection, avec `4` pour le chevalier), une amélioration, une compétence, un objet de coffre, ou l'emplacement à remplacer (touches du haut du clavier) |
 | `4` | Revenir au choix de compétence, depuis le remplacement |
 | `C` | Changer de personnage, en pause ou après un game over (une fois l'animation de mort finie) |
 | `TAB` (maintenue) | Afficher le panneau de stats |
@@ -74,8 +74,9 @@ L'attaque de base est automatique, il n'y a pas de touche.
 | Épéiste (Swordsman) | Mêlée | **Vol de vie** : chaque coup, compétences comprises, rend 1,25 % des dégâts infligés (`LIFE_STEAL`), sans plafond. Les dégâts comptent en entier, même au-delà des PV restants de l'ennemi : un sort ou un coup d'épée qui touche un groupe soigne pour chaque ennemi touché. **Armure** de départ : 20 % (`SWORDSMAN_ARMOR`). **Contreparties : invulnérabilité deux fois plus courte** après un coup (0,25 s) et **aucune régénération de vie**, même avec Vitality (`canRegen` dans `CHARACTERS`) : ses soins ne viennent que du vol de vie |
 | Mage (Wizard) | Lanceur de sorts | **Arcane Mastery** : ses sorts font **×3 dégâts** (`ARCANE_MASTERY_SPELLS`), et chaque orbe de son attaque automatique qui touche rend **1,5 mana** (`ARCANE_MASTERY_MANA`). Il commence avec **Arcane Ray** (niveau 1, touche `A`) ; ses autres sorts arrivent au niveau 10, comme pour tous les héros |
 | Archère (Archer) | Distance | **Explosive Arrows** : une flèche critique explose et inflige 100 % des dégâts aux ennemis à moins de 110 px de sa cible (`EXPLOSIVE_ARROW_DAMAGE`, `EXPLOSIVE_ARROW_RADIUS`). Une explosion ne déclenche pas d'autre explosion. **Dégâts critiques de départ : 200 %** au lieu de 150 % (`ARCHER_CRIT_DAMAGE`) |
+| Chevalier (Knight) | Tank (mêlée) | **Bastion** : +1 point d'armure à chaque niveau (`KNIGHT_GROWTH_ARMOR`, dans la limite de 50 %), et une **aura** qui frappe toutes les 0,5 s chaque ennemi qui la touche (`KNIGHT_AURA_TICK`). Elle grandit avec les **PV max** : rayon de 80 px + 0,5 px par PV (`KNIGHT_AURA_RADIUS`, `KNIGHT_AURA_RADIUS_PER_HEALTH`), 350 px au plus (`KNIGHT_AURA_RADIUS_MAX`) ; dégâts de 5 % des PV max par coup (`KNIGHT_AURA_DAMAGE_PER_HEALTH`). Au départ : 160 px, 8 dégâts par coup (16 par seconde). Ses coups passent par l'armure des monstres, peuvent être critiques et continuent pendant les compétences. Un cercle orangé la montre autour de lui |
 
-Le personnage se choisit après l'écran titre (touche `1`, `2` ou `3`) et après un game over (touche `C`).
+Le personnage se choisit après l'écran titre (touche `1` à `4`) et après un game over (touche `C`).
 
 Le passif est un badge à droite de la barre de vie ; sa description s'affiche quand la souris le survole. **Le soin du vol de vie se voit** : un chiffre vert au-dessus de l'épéiste additionne les PV rendus et s'efface 1 s après le dernier soin (`HEAL_NUMBER_TIME`). Il ne compte que les PV réellement gagnés : à PV pleins, rien ne s'affiche.
 
@@ -83,37 +84,37 @@ Le vol de vie grandit avec les dégâts, le nombre d'ennemis touchés et les com
 
 Chaque personnage a un passif unique.
 
-**Chaque héros a son profil de départ et sa croissance**, propres à lui et non à sa classe d'attaque : une future classe de mêlée pourra être fragile, une classe à distance solide. L'épéiste est **solide et posé** (plus de PV, armure) et devient plus robuste à chaque niveau ; l'archère est **rapide et mortelle, mais fragile** (moins de PV, plus de dégâts, de vitesse, d'esquive et de critique) et devient plus meurtrière ; le mage est un **lanceur de sorts** : ses orbes nourrissent son mana, ses sorts frappent fort, et il tient un peu mieux que l'archère (90 PV). Les profils de départ et la croissance par niveau s'affichent sur les cartes de sélection.
+**Chaque héros a son profil de départ et sa croissance**, propres à lui et non à sa classe d'attaque : une future classe de mêlée pourra être fragile, une classe à distance solide. L'épéiste est **solide et posé** (plus de PV, armure) et devient plus robuste à chaque niveau ; l'archère est **rapide et mortelle, mais fragile** (moins de PV, plus de dégâts, de vitesse, d'esquive et de critique) et devient plus meurtrière ; le mage est un **lanceur de sorts** : ses orbes nourrissent son mana, ses sorts frappent fort, et il tient un peu mieux que l'archère (90 PV) ; le chevalier est un **tank** : lent, beaucoup de PV et d'armure, peu de dégâts, et son aura grandit avec ses PV. Les profils de départ et la croissance par niveau s'affichent sur les cartes de sélection.
 
-Survie simulée (médiane, robot bon / moyen / faible, parties limitées à 15 min, élites et boss compris) : épéiste 5:44 / 10:21 / 15:00+, mage 5:31 / 4:32 / 4:00, archère 5:42 / 4:57 / 4:21. Le robot ne saute jamais par-dessus les spores et lance ses sorts dès que trois ennemis sont proches, sans viser : un joueur fait mieux, surtout avec le mage, dont les sorts comptent le plus. Avant l'étape 24, l'archère n'existait pas et le mage jouait sur ses tirs (Arcane Burst, 65 dégâts, 70 PV) : 4:51 / 4:25 / 4:02.
+Survie simulée (médiane, robot bon / moyen / faible, parties limitées à 15 min, élites et boss compris) : épéiste 5:44 / 10:21 / 15:00+, mage 5:31 / 4:32 / 4:00, archère 5:42 / 4:57 / 4:21. Le robot ne saute jamais par-dessus les spores et lance ses sorts dès que trois ennemis sont proches, sans viser : un joueur fait mieux, surtout avec le mage, dont les sorts comptent le plus. Avant l'étape 24, l'archère n'existait pas et le mage jouait sur ses tirs (Arcane Burst, 65 dégâts, 70 PV) : 4:51 / 4:25 / 4:02. Chevalier, à l'étape 37 (coffres compris) : 4:26 / 3:24 / 2:47, le plus faible des quatre ; son équilibrage est reporté à la fin.
 
 ### Stats
 
-Constantes `SWORDSMAN_*`, `WIZARD_*` et `ARCHER_*` dans `config.hpp`, une par stat et par héros.
+Constantes `SWORDSMAN_*`, `WIZARD_*`, `ARCHER_*` et `KNIGHT_*` dans `config.hpp`, une par stat et par héros.
 
-| Stat | Épéiste | Mage | Archère | Améliorable |
-|---|---|---|---|---|
-| PV max | 120 | 90 | 70 | Oui |
-| Vitesse | 300 px/s | 330 px/s | 330 px/s | Oui |
-| Dégâts par coup | 40 | 100 | 65 | Oui |
-| Vitesse d'attaque | 3,57 coups/s (0,28 s) | 3,33 tirs/s (0,3 s) | 3,33 tirs/s (0,3 s) | Oui (maximum 10 par seconde) |
-| Esquive | 0 % | 10 % | 10 % | Oui (maximum 80 %) |
-| Armure | 20 % | 0 % | 0 % | Oui (maximum 50 %) |
-| Invulnérabilité après un coup | 0,25 s | 0,5 s | 0,5 s | Non |
-| Régénération | Jamais (même avec Vitality) | 2 PV/s | 2 PV/s | Oui, sauf l'épéiste |
-| Chance de critique | 3 % | 10 % | 10 % | Oui (maximum 75 %, `CRIT_CHANCE_MAX`) |
-| Dégâts critiques | 150 % | 150 % | 200 % | Oui |
+| Stat | Épéiste | Mage | Archère | Chevalier | Améliorable |
+|---|---|---|---|---|---|
+| PV max | 120 | 90 | 70 | 160 | Oui |
+| Vitesse | 300 px/s | 330 px/s | 330 px/s | 270 px/s | Oui |
+| Dégâts par coup | 40 | 100 | 65 | 30 | Oui |
+| Vitesse d'attaque | 3,57 coups/s (0,28 s) | 3,33 tirs/s (0,3 s) | 3,33 tirs/s (0,3 s) | 2,5 coups/s (0,4 s) | Oui (maximum 10 par seconde) |
+| Esquive | 0 % | 10 % | 10 % | 0 % | Oui (maximum 80 %) |
+| Armure | 20 % | 0 % | 0 % | 20 % | Oui (maximum 50 %) |
+| Invulnérabilité après un coup | 0,25 s | 0,5 s | 0,5 s | 0,5 s | Non |
+| Régénération | Jamais (même avec Vitality) | 2 PV/s | 2 PV/s | 0 PV/s | Oui, sauf l'épéiste |
+| Chance de critique | 3 % | 10 % | 10 % | 3 % | Oui (maximum 75 %, `CRIT_CHANCE_MAX`) |
+| Dégâts critiques | 150 % | 150 % | 200 % | 150 % | Oui |
 
 **Croissance à chaque niveau**, en plus de l'amélioration choisie (constantes `*_GROWTH_*`) :
 
-| Stat | Épéiste | Mage | Archère |
-|---|---|---|---|
-| PV max (et soigne d'autant) | +3 | +1 | +1 |
-| Armure | +0,5 point (dans la limite de 50 %) | 0 | 0 |
-| Dégâts | +1 | +2 | +2 |
-| Chance de critique | 0 | +0,3 point (dans la limite de 75 %) | +0,3 point |
+| Stat | Épéiste | Mage | Archère | Chevalier |
+|---|---|---|---|---|
+| PV max (et soigne d'autant) | +3 | +1 | +1 | +4 |
+| Armure | +0,5 point (dans la limite de 50 %) | 0 | 0 | +1 point (passif Bastion) |
+| Dégâts | +1 | +2 | +2 | +1 |
+| Chance de critique | 0 | +0,3 point (dans la limite de 75 %) | +0,3 point | 0 |
 
-Au niveau 20 : épéiste 177 PV, 29,5 % d'armure, 59 dégâts ; mage 109 PV, 118 dégâts, 15,7 % de critique ; archère 89 PV, 103 dégâts, 15,7 % de critique, avant améliorations. Sans l'armure des monstres, cette croissance rendait 20 à 80 % des parties sans fin, mage compris.
+Au niveau 20 : épéiste 177 PV, 29,5 % d'armure, 59 dégâts ; mage 109 PV, 118 dégâts, 15,7 % de critique ; archère 89 PV, 103 dégâts, 15,7 % de critique ; chevalier 236 PV, 39 % d'armure, 49 dégâts, aura de 198 px et 11,8 dégâts par coup, avant améliorations. Sans l'armure des monstres, cette croissance rendait 20 à 80 % des parties sans fin, mage compris.
 
 Communes à tous les héros :
 
@@ -204,7 +205,7 @@ Chaque héros joue ses compétences avec ses propres animations. Le mage utilise
 
 Coûtent du **mana** et ont un **temps de recharge**. 3 emplacements (`ABILITY_SLOTS`). L'attaque automatique est suspendue pendant leur durée.
 
-Chaque héros a **sa propre réserve** : seules ses compétences lui sont proposées. Le Dash est commun aux trois.
+Chaque héros a **sa propre réserve** : seules ses compétences lui sont proposées. Le Dash est commun aux quatre. Le chevalier partage pour l'instant les compétences de l'épéiste.
 
 Le **mage commence avec Arcane Ray** au niveau 1 (`LearnStartingAbility`) : il est lanceur de sorts, et ses orbes seuls ne retiennent pas une foule. Les autres héros commencent sans compétence. En simulation, ce sort de départ ne change pas la survie du mage (5:04 / 4:28 / 4:02 au lieu de 5:13 / 4:26 / 4:00, dans le bruit ; Fire Rain ou Frost Nova pareil) : il sert le plaisir de jeu dès la première minute, pas l'équilibrage.
 
@@ -217,7 +218,7 @@ Trois formes de zone :
 
 Sans ennemi à portée, un sort visé part devant le joueur. Le joueur se tourne vers sa cible.
 
-**Épéiste** (toutes autour de lui) :
+**Épéiste et chevalier** (toutes autour de lui) :
 
 | Compétence | Mana | Recharge | Rayon | Dégâts | Effet |
 |---|---|---|---|---|---|
@@ -639,3 +640,4 @@ Rien de cette liste n'est dans le jeu.
 | 34 | Le mage commence la partie avec Arcane Ray, régénère 2 PV/s et frappe à 100 (au lieu de 0 et 80) ; emplacements de compétence toujours affichés, cadenas sur les vides |
 | 35 | L'archère régénère 2 PV/s, comme le mage ; l'écran de choix du héros ne montre plus le HUD de la partie précédente |
 | 36 | Coffres : chaque élite et chaque boss en laisse un, qui propose 3 objets (Aimant, Bombe, Bouclier) |
+| 37 | Nouveau héros, le chevalier (tank) : passif Bastion, +1 % d'armure par niveau et une aura de dégâts qui grandit avec les PV max ; compétences de l'épéiste ; écran de choix à 4 cartes |
