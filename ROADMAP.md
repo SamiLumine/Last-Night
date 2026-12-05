@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 34 est fusionné dans `main` (pull request #18, 5 décembre 2026). L'étape 35 (archère renforcée), validée, est sur la branche `archer-buff`, poussée. Prochaines étapes :
-1. Pull request de `archer-buff` vers `main`.
+Tout le travail jusqu'à l'étape 35 est fusionné dans `main` (pull request #19, 5 décembre 2026). L'étape 36 (coffres et objets), validée, est sur la branche `chests`, poussée. Prochaines étapes :
+1. Pull request de `chests` vers `main`.
 2. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026) : l'équilibrage, y compris les points « À rejouer » et « À juger en jouant », est reporté à la fin.
 3. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
@@ -95,6 +95,8 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [x] Pause et coupure du son (étape 29) : `Échap` met en pause (reprendre, `R` recommencer, `C` changer de héros, `Q` quitter) au lieu de fermer la fenêtre, et quitte depuis le choix du héros ; `M` coupe ou remet tout le son. Touches aux positions AZERTY, comme `A Z E`
 - [x] Meilleur temps par héros (étape 30) : enregistré à la mort dans `records.txt` à côté de l'exécutable, affiché sur l'écran de choix et au game over. Une run abandonnée ne compte pas
 - [ ] Réglage fin du volume, sauvegarde d'autre chose que le meilleur temps
+- [x] Coffres et objets (étape 36, à la demande) : chaque élite et chaque boss laisse un coffre ; le toucher fige le jeu et propose 3 objets. Aimant (tous les cristaux), Bombe (10 × les dégâts à tout l'écran), Bouclier (bloque un coup toutes les 20 s, divisées par le nombre de boucliers). Choix des objets et du menu par l'auteur. **À juger en jouant** : visibilité du coffre, intérêt de chaque objet
+- [ ] D'autres objets : seulement 3 pour l'instant, le menu les propose tous. Pistes : potion (soin), objets passifs (vitesse de ramassage, dégâts contre les élites), une icône des objets gardés dans le HUD
 - [x] Sprint et animation de mort (étape 25, à la demande : « une compétence que tout le monde a, avec un cooldown réduit par Agility »). `Maj gauche` : ×1,6 pendant 1,5 s, recharge de 8 s, −0,6 s par Agility, 3 s au minimum ; case dans le HUD. À la mort, l'animation dure 1,2 s avant l'écran de game over, qui s'assombrit progressivement. **À juger en jouant** : durée et recharge du sprint. Le pilote de test ne peut pas envoyer `Maj` (voir le README des outils)
 - [x] Animation de coup reçu (étape 26) pour les trois héros, 0,3 s, visuelle seulement. Le clignotement cachait la moitié de l'animation : il atténue maintenant le héros (35 % d'opacité). **À juger en jouant** : lisibilité au milieu des ennemis
 - [ ] Séparer les ennemis entre eux, si leur nombre augmente : grille spatiale (voir les pistes du document technique)

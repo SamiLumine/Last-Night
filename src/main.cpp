@@ -5,6 +5,7 @@
 #include "../include/combat.hpp"
 #include "../include/config.hpp"
 #include "../include/enemy.hpp"
+#include "../include/item.hpp"
 #include "../include/player.hpp"
 #include "../include/run.hpp"
 #include "../include/upgrade.hpp"
@@ -116,10 +117,16 @@ static void DrawXpBar(const Player& player)
     DrawText("TAB: stats", 110, 77, 16, LIGHTGRAY);
 }
 
-// Next level when there is enough experience, else back to the game
-static void Resume(Run& run, const Player& player, const Abilities& abilities)
+// Next chest or level when there is one waiting, else back to the game
+static void Resume(Run& run, const Player& player, const Abilities& abilities, Combat& combat)
 {
-    if (player.CanLevelUp()) {
+    if (combat.chestsFound > 0) {
+        combat.chestsFound--;
+        RollItems(run);
+        run.phase = RunPhase::CHEST;
+        PlaySfx(Sfx::LEVEL_UP);
+    }
+    else if (player.CanLevelUp()) {
         RollUpgrades(run, player.getStats(), HasAbility(abilities));
         run.phase = RunPhase::LEVEL_UP;
         PlaySfx(Sfx::LEVEL_UP);
@@ -227,7 +234,7 @@ int main()
                     run.phase = RunPhase::ABILITY;
                 }
                 else {
-                    Resume(run, player, abilities);
+                    Resume(run, player, abilities, combat);
                 }
                 break;
             }
@@ -238,7 +245,7 @@ int main()
 
                 PlaySfx(Sfx::SELECT);
                 if (LearnAbility(abilities, run.choices[i])) {
-                    Resume(run, player, abilities);
+                    Resume(run, player, abilities, combat);
                 }
                 else {
                     run.pendingAbility = run.choices[i];
@@ -253,10 +260,20 @@ int main()
 
                 PlaySfx(Sfx::SELECT);
                 ReplaceAbility(abilities, i, run.pendingAbility);
-                Resume(run, player, abilities);
+                Resume(run, player, abilities, combat);
                 break;
             }
             if (IsKeyPressed(KEY_FOUR)) run.phase = RunPhase::ABILITY;
+        }
+        else if (run.phase == RunPhase::CHEST) {
+            for (int i = 0; i < UPGRADE_CHOICES; i++) {
+                if (!IsKeyPressed(KEY_ONE + i)) continue;
+
+                PlaySfx(Sfx::SELECT);
+                ApplyItem((Item)run.choices[i], combat, enemies, player);
+                Resume(run, player, abilities, combat);
+                break;
+            }
         }
         else if (run.phase == RunPhase::PLAYING) {
             float before = run.time;
@@ -283,8 +300,8 @@ int main()
                     SaveRecords(best);
                 }
             }
-            else if (player.CanLevelUp()) {
-                Resume(run, player, abilities);
+            else if (combat.chestsFound > 0 || player.CanLevelUp()) {
+                Resume(run, player, abilities, combat);
             }
         }
         else if (run.phase == RunPhase::TITLE) {
@@ -322,6 +339,8 @@ int main()
 
             char clock[16]; // own buffer: TextFormat recycles its few buffers before the game over text
             FormatTime(clock, sizeof clock, run.time);
+            if (combat.flash > 0.0f) DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(WHITE, 0.6f * combat.flash / BOMB_FLASH_TIME));
+
             if (run.phase != RunPhase::SELECT) { // no run yet: the HUD would show the previous hero
                 DrawHealthBar(player.getStats());
                 DrawXpBar(player);
@@ -337,6 +356,7 @@ int main()
             if (run.phase == RunPhase::SELECT) DrawCharacterSelect(characterTextures, best);
             if (run.phase == RunPhase::ABILITY) DrawAbilityMenu(run, abilities);
             if (run.phase == RunPhase::REPLACE) DrawReplaceMenu(run, abilities);
+            if (run.phase == RunPhase::CHEST) DrawItemMenu(run, player);
 
             // Stats help choosing: always shown during a choice, else while TAB is held
             bool choosing = run.phase == RunPhase::LEVEL_UP || run.phase == RunPhase::ABILITY || run.phase == RunPhase::REPLACE;

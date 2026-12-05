@@ -31,6 +31,8 @@ void Player::Reset(const Character& c, Texture2D tex, Vector2 pos) {
     isGrounded = false;
     facingLeft = false;
     invulnTimer = 0.0f;
+    shields = 0;
+    shieldTimer = 0.0f;
     shownHeal = 0.0f;
     healAge = HEAL_NUMBER_TIME;
     state = PlayerState::IDLE;
@@ -42,6 +44,12 @@ void Player::TakeDamage(float amount) {
 
     // A dodge also starts the invulnerability, or a lasting contact would hit on the next frame
     invulnTimer = getStats().invulnTime;
+
+    if (shields > 0 && shieldTimer <= 0.0f) { // the shield takes the whole hit
+        shieldTimer = SHIELD_COOLDOWN / shields;
+        PlaySfx(Sfx::EXPLOSION);
+        return;
+    }
 
     Stats s = getStats();
     if (GetRandomValue(0, 999) < (int)(s.dodge * 1000.0f)) return;
@@ -125,6 +133,7 @@ void Player::LevelUp(Stats upgraded) {
 
 void Player::Update(const World& world, float dt) {
     invulnTimer = std::max(0.0f, invulnTimer - dt);
+    shieldTimer = std::max(0.0f, shieldTimer - dt);
     healAge += dt;
     actionTimer = std::max(0.0f, actionTimer - dt);
     hitTimer = std::max(0.0f, hitTimer - dt);
@@ -191,6 +200,14 @@ void Player::Draw() {
         0.0f,
         faded ? Fade(WHITE, BLINK_ALPHA) : WHITE
     );
+
+    if (shields > 0 && shieldTimer <= 0.0f && isAlive()) { // ready: a bubble around the hero
+        Rectangle box = getHitbox();
+        Vector2 middle = { box.x + box.width / 2.0f, box.y + box.height / 2.0f };
+        float radius = std::max(box.width, box.height) * 0.65f;
+        DrawCircleV(middle, radius, Fade(SKYBLUE, 0.15f));
+        DrawRing(middle, radius - 3.0f, radius, 0.0f, 360.0f, 48, Fade(SKYBLUE, 0.7f));
+    }
 
     // Life steal: one green number that adds up the heals and fades after the last one
     if (shownHeal > 0.0f && healAge < HEAL_NUMBER_TIME) {
