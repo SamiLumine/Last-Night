@@ -78,6 +78,7 @@ struct EnemyShot {
     Vector2 velocity;
     float   damage;
     float   life;
+    bool    reflected; // sent back by Rampart: hurts the enemies, not the player
     bool    active;
 };
 

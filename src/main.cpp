@@ -346,7 +346,7 @@ int main()
             if (run.phase != RunPhase::SELECT) { // no run yet: the HUD would show the previous hero
                 DrawHealthBar(player.getStats());
                 DrawXpBar(player);
-                DrawPassive(player.getCharacter());
+                DrawPassive(player.getCharacter(), player.getResonance());
                 DrawTakenUpgrades(run);
                 AbilitiesDrawHud(abilities, player.getStats());
                 DrawSprintHud(player);

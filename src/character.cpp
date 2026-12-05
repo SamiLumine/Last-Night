@@ -67,9 +67,10 @@ const char* PassiveDescription(const Character& character)
         case Passive::EXPLOSIVE_ARROWS:
             return TextFormat("Critical arrows explode: %.0f%% damage to enemies nearby.", EXPLOSIVE_ARROW_DAMAGE * 100.0f);
         case Passive::ARCANE_MASTERY:
-            return TextFormat("Spells deal x%.0f damage. Each bolt that hits gives %.1f mana.", ARCANE_MASTERY_SPELLS, ARCANE_MASTERY_MANA);
+            return TextFormat("Spells x%.0f. Bolts give %.1f mana. Per %.0f mana spent: +%g%% damage, and that spell crits.",
+                              ARCANE_MASTERY_SPELLS, ARCANE_MASTERY_MANA, ARCANE_RESONANCE_MANA, ARCANE_RESONANCE_DAMAGE * 100.0f);
         case Passive::BASTION:
-            return TextFormat("+%.0f%% armor per level. An aura burns nearby enemies, wider and stronger with max health.", KNIGHT_GROWTH_ARMOR * 100.0f);
+            return TextFormat("+%.0f%% armor per level. A burning aura that heals per enemy in it, grows with max health.", KNIGHT_GROWTH_ARMOR * 100.0f);
     }
     return "";
 }
@@ -100,13 +101,16 @@ static void DrawPassiveIcon(Passive passive, Vector2 center, float size)
     }
 }
 
-void DrawPassive(const Character& character)
+void DrawPassive(const Character& character, int stacks)
 {
     const Rectangle badge = { 330.0f, 20.0f, 48.0f, 48.0f };
 
     DrawRectangleRec(badge, Fade(BLACK, 0.6f));
     DrawRectangleLinesEx(badge, 2.0f, GOLD);
     DrawPassiveIcon(character.passive, { badge.x + 24.0f, badge.y + 24.0f }, 44.0f);
+    if (character.passive == Passive::ARCANE_MASTERY && stacks > 0) { // the Resonance earned so far
+        DrawText(TextFormat("+%g%%", ARCANE_RESONANCE_DAMAGE * 100.0f * stacks), (int)(badge.x + badge.width + 8.0f), (int)(badge.y + 14.0f), 20, VIOLET);
+    }
 
     if (!CheckCollisionPointRec(GetMousePosition(), badge)) return;
 

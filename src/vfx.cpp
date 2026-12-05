@@ -8,14 +8,26 @@ struct VfxSheet {
     float       height;
     int         frames; // eight per row
     float       frameTime;
+    float       ground; // height of its ground line in the frame (pixels, the sheet's pivot), 0 if it floats
 };
 
 static const VfxSheet SHEETS[] = {
-    { nullptr,                         0.0f,   0.0f,   0,  0.0f   },
-    { "assets/vfx/tornado.png",         84.0f,  112.0f, 16, 0.070f },
-    { "assets/vfx/quickdraw-slash.png", 104.0f, 64.0f,  11, 0.070f },
-    { "assets/vfx/sword-combo.png",     104.0f, 64.0f,  14, 0.070f },
-    { "assets/vfx/stun-stars.png",      48.0f,  32.0f,  16, 0.075f },
+    { nullptr,                         0.0f,   0.0f,   0,  0.0f,   0.0f   },
+    { "assets/vfx/tornado.png",         84.0f,  112.0f, 16, 0.070f, 102.0f },
+    { "assets/vfx/quickdraw-slash.png", 104.0f, 64.0f,  11, 0.070f, 0.0f   },
+    { "assets/vfx/sword-combo.png",     104.0f, 64.0f,  14, 0.070f, 0.0f   },
+    { "assets/vfx/stun-stars.png",      48.0f,  32.0f,  16, 0.075f, 0.0f   },
+    { "assets/vfx/speed-lines.png",     78.0f,  56.0f,  12, 0.050f, 0.0f   },
+    { "assets/vfx/arcane-beam.png",     168.0f, 64.0f,  8,  0.075f, 0.0f   },
+    { "assets/vfx/meteor-strike.png",   96.0f,  96.0f,  26, 0.060f, 82.0f  },
+    { "assets/vfx/frost-nova.png",      120.0f, 76.0f,  18, 0.080f, 50.0f  },
+    { "assets/vfx/arrow-flight.png",    51.0f,  15.0f,  8,  0.060f, 0.0f   },
+    { "assets/vfx/roar-wave.png",       128.0f, 104.0f, 15, 0.070f, 0.0f   },
+    { "assets/vfx/shield-bubble.png",   72.0f,  88.0f,  16, 0.075f, 0.0f   },
+    { "assets/vfx/ground-slam.png",     128.0f, 64.0f,  19, 0.070f, 44.0f  },
+    { "assets/vfx/spear-thrust.png",    72.0f,  32.0f,  10, 0.060f, 0.0f   },
+    { "assets/vfx/arcane-bolt.png",     68.0f,  32.0f,  8,  0.060f, 0.0f   },
+    { "assets/vfx/small-explosion.png", 64.0f,  64.0f,  14, 0.060f, 0.0f   },
 };
 static_assert(std::size(SHEETS) == (int)Vfx::COUNT, "one sheet per effect");
 
@@ -39,6 +51,17 @@ float VfxLength(Vfx vfx)
     return SHEETS[(int)vfx].frames * SHEETS[(int)vfx].frameTime;
 }
 
+Vector2 VfxSize(Vfx vfx)
+{
+    return { SHEETS[(int)vfx].width, SHEETS[(int)vfx].height };
+}
+
+float VfxGround(Vfx vfx)
+{
+    const VfxSheet& sheet = SHEETS[(int)vfx];
+    return sheet.ground > 0.0f ? sheet.ground - sheet.height / 2.0f : 0.0f;
+}
+
 static Rectangle Frame(Vfx vfx, float time, bool loop, bool flip)
 {
     const VfxSheet& sheet = SHEETS[(int)vfx];
@@ -47,12 +70,12 @@ static Rectangle Frame(Vfx vfx, float time, bool loop, bool flip)
     return { (frame % COLUMNS) * sheet.width, (frame / COLUMNS) * sheet.height, flip ? -sheet.width : sheet.width, sheet.height };
 }
 
-void VfxDraw(Vfx vfx, Vector2 center, float time, float scale, bool flip, Color tint, bool loop)
+void VfxDraw(Vfx vfx, Vector2 center, float time, float scale, float rotation, bool flip, Color tint, bool loop)
 {
     if (vfx == Vfx::NONE) return;
     const VfxSheet& sheet = SHEETS[(int)vfx];
     Rectangle dest = { center.x, center.y, sheet.width * scale, sheet.height * scale };
-    DrawTexturePro(textures[(int)vfx], Frame(vfx, time, loop, flip), dest, { dest.width / 2.0f, dest.height / 2.0f }, 0.0f, tint);
+    DrawTexturePro(textures[(int)vfx], Frame(vfx, time, loop, flip), dest, { dest.width / 2.0f, dest.height / 2.0f }, rotation, tint);
 }
 
 void VfxDrawAlong(Vfx vfx, Vector2 from, Vector2 to, float height, float time, Color tint)

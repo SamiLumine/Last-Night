@@ -72,9 +72,9 @@ L'attaque de base est automatique, il n'y a pas de touche.
 | Personnage | Classe | Passif |
 |---|---|---|
 | Épéiste (Swordsman) | Mêlée | **Vol de vie** : chaque coup, compétences comprises, rend 1,25 % des dégâts infligés (`LIFE_STEAL`), sans plafond. Les dégâts comptent en entier, même au-delà des PV restants de l'ennemi : un sort ou un coup d'épée qui touche un groupe soigne pour chaque ennemi touché. **Armure** de départ : 20 % (`SWORDSMAN_ARMOR`). **Contreparties : invulnérabilité deux fois plus courte** après un coup (0,25 s) et **aucune régénération de vie**, même avec Vitality (`canRegen` dans `CHARACTERS`) : ses soins ne viennent que du vol de vie |
-| Mage (Wizard) | Lanceur de sorts | **Arcane Mastery** : ses sorts font **×3 dégâts** (`ARCANE_MASTERY_SPELLS`), et chaque orbe de son attaque automatique qui touche rend **1,5 mana** (`ARCANE_MASTERY_MANA`). Il commence avec **Arcane Ray** (niveau 1, touche `A`) ; ses autres sorts arrivent au niveau 10, comme pour tous les héros |
+| Mage (Wizard) | Lanceur de sorts | **Arcane Mastery** : ses sorts font **×2 dégâts** (`ARCANE_MASTERY_SPELLS`, ×3 avant l'étape 41), et chaque orbe de son attaque automatique qui touche rend **1,5 mana** (`ARCANE_MASTERY_MANA`). **Résonance** : tous les 100 mana dépensés en sorts (`ARCANE_RESONANCE_MANA`), il gagne **+0,5 % de dégâts**, orbes et sorts, jusqu'à la fin de la partie (`ARCANE_RESONANCE_DAMAGE`, affiché à côté du badge) ; le sort qui franchit le palier est **surchargé** : tous ses coups sont critiques. Il commence avec **Arcane Ray** (niveau 1, touche `A`) ; ses autres sorts arrivent au niveau 10, comme pour tous les héros |
 | Archère (Archer) | Distance | **Explosive Arrows** : une flèche critique explose et inflige 100 % des dégâts aux ennemis à moins de 110 px de sa cible (`EXPLOSIVE_ARROW_DAMAGE`, `EXPLOSIVE_ARROW_RADIUS`). Une explosion ne déclenche pas d'autre explosion. **Dégâts critiques de départ : 200 %** au lieu de 150 % (`ARCHER_CRIT_DAMAGE`) |
-| Chevalier (Knight) | Tank (mêlée) | **Bastion** : +1 point d'armure à chaque niveau (`KNIGHT_GROWTH_ARMOR`, dans la limite de 50 %), et une **aura** qui frappe toutes les 0,5 s chaque ennemi qui la touche (`KNIGHT_AURA_TICK`). Elle grandit avec les **PV max** : rayon de 80 px + 0,5 px par PV (`KNIGHT_AURA_RADIUS`, `KNIGHT_AURA_RADIUS_PER_HEALTH`), 350 px au plus (`KNIGHT_AURA_RADIUS_MAX`) ; dégâts de 5 % des PV max par coup (`KNIGHT_AURA_DAMAGE_PER_HEALTH`). Au départ : 160 px, 8 dégâts par coup (16 par seconde). Ses coups passent par l'armure des monstres, peuvent être critiques et continuent pendant les compétences. Un cercle orangé la montre autour de lui |
+| Chevalier (Knight) | Tank (mêlée) | **Bastion** : +1 point d'armure à chaque niveau (`KNIGHT_GROWTH_ARMOR`, dans la limite de 50 %), et une **aura** qui frappe toutes les 0,5 s chaque ennemi qui la touche (`KNIGHT_AURA_TICK`). Elle grandit avec les **PV max** : rayon de 80 px + 0,5 px par PV (`KNIGHT_AURA_RADIUS`, `KNIGHT_AURA_RADIUS_PER_HEALTH`), 350 px au plus (`KNIGHT_AURA_RADIUS_MAX`) ; dégâts de 5 % des PV max par coup (`KNIGHT_AURA_DAMAGE_PER_HEALTH`). Au départ : 160 px, 8 dégâts par coup (16 par seconde). Ses coups passent par l'armure des monstres, peuvent être critiques et continuent pendant les compétences. Un cercle orangé la montre autour de lui. Elle **soigne** : 0,08 % des PV max par seconde pour chaque ennemi dedans, 10 ennemis comptés au plus (`KNIGHT_AURA_HEAL`, `KNIGHT_AURA_HEAL_ENEMIES`), soit 0,8 % des PV max par seconde au cœur d'une foule, même s'il n'a pas de régénération |
 
 Le personnage se choisit après l'écran titre (touche `1` à `4`) et après un game over (touche `C`).
 
@@ -187,6 +187,8 @@ Chaque coup, attaque de base ou compétence, a une chance d'être **critique** :
 
 Chaque héros joue ses compétences avec ses propres animations. L'épéiste et le chevalier alternent leurs deux attaques ; le chevalier court pendant la Charge. Les sorts de l'épéiste ont des **effets animés** du pack PVFX Foundry (CC0) : une tornade, une entaille de dégainé tirée le long de la ligne, et une danse de lames autour de son clone. Un ennemi étourdi porte des **étoiles** au-dessus de la tête. Le mage utilise son orbe, son geste de lancer et sa course (Dash). L'archère n'a qu'une animation de tir : elle la joue pour ses deux sorts, et court pendant le Dash.
 
+Depuis l'étape 40, **chaque compétence a son effet animé**, pris dans le même pack : un rayon arcanique (Arcane Ray), trois météores tombés l'un après l'autre sur la zone (Fire Rain), des cristaux de glace qui sortent du sol (Frost Nova), une flèche qui file le long de la ligne (Piercing Arrow), des flèches qui tombent sur la zone (Arrow Rain), des traînées de vitesse derrière le héros (Dash, Charge), une onde de rugissement (Taunt), un choc au sol puis une bulle qui entoure le chevalier tant que la barrière tient (Rampart), un coup d'estoc (Pommel Strike). Un effet joue jusqu'au bout, même quand la compétence a fini de toucher ; les effets au sol se posent sur les pieds du héros ou sur la hauteur de la zone visée. Les attaques ont aussi leur effet : l'orbe du mage devient un trait arcanique, et l'explosion d'Explosive Arrows une petite explosion de feu, montrée 0,5 s (`EXPLOSION_TIME`, affichage seulement).
+
 ## Compétences actives
 
 Coûtent du **mana** et ont un **temps de recharge**. 3 emplacements (`ABILITY_SLOTS`). L'attaque automatique est suspendue pendant leur durée, sauf pour la tornade et le clone de l'épéiste : le héros reprend ses attaques après les 0,3 s du lancer (`ABILITY_THROW_TIME`), pendant que son sort continue seul. Un seul sort à la fois : les autres attendent qu'il finisse.
@@ -199,12 +201,12 @@ Dans le HUD, les trois emplacements `A` `Z` `E` sont toujours affichés, à côt
 
 Cinq formes de zone :
 - **autour** du joueur, un cercle ;
-- **rayon** : une ligne de 40 px de large (`ABILITY_BEAM_WIDTH`) vers l'ennemi le plus proche, qui traverse tous les ennemis alignés ;
-- **ciblée** : un cercle posé sur l'ennemi le plus proche (dans les 700 px), qui ne suit pas le joueur ;
+- **rayon** : une ligne de 40 px de large (`ABILITY_BEAM_WIDTH`) qui traverse tous les ennemis alignés, tirée vers l'ennemi (dans les 700 px) qui en aligne le plus derrière lui ;
+- **ciblée** : un cercle posé sur l'ennemi (dans les 700 px) qui a le plus d'ennemis autour de lui, et qui ne suit pas le joueur ;
 - **projectile** : un cercle qui part du joueur et avance au sol, vers le côté de l'ennemi le plus proche ;
 - **clone** : un double spectral du joueur fonce vers l'ennemi le plus proche et s'arrête au premier ennemi à 30 px (`CLONE_REACH`), ou à sa cible ; il ne frappe, autour de lui, qu'une fois arrêté.
 
-Sans ennemi à portée, un sort visé part devant le joueur. Le joueur se tourne vers sa cible.
+Un rayon ou une zone vise donc là où il touche **le plus d'ennemis**, à égalité le plus proche : une chauve-souris isolée n'attire plus le sort loin d'un groupe. **Une flèche tenue** (gauche ou droite) au lancer limite la visée à ce côté. Sans ennemi à portée, un sort visé part devant le joueur. Le joueur se tourne vers sa cible.
 
 **Épéiste**, un samouraï (trois sorts, sans Dash) :
 
@@ -212,7 +214,7 @@ Sans ennemi à portée, un sort visé part devant le joueur. Le joueur se tourne
 |---|---|---|---|---|---|
 | Wind Slash | 30 | 6 s | Projectile, cercle de 70 px | 100 % toutes les 0,2 s | Une **tornade** part au sol à 450 px/s pendant 1,2 s (environ 540 px), frappe et repousse ce qu'elle traverse |
 | Phantom Dance | 40 | 9 s | Clone, cercle de 130 px | 60 % toutes les 0,15 s | Un **clone** fonce à 1 400 px/s sur l'ennemi le plus proche, puis enchaîne ses deux attaques jusqu'à la fin des 1,6 s, entouré de lames ; il s'efface ensuite |
-| Iaido | 30 | 7 s | Rayon de 450 px | 300 % | **Dégainé** : une entaille d'un trait vers l'ennemi le plus proche, et une ruée d'environ 300 px, invulnérable 0,3 s |
+| Iaido | 30 | 7 s | Rayon de 450 px | 300 % | **Dégainé** : une entaille d'un trait vers la ligne la plus chargée, et une ruée d'environ 300 px, invulnérable 0,3 s |
 
 Mesuré en jeu (40 dégâts) : la tornade touche à 40, le clone s'arrête au premier ennemi en 0,08 à 0,14 s puis frappe à 24, l'Iaido frappe à 120 et fait traverser le héros de 307 à 23 px.
 
@@ -223,28 +225,28 @@ Le Dash qu'avait l'épéiste (ruée d'environ 330 px, invulnérable, 80 % × 3 i
 | Compétence | Mana | Recharge | Zone | Dégâts | Effet |
 |---|---|---|---|---|---|
 | Charge | 20 | 5 s | Cercle de 120 px, autour | 100 % × 4 impacts | Ruée d'environ 350 px, invulnérable, qui repousse plus fort que le Dash |
-| Taunt | 30 | 12 s | Cercle de 420 px, autour | 30 % | **Attire** les ennemis touchés aux 4/5 du chemin vers lui (`TAUNT_PULL`) ; pendant 5 s, ils infligent **moitié moins** de dégâts, au contact comme par leurs tirs (`TAUNT_WEAKEN_TIME`, `TAUNT_WEAKEN_FACTOR`) |
-| Rampart | 30 | 14 s | Cercle de 150 px, autour | 50 % | Repousse un peu et lève une **barrière dorée** qui absorbe 30 % des PV max en dégâts, pendant 6 s au plus (`RAMPART_BARRIER`, `RAMPART_TIME`) |
+| Taunt | 30 | 12 s | Cercle de 420 px, autour | 30 % de la **robustesse** | Frappe selon la robustesse du chevalier, PV max / (1 − armure), au lieu de ses dégâts : 60 au départ (160 PV, 20 % d'armure). **Soigne** 1,5 % des PV max par ennemi attiré, 10 ennemis comptés au plus, soit 15 % (`TAUNT_HEAL`, `TAUNT_HEAL_ENEMIES`). **Attire** les ennemis touchés aux 4/5 du chemin vers lui (`TAUNT_PULL`) ; pendant 5 s, ils infligent **moitié moins** de dégâts, au contact comme par leurs tirs (`TAUNT_WEAKEN_TIME`, `TAUNT_WEAKEN_FACTOR`) |
+| Rampart | 30 | 14 s | Cercle de 150 px, autour | 50 % | Repousse un peu et lève une **barrière** (une bulle animée autour du chevalier) qui absorbe 30 % des PV max en dégâts, pendant 6 s au plus (`RAMPART_BARRIER`, `RAMPART_TIME`). Tant qu'elle tient, elle **renvoie les spores** des champignons, dorées : chacune blesse le premier ennemi rencontré pour 20 % de la robustesse (`RAMPART_REFLECT`), 40 au départ |
 | Pommel Strike | 25 | 7 s | Rayon de 260 px | 250 % | Coup de pommeau : **étourdit** 2 s les ennemis touchés (`POMMEL_STRIKE_STUN`) : ils ne bougent plus, n'attaquent plus et ne blessent plus au contact, teintés en jaune, des étoiles au-dessus de la tête. Durée × la part du recul qu'ils subissent : 0,8 s pour une élite, 0,2 s pour le boss |
 
-La Taunt attire les ennemis dans l'aura du chevalier. Vérifié en jeu : un ennemi à 261 px se trouve à 29 px 0,6 s plus tard ; ses coups sont réduits de moitié (5,2) ; la barrière absorbe un coup entier de 4,1 ; un ennemi étourdi reste figé à −205 px pendant 2 s.
+La Taunt attire les ennemis dans l'aura du chevalier. Vérifié en jeu : un ennemi à 261 px se trouve à 29 px 0,6 s plus tard ; ses coups sont réduits de moitié (5,2) ; la barrière absorbe un coup entier de 4,1 ; un ennemi étourdi reste figé à −205 px pendant 2 s. Étape 41 : une Taunt qui attire 3 ennemis les frappe pour 60 et rend 7,2 PV ; des spores renvoyées par Rampart touchent les champignons pour 40.
 
 **Mage** (Dash, plus trois sorts) :
 
 | Compétence | Mana | Recharge | Zone | Dégâts | Effet |
 |---|---|---|---|---|---|
 | Arcane Ray | 30 | 6 s | Rayon de 700 px | 120 % × 3 impacts | Traverse tous les ennemis alignés |
-| Fire Rain | 40 | 9 s | Cercle de 150 px, ciblé | 90 % × 5 impacts | Pluie de feu de 1,5 s sur le groupe le plus proche |
+| Fire Rain | 40 | 9 s | Cercle de 150 px, ciblé | 90 % × 5 impacts | Pluie de feu de 1,5 s sur le groupe le plus dense |
 | Frost Nova | 30 | 10 s | Cercle de 280 px, autour | 60 % | Repousse et **ralentit** 3 s : vitesse × 0,4 (`ENEMY_SLOW_FACTOR`), ennemi teinté en bleu |
 
-Avec Arcane Mastery, ces dégâts sont **triplés** : Arcane Ray 360 % × 3 impacts, Fire Rain 270 % × 5, Frost Nova 180 %, sur la base de 100 dégâts.
+Avec Arcane Mastery, ces dégâts sont **doublés** : Arcane Ray 240 % × 3 impacts, Fire Rain 180 % × 5, Frost Nova 120 %, sur la base de 100 dégâts, plus la Résonance.
 
 **Archère** (Dash, plus deux tirs) :
 
 | Compétence | Mana | Recharge | Zone | Dégâts | Effet |
 |---|---|---|---|---|---|
 | Piercing Arrow | 25 | 5 s | Rayon de 900 px | 300 % | Une flèche qui traverse tous les ennemis alignés et les repousse |
-| Arrow Rain | 40 | 9 s | Cercle de 170 px, ciblé | 80 % × 6 impacts | Pluie de flèches de 1,5 s sur le groupe le plus proche |
+| Arrow Rain | 40 | 9 s | Cercle de 170 px, ciblé | 80 % × 6 impacts | Pluie de flèches de 1,5 s sur le groupe le plus dense |
 
 Les compétences peuvent être critiques : avec les 200 % de l'archère, une Piercing Arrow critique fait 600 % (vérifié : 388 dégâts avec 65 d'attaque). Elles ne déclenchent pas Explosive Arrows, réservé aux flèches automatiques.
 
@@ -645,3 +647,5 @@ Rien de cette liste n'est dans le jeu.
 | 37 | Nouveau héros, le chevalier (tank) : passif Bastion, +1 % d'armure par niveau et une aura de dégâts qui grandit avec les PV max ; compétences de l'épéiste ; écran de choix à 4 cartes |
 | 38 | Compétences propres au chevalier : Charge, Taunt (attire et affaiblit), Rampart (barrière), Shield Bash (étourdit, renommé Pommel Strike à l'étape 39). Nouveau sprite de l'épéiste, Martial Hero (LuizMelo, CC0), dans le style des autres héros ; sa hitbox passe de 96 × 96 à 79 × 114 px |
 | 39 | Samouraï : l'épéiste remplace Dash, Whirlwind, Flurry et Shockwave par Wind Slash (tornade), Phantom Dance (clone) et Iaido (dégainé), avec des effets animés (PVFX Foundry, CC0) ; son attaque reprend pendant la tornade et le clone. Chevalier : Shield Bash devient Pommel Strike, nouvelles icônes (épée pour la Charge, garde pour le Pommel Strike), étoiles sur les étourdis. Les noms longs tiennent dans les cases du HUD |
+| 40 | Effets animés (PVFX Foundry, CC0) pour toutes les compétences du mage, de l'archère et du chevalier, l'orbe du mage, l'explosion d'Explosive Arrows et la barrière de Rampart. Un effet joue jusqu'à sa fin après la compétence. Aucun chiffre de jeu ne change |
+| 41 | Mage : Résonance (+0,5 % de dégâts par 100 mana dépensés, le sort qui franchit le palier est critique à chaque coup), sorts ×2 au lieu de ×3. Rayons et zones visent là où ils touchent le plus d'ennemis ; une flèche tenue choisit le côté. Chevalier : l'aura soigne par ennemi dedans, la Taunt frappe selon la robustesse et soigne par ennemi attiré, Rampart renvoie les spores. Simulation, survie médiane (robot bon / moyen / faible) : mage 663 / 622 / 573 s, archère 584 / 481 / 443 s, chevalier 467 / 509 / 191 s, samouraï 503 / 734 / 900 s |

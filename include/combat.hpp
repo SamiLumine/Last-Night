@@ -59,7 +59,7 @@ struct Combat {
 };
 
 // Hurts an enemy, with its feedback, gem and player passive. Returns true on a critical hit.
-bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage);
+bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage, bool critical = false); // critical: a sure critical hit
 
 // canAttack: false while an ability is being played
 void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const World& world, bool canAttack, float dt);

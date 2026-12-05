@@ -1,5 +1,6 @@
 #include "../include/combat.hpp"
 #include "../include/audio.hpp"
+#include "../include/vfx.hpp"
 #include <algorithm>
 #include <cmath>
 #include <iterator>
@@ -89,11 +90,12 @@ static void AddPopup(Combat& combat, const Enemy& enemy, float damage, bool kill
     slot->crit = slot->crit || crit;
 }
 
-bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage)
+bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage, bool critical)
 {
     const Stats stats = player.getStats();
-    bool crit = GetRandomValue(0, 999) < (int)(stats.critChance * 1000.0f);
+    bool crit = critical || GetRandomValue(0, 999) < (int)(stats.critChance * 1000.0f);
     if (crit) damage *= stats.critDamage;
+    if (player.getCharacter().passive == Passive::ARCANE_MASTERY) damage *= 1.0f + ARCANE_RESONANCE_DAMAGE * player.getResonance();
     damage *= (1.0f - enemy.armor) * (1.0f - enemy.reduction); // before the life steal: it heals what really lands
 
     player.OnHit(damage); // the whole damage counts, overkill included
@@ -179,9 +181,14 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
             combat.auraTimer += KNIGHT_AURA_TICK;
             const float radius = AuraRadius(stats);
             const float damage = AuraDamage(stats);
+            int inside = 0;
             for (Enemy& enemy : enemies.enemies) {
-                if (enemy.active && CheckCollisionCircles(center, radius, enemy.position, enemy.radius)) DamageEnemy(combat, player, enemy, damage);
+                if (!enemy.active || !CheckCollisionCircles(center, radius, enemy.position, enemy.radius)) continue;
+                inside++;
+                DamageEnemy(combat, player, enemy, damage);
             }
+            // The crowd it holds keeps the knight standing
+            player.HealShown(std::min(inside, KNIGHT_AURA_HEAL_ENEMIES) * KNIGHT_AURA_HEAL * stats.maxHealth * KNIGHT_AURA_TICK);
         }
     }
 
@@ -214,6 +221,17 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
             Passive passive = player.getCharacter().passive;
             if (crit && passive == Passive::EXPLOSIVE_ARROWS) ExplodeArrow(combat, enemies, player, enemy);
             if (passive == Passive::ARCANE_MASTERY) player.RestoreMana(ARCANE_MASTERY_MANA);
+        }
+    }
+
+    // Rampart: spores sent back by the barrier hurt the first enemy they meet
+    for (EnemyShot& shot : enemies.shots) {
+        if (!shot.active || !shot.reflected) continue;
+        for (Enemy& enemy : enemies.enemies) {
+            if (!enemy.active || !CheckCollisionCircles(shot.position, ENEMY_SHOT_RADIUS, enemy.position, enemy.radius)) continue;
+            DamageEnemy(combat, player, enemy, EffectiveHealth(stats) * RAMPART_REFLECT);
+            shot.active = false;
+            break;
         }
     }
 
@@ -293,17 +311,20 @@ void CombatDraw(const Combat& combat, Texture2D arrow)
             DrawTexturePro(arrow, src, dest, { dest.width, dest.height / 2.0f }, angle, WHITE);
             continue;
         }
-        DrawCircleV(projectile.position, PROJECTILE_RADIUS, VIOLET);
-        DrawCircleV(projectile.position, PROJECTILE_RADIUS * 0.5f, WHITE);
+        // The wizard's orb: an arcane bolt, its head on the point that hits
+        const float ORB_VFX_SCALE = 1.6f;
+        Vector2 direction = Vector2Normalize(projectile.velocity);
+        Vector2 body = Vector2Subtract(projectile.position, Vector2Scale(direction, VfxSize(Vfx::ARCANE_BOLT).x * ORB_VFX_SCALE * 0.35f));
+        VfxDraw(Vfx::ARCANE_BOLT, body, PROJECTILE_LIFETIME - projectile.life, ORB_VFX_SCALE, atan2f(direction.y, direction.x) * RAD2DEG, false, WHITE, true);
     }
 
     for (const Burst& burst : combat.bursts) {
         if (!burst.active) continue;
 
+        // The whole explosion plays within its time, about as wide as the blast
         float progress = burst.age / EXPLOSION_TIME;
-        float radius = EXPLOSIVE_ARROW_RADIUS * (0.4f + 0.6f * progress);
-        DrawCircleV(burst.position, radius, Fade(ORANGE, 0.35f * (1.0f - progress)));
-        DrawRing(burst.position, radius - 5.0f, radius, 0.0f, 360.0f, 32, Fade(WHITE, 1.0f - progress));
+        float scale = 2.0f * EXPLOSIVE_ARROW_RADIUS / VfxSize(Vfx::EXPLOSION).x;
+        VfxDraw(Vfx::EXPLOSION, burst.position, progress * VfxLength(Vfx::EXPLOSION), scale, 0.0f, false, WHITE, false);
     }
     for (const Popup& popup : combat.popups) {
         if (!popup.active) continue;
