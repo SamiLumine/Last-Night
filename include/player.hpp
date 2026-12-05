@@ -87,6 +87,8 @@ public:
     // After death: plays the death animation and lets the body fall, nothing else
     void AnimateDeath(const World& world, float dt);
     void Draw() override;
+    // The hero's sprite elsewhere, its hitbox centered on center: Phantom Dance's clone
+    void DrawGhost(Vector2 center, PlayerAnimState anim, float time, bool left, Color tint) const;
 
 private:
     void UpdateState();

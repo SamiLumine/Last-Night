@@ -71,6 +71,8 @@ The summoner (`assets/sprite-sheets/evil-wizard.png`) is [Evil Wizard](https://l
 
 The wizard (`assets/sprite-sheets/wizard.png`) is [Wizard Pack](https://luizmelo.itch.io/wizard-pack) by LuizMelo, licensed CC0. Its eight animation strips were assembled into one sheet.
 
+The ability effects (`assets/vfx/`: `tornado.png`, `quickdraw-slash.png`, `sword-combo.png`, `stun-stars.png`) come from [PVFX Foundry](https://nerijs.itch.io/pvfx-foundry) by Pixel VFX Studio (nerijs), licensed CC0. They are the pack's `lit/grid` sprite sheets, unchanged. The author marks the pack as AI assisted.
+
 The knight (`assets/sprite-sheets/knight.png`) is [Hero Knight](https://luizmelo.itch.io/hero-knight) by LuizMelo, licensed CC0. Its eight animation strips were assembled into one sheet: idle, run, jump, fall, attack 1, attack 2, hit and death.
 
 The archer and her arrow (`assets/sprite-sheets/archer.png`, `arrow.png`) are [Huntress 2](https://luizmelo.itch.io/huntress-2) by LuizMelo, licensed CC0. Its seven animation strips were assembled into one sheet: idle, run, jump, fall, attack, hit and death.

@@ -267,13 +267,22 @@ constexpr float ENEMY_SLOW_FACTOR   = 0.4f;  // speed multiplier of a slowed ene
 constexpr int   ABILITY_LEVELS      = 10;   // an ability choice every this many levels
 constexpr float ABILITY_LEVEL_BONUS = 0.4f; // damage added by each ability level, as a ratio
 
+// Abilities that leave the hero: Wind Slash's tornado, Phantom Dance's clone
+constexpr float ABILITY_THROW_TIME      = 0.3f;  // seconds the hero plays the throw, then attacks again
+constexpr float ABILITY_FADE_TIME       = 0.25f; // seconds a lasting effect takes to fade out
+constexpr float ABILITY_VFX_SCALE       = 1.6f;  // drawing size of the effects
+constexpr float ABILITY_PROJECTILE_LIFT = 30.0f; // pixels the tornado is drawn above the hero's center, to stand on the ground
+constexpr float CLONE_REACH             = 30.0f; // pixels: the clone stops at the first enemy this close
+constexpr float GHOST_FRAME_TIME        = 0.07f; // seconds per frame of the clone
+constexpr float CLONE_STRIKE_TIME       = 0.42f; // seconds per attack of the dancing clone
+
 // Knight abilities
 constexpr float TAUNT_PULL          = 0.8f;  // share of the distance to the knight the enemies hit are pulled
 constexpr float TAUNT_WEAKEN_TIME   = 5.0f;  // seconds the enemies hit deal less damage...
 constexpr float TAUNT_WEAKEN_FACTOR = 0.5f;  // ...this share of it
 constexpr float RAMPART_BARRIER     = 0.3f;  // damage absorbed, as a share of the max health
 constexpr float RAMPART_TIME        = 6.0f;  // seconds before the unspent barrier fades
-constexpr float SHIELD_BASH_STUN    = 2.0f;  // seconds frozen, times the share of the knockback the enemy takes
+constexpr float POMMEL_STRIKE_STUN  = 2.0f;  // seconds frozen, times the share of the knockback the enemy takes
 static_assert(TAUNT_PULL < 1.0f && TAUNT_WEAKEN_FACTOR < 1.0f, "a taunt pulls short of the knight and weakens");
 
 // Damage numbers
