@@ -14,7 +14,8 @@ enum class AbilityShape {
     PROJECTILE, // a circle that leaves the player and travels along the ground toward the nearest enemy
     CLONE,  // a ghost of the player rushes to the nearest enemy, then hits around itself where it stops
     SELF,   // hits nothing: a buff of the hero
-    CHAIN   // an arrow that leaps to the nearest foe not hit yet, one per tick, radius the longest leap
+    CHAIN,  // an arrow that leaps to the nearest foe not hit yet, one per tick, radius the longest leap
+    BLADES  // two blades hovering at the hero's sides, each hits a circle around itself
 };
 
 // What a hit does besides damage, knockback and slow
@@ -69,10 +70,10 @@ static constexpr Ability ABILITIES[] = {
     { "Frost Nova",  "Pushes back and slows all around",  WIZARD,             AbilityShape::AROUND, PlayerAnimState::LANDING, Color{ 140, 200, 255, 255 }, 30.0f, 10.0f, 0.40f, 1.00f, 280.0f, 0.6f, 900.0f,  3.0f, 0.0f,    false, NONE, Vfx::FROST_NOVA },
     { "Gravity Arrow", "A field that pulls foes in",        ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK2, Color{ 180, 110, 255, 255 }, 25.0f, 10.0f, 2.50f, 0.25f, 170.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::PULL, Vfx::GRAVITY_WELL },
     { "Arrow Rain",  "Arrows over the thickest crowd",    ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK3, Color{ 235, 200, 120, 255 }, 32.0f, 9.0f,  1.50f, 0.25f, 170.0f, 0.8f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::SHRED, Vfx::ARROW },
-    { "Charge",      "Rush forward, sword first",         KNIGHT,             AbilityShape::AROUND, PlayerAnimState::DASH,    Color{ 210, 170, 100, 255 }, 20.0f, 5.0f,  0.35f, 0.10f, 120.0f, 1.0f, 600.0f,  0.0f, 1000.0f, true,  NONE, Vfx::SPEED_LINES },
+    { "Blade Dance", "Two blades strike at his sides",    KNIGHT,             AbilityShape::BLADES, PlayerAnimState::ATTACK2, Color{ 200, 215, 255, 255 }, 30.0f, 12.0f, 4.00f, 0.40f, 75.0f,  0.12f, 150.0f, 0.0f, 0.0f,    false, NONE, Vfx::BLADE_DANCE },
     { "Taunt",       "Pulls, weakens, heals; thorns",     KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK2, Color{ 230, 70, 60, 255 },   30.0f, 12.0f, 0.40f, 1.00f, 420.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TAUNT, Vfx::ROAR },
     { "Rampart",     "A barrier that absorbs damage",     KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK3, Color{ 255, 210, 90, 255 },  30.0f, 14.0f, 0.30f, 1.00f, 150.0f, 0.5f, 500.0f,  0.0f, 0.0f,    false, AbilityEffect::BARRIER, Vfx::GROUND_SLAM },
-    { "Retribution", "Each hit taken adds damage",        KNIGHT,             AbilityShape::SELF,   PlayerAnimState::ATTACK1, Color{ 230, 60, 40, 255 },   25.0f, 14.0f, 0.30f, 1.00f, 90.0f,  0.0f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::RETRIBUTION, NO_VFX },
+    { "Retribution", "Each hit taken adds damage",        KNIGHT,             AbilityShape::SELF,   PlayerAnimState::ATTACK1, Color{ 230, 60, 40, 255 },   25.0f, 14.0f, 0.30f, 1.00f, 90.0f,  0.0f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::RETRIBUTION, Vfx::BLOOD_NOVA },
     { "Time Stop",   "Freezes foes and shots around",     WIZARD,             AbilityShape::AROUND, PlayerAnimState::ATTACK1, Color{ 245, 215, 120, 255 }, 35.0f, 14.0f, 0.40f, 1.00f, 320.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TIME_STOP, Vfx::TIME_STOP },
     { "Eagle Eye",   "Shoots faster, crits harder",       ARCHER,             AbilityShape::SELF,   PlayerAnimState::ATTACK1, Color{ 255, 200, 80, 255 },  25.0f, 14.0f, 0.30f, 1.00f, 90.0f,  0.0f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::FOCUS, NO_VFX },
     { "Storm Arrow", "Leaps from foe to foe",             ARCHER,             AbilityShape::CHAIN,  PlayerAnimState::ATTACK2, Color{ 150, 210, 255, 255 }, 25.0f, 7.0f,  1.00f, 0.08f, 300.0f, 1.0f, 0.0f,    0.0f, 0.0f,    false, NONE, Vfx::LIGHTNING_IMPACT },
@@ -82,9 +83,12 @@ static const int ARCANE_RAY = 4;
 static_assert(ABILITIES[ARCANE_RAY].heroes == WIZARD && ABILITIES[ARCANE_RAY].shape == AbilityShape::BEAM, "ARCANE_RAY must point to the wizard's ray");
 // In the order of ABILITIES. RPG Ability Icons Collection by frosty_rabbid, CC0, 24x24 pixels
 static const char* ICON_PATHS[] = { "dash", "wind-slash", "phantom-dance", "iaido", "arcane-ray", "fire-rain", "frost-nova",
-                                    "gravity-arrow", "arrow-rain", "charge", "taunt", "rampart", "retribution", "time-stop", "eagle-eye", "storm-arrow" };
+                                    "gravity-arrow", "arrow-rain", "blade-dance", "taunt", "rampart", "retribution", "time-stop", "eagle-eye", "storm-arrow" };
 static_assert(std::size(ICON_PATHS) == std::size(ABILITIES), "one icon per ability");
 static Texture2D abilityIcons[ABILITY_COUNT] = {}; // empty until AbilityIconsLoad, as in the simulator
+// Blade Dance's sword: Idylwild's Arsenal, CC0, 32x32 pixels, tip to the top right
+static Texture2D swordTexture = {};
+static const Vector2 SWORD_GUARD = { 10.5f, 20.5f }; // its guard, in its pixels
 
 static constexpr int CountAbilities(unsigned hero)
 {
@@ -102,11 +106,13 @@ static const char* SLOT_LABELS[ABILITY_SLOTS] = { "A", "Z", "E" };
 void AbilityIconsLoad()
 {
     for (int i = 0; i < ABILITY_COUNT; i++) abilityIcons[i] = LoadIcon(ICON_PATHS[i]);
+    swordTexture = LoadTexture("assets/sprite-sheets/sword.png");
 }
 
 void AbilityIconsUnload()
 {
     for (Texture2D& icon : abilityIcons) UnloadTexture(icon);
+    UnloadTexture(swordTexture);
 }
 
 // scale: whole pixels per icon pixel, to keep the pixel art sharp. Greyed out when it cannot be cast
@@ -177,6 +183,8 @@ static bool InArea(const AbilityCast& cast, const Ability& ability, Vector2 play
         case AbilityShape::CLONE:  return CheckCollisionCircles(cast.effect, ability.radius, position, radius);
         case AbilityShape::SELF:
         case AbilityShape::CHAIN:  return false; // one foe at a time, picked by NextLink
+        case AbilityShape::BLADES: return CheckCollisionCircles({ playerCenter.x - BLADE_OFFSET, playerCenter.y }, ability.radius, position, radius)
+                                       || CheckCollisionCircles({ playerCenter.x + BLADE_OFFSET, playerCenter.y }, ability.radius, position, radius);
         case AbilityShape::AROUND: break;
     }
     return CheckCollisionCircles(playerCenter, ability.radius, position, radius);
@@ -185,7 +193,7 @@ static bool InArea(const AbilityCast& cast, const Ability& ability, Vector2 play
 static const Color CLONE_TINT = { 190, 210, 255, 255 };
 
 // A tornado, a clone or a gravity field goes on alone: the hero only throws it
-static bool Leaves(const Ability& ability) { return ability.shape == AbilityShape::PROJECTILE || ability.shape == AbilityShape::CLONE || ability.shape == AbilityShape::CHAIN || ability.effect == AbilityEffect::PULL; }
+static bool Leaves(const Ability& ability) { return ability.shape == AbilityShape::PROJECTILE || ability.shape == AbilityShape::CLONE || ability.shape == AbilityShape::CHAIN || ability.shape == AbilityShape::BLADES || ability.effect == AbilityEffect::PULL; }
 
 bool AbilityHoldsAttack(const Abilities& abilities)
 {
@@ -283,7 +291,7 @@ static void UpdateCast(AbilityCast& cast, Combat& combat, EnemyPool& enemies, Pl
         Vector2 playerCenter = Center(player);
         Vector2 center = ability.shape == AbilityShape::TARGET ? cast.target : Leaves(ability) ? cast.effect : playerCenter; // pushed away from it
         const Stats stats = player.getStats();
-        float base = ability.effect == AbilityEffect::TAUNT ? EffectiveHealth(stats) : stats.attackDamage; // the taunt hits as hard as the knight holds
+        float base = ability.effect == AbilityEffect::TAUNT || ability.shape == AbilityShape::BLADES ? EffectiveHealth(stats) : stats.attackDamage; // they hit as hard as the knight holds
         float damage = base * ability.damage * (1.0f + ABILITY_LEVEL_BONUS * (cast.castingLevel - 1));
         if (player.getCharacter().passive == Passive::ARCANE_MASTERY) damage *= ARCANE_MASTERY_SPELLS;
         int pulled = 0, hit = 0;
@@ -353,11 +361,44 @@ static const float GRAVITY_WELL_VISIBLE  = 78.0f;  // pixels: the vortex's arms 
 static const float GRAVITY_OPEN_TIME     = 0.25f; // seconds the vortex takes to open after the arrow lands
 static const float FOCUS_AURA_SCALE      = 2.5f;
 static const float RAGE_AURA_SCALE       = 2.2f;
+static const float BLADE_SLASH_SCALE     = 1.2f;
+static const float SWORD_SCALE           = 2.0f; // screen pixels per pixel of the sword sprite
 static const float RAGE_AURA_GROWTH      = 0.12f; // per hit taken
 static const Color RAGE_AURA_TINT        = { 255, 110, 90, 255 };
-static const int   THORN_SPIKES          = 14;
-static const float THORN_LENGTH          = 22.0f;
-static const Color THORN_COLOR           = { 200, 210, 225, 230 };
+static const Color RAGE_PIP              = { 255, 70, 50, 255 };
+static const float RAGE_PIP_STEP         = 15.0f; // pixels between two marks of Retribution above the knight
+static const int   THORN_SPIKES          = 18;    // around the knight, feet left bare
+static const float THORN_LENGTH          = 26.0f; // pixels, every other spike shorter
+static const float THORN_WIDTH           = 9.0f;  // half the base
+static const float THORN_GROW_TIME       = 0.2f;  // seconds to come out, and to go back in at the end
+static const Color THORN_LIGHT           = { 205, 212, 225, 255 }; // the lit face of a spike
+static const Color THORN_DARK            = { 70, 76, 92, 255 };
+static const Color THORN_SHELL           = { 40, 44, 58, 255 };
+
+// The Taunt's thorns: a shell of steel spikes around the knight's body. They spring out, breathe while they last, then sink back.
+static void DrawThornShell(const Player& player, float time)
+{
+    const Rectangle box = player.getHitbox();
+    const Vector2 center = Center(player);
+    const float left = player.getThorns(), elapsed = THORNS_TIME - left;
+    const float out = std::min({ 1.0f, elapsed / THORN_GROW_TIME, left / THORN_GROW_TIME });
+    const float grow = (1.0f - (1.0f - out) * (1.0f - out)) * (1.0f + 0.06f * sinf(time * 6.0f)); // eased out, then breathing
+    const float rx = box.width * 0.75f, ry = box.height * 0.6f;
+
+    DrawEllipse((int)center.x, (int)center.y, rx, ry, Fade(THORN_SHELL, 0.35f * out));
+    DrawEllipseLines((int)center.x, (int)center.y, rx, ry, Fade(THORN_LIGHT, 0.5f * out));
+    for (int i = 0; i < THORN_SPIKES; i++) {
+        float angle = i * 2.0f * PI / THORN_SPIKES;
+        if (fabsf(angle - PI / 2.0f) < 0.5f) continue; // none into the ground
+        Vector2 base = { center.x + cosf(angle) * rx, center.y + sinf(angle) * ry };
+        Vector2 normal = Vector2Normalize({ cosf(angle) / rx, sinf(angle) / ry });
+        Vector2 side = { -normal.y * THORN_WIDTH, normal.x * THORN_WIDTH };
+        Vector2 tip = Vector2Add(base, Vector2Scale(normal, THORN_LENGTH * (i % 2 == 0 ? 1.0f : 0.7f) * grow));
+        // Two faces, lit and dark, each counter-clockwise on screen or raylib does not fill it
+        DrawTriangle(tip, Vector2Subtract(base, side), base, Fade(THORN_LIGHT, out));
+        DrawTriangle(tip, base, Vector2Add(base, side), Fade(THORN_DARK, out));
+    }
+}
 
 void AbilitiesDrawBehind(const Abilities& abilities, const Player& player)
 {
@@ -371,15 +412,23 @@ void AbilitiesDrawBehind(const Abilities& abilities, const Player& player)
         float scale = RAGE_AURA_SCALE + RAGE_AURA_GROWTH * player.getRetribution();
         Vector2 feet = { center.x, box.y + box.height - VfxGround(Vfx::RAGE_AURA) * scale };
         VfxDraw(Vfx::RAGE_AURA, feet, abilities.time, scale, 0.0f, false, RAGE_AURA_TINT, true);
-    }
-    if (player.hasThorns()) { // the Taunt's thorns: steel spikes turning around the knight
-        const float radius = std::max(box.width, box.height) * 0.6f;
-        for (int i = 0; i < THORN_SPIKES; i++) {
-            float angle = i * 2.0f * PI / THORN_SPIKES + abilities.time * 0.6f;
-            auto at = [&](float a, float r) { return Vector2{ center.x + cosf(a) * r, center.y + sinf(a) * r }; };
-            DrawTriangle(at(angle, radius + THORN_LENGTH), at(angle - 0.12f, radius), at(angle + 0.12f, radius), THORN_COLOR); // counter-clockwise on screen
+        // One mark per hit taken above his head, up to the cap
+        const float x0 = center.x - RAGE_PIP_STEP * (RETRIBUTION_MAX - 1) / 2.0f;
+        for (int i = 0; i < RETRIBUTION_MAX; i++) {
+            Vector2 at = { x0 + i * RAGE_PIP_STEP, box.y - 20.0f };
+            DrawPoly(at, 4, 7.0f, 0.0f, i < player.getRetribution() ? RAGE_PIP : Fade(BLACK, 0.6f));
+            DrawPolyLinesEx(at, 4, 7.0f, 0.0f, 2.0f, i < player.getRetribution() ? WHITE : Fade(RAGE_PIP, 0.8f));
         }
     }
+    if (player.hasThorns()) DrawThornShell(player, abilities.time);
+}
+
+// Blade Dance's sword, turned around its guard to point along angle (radians)
+static void DrawSword(Vector2 guard, float angle, float alpha)
+{
+    const float size = (float)swordTexture.width * SWORD_SCALE;
+    DrawTexturePro(swordTexture, { 0.0f, 0.0f, (float)swordTexture.width, (float)swordTexture.height }, { guard.x, guard.y, size, size },
+                   Vector2Scale(SWORD_GUARD, SWORD_SCALE), angle * RAD2DEG + 45.0f, Fade(WHITE, alpha)); // + 45: the sprite points at -45 degrees
 }
 
 // A jagged bolt between two points. The seed picks its shape: changing it each frame makes it flicker.
@@ -512,6 +561,17 @@ static void DrawCast(const AbilityCast& cast, const Player& player)
                 }
             }
             break;
+        case AbilityShape::BLADES: // a sword at each side, swinging outward at every hit
+            if (!casting) break;
+            for (int side = -1; side <= 1; side += 2) {
+                Vector2 hilt = { center.x + side * BLADE_OFFSET, center.y - 10.0f + 6.0f * sinf(t * 4.0f + side) }; // hovering
+                float swing = sinf(fmodf(t, ability.tickInterval) / ability.tickInterval * PI); // out and back, once per hit
+                float angle = (-90.0f + side * (25.0f + 120.0f * swing)) * DEG2RAD; // tip up at rest, down outward at the strike
+                float alpha = std::min(1.0f, t / 0.15f) * fade;
+                VfxDraw(ability.vfx, { hilt.x + side * 30.0f, hilt.y }, t * VfxLength(ability.vfx) / ability.tickInterval, BLADE_SLASH_SCALE, 0.0f, side < 0, Fade(WHITE, alpha), true);
+                DrawSword(hilt, angle, alpha);
+            }
+            break;
         case AbilityShape::AROUND: {
             if (ability.speed > 0.0f) { // a dash: lines streaming behind the hero while it lasts
                 if (t >= ability.duration) break;
@@ -526,7 +586,9 @@ static void DrawCast(const AbilityCast& cast, const Player& player)
             VfxDraw(ability.vfx, at, t, scale, 0.0f, false, WHITE, false);
             break;
         }
-        case AbilityShape::SELF:  // drawn without an effect
+        case AbilityShape::SELF: // a burst on the hero when cast
+            VfxDraw(ability.vfx, center, t, ABILITY_VFX_SCALE, 0.0f, false, WHITE, false);
+            break;
         case AbilityShape::CHAIN: break; // drawn above
     }
 }
@@ -557,8 +619,49 @@ static void DrawPadlock(Vector2 center)
     DrawCircleV({ center.x, center.y + 2.0f }, 3.0f, BLACK);
 }
 
-void AbilitiesDrawHud(const Abilities& abilities, const Stats& stats)
+// Still going: the cast itself, or what it left on the hero (Eagle Eye, Retribution, the Taunt's thorns, Rampart's barrier)
+static bool SlotActive(const Abilities& abilities, int i, const Player& player)
 {
+    const AbilitySlot& slot = abilities.slots[i];
+    if (slot.ability == NO_ABILITY) return false;
+    if (abilities.casts[i].casting != NO_ABILITY) return true;
+    switch (ABILITIES[slot.ability].effect) {
+        case AbilityEffect::FOCUS:       return player.isFocused();
+        case AbilityEffect::RETRIBUTION: return player.isRetributing();
+        case AbilityEffect::TAUNT:       return player.hasThorns();
+        case AbilityEffect::BARRIER:     return player.hasBarrier();
+        default:                         return false;
+    }
+}
+
+// A point at distance d along the border of a square, clockwise from its top left corner
+static Vector2 AlongBorder(Rectangle box, float d)
+{
+    const float size = box.width;
+    d = fmodf(d, 4.0f * size);
+    if (d < size) return { box.x + d, box.y };
+    if (d < 2.0f * size) return { box.x + size, box.y + d - size };
+    if (d < 3.0f * size) return { box.x + 3.0f * size - d, box.y + size };
+    return { box.x, box.y + 4.0f * size - d };
+}
+
+// A golden glow that pulses around the slot, and two sparks running along its border
+static void DrawActiveGlow(Rectangle box, float time)
+{
+    const float pulse = 0.6f + 0.4f * sinf(time * 8.0f);
+    for (int k = 1; k <= 3; k++)
+        DrawRectangleLinesEx({ box.x - 2.0f * k, box.y - 2.0f * k, box.width + 4.0f * k, box.height + 4.0f * k }, 2.0f, Fade(GOLD, (0.6f - 0.15f * k) * pulse));
+    DrawRectangleLinesEx(box, 2.0f, GOLD);
+    for (int s = 0; s < 2; s++) {
+        Vector2 spark = AlongBorder(box, time * 1.5f * 4.0f * box.width + s * 2.0f * box.width);
+        DrawCircleV(spark, 7.0f, Fade(GOLD, 0.45f));
+        DrawCircleV(spark, 3.5f, WHITE);
+    }
+}
+
+void AbilitiesDrawHud(const Abilities& abilities, const Player& player)
+{
+    const Stats stats = player.getStats();
     const float size = 64.0f;
     const float gap = 10.0f;
     const float width = ABILITY_SLOTS * size + (ABILITY_SLOTS - 1) * gap;
@@ -597,6 +700,7 @@ void AbilitiesDrawHud(const Abilities& abilities, const Stats& stats)
         }
 
         DrawRectangleLinesEx(box, 2.0f, WHITE);
+        if (SlotActive(abilities, i, player)) DrawActiveGlow(box, abilities.time);
         DrawShadowedText(SLOT_LABELS[i], (int)box.x + 6, (int)box.y + 2, 20, GOLD);
     }
 }

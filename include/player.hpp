@@ -113,6 +113,7 @@ public:
     inline float RetributionBonus() const { return retributionTimer > 0.0f ? 1.0f + RETRIBUTION_PER_HIT * retribution : 1.0f; } // all his damage
     inline void StartThorns(float time) { thornsTimer = time; }
     inline bool hasThorns() const { return thornsTimer > 0.0f; }
+    inline float getThorns() const { return thornsTimer; } // seconds left
     inline void RefundCooldowns(float seconds) { cooldownRefund += seconds; }
     inline float TakeCooldownRefund() { float refund = cooldownRefund; cooldownRefund = 0.0f; return refund; }
     // Share of the enemy armor ignored: the archer's Explosive Arrows, grows with the level

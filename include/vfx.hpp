@@ -25,6 +25,7 @@ enum class Vfx {
     GRAVITY_WELL,  // Gravity Arrow's field, a vortex, loops
     POWER_AURA,    // Eagle Eye, golden flames at the archer's feet, loops
     LIGHTNING_IMPACT, // Storm Arrow, a spark on each foe it leaps to
+    BLOOD_NOVA,    // Retribution, a red burst when cast
     COUNT
 };
 

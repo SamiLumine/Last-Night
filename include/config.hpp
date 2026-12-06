@@ -320,6 +320,7 @@ constexpr float TAUNT_WEAKEN_FACTOR = 0.5f;  // ...this share of it
 constexpr float RAMPART_BARRIER     = 0.3f;  // damage absorbed, as a share of the max health
 constexpr float RAMPART_TIME        = 6.0f;  // seconds before the unspent barrier fades
 constexpr float TIME_STOP_STUN      = 2.5f;  // seconds Time Stop freezes, times the share of the knockback the enemy takes
+constexpr float BLADE_OFFSET        = 75.0f; // Blade Dance: pixels from the knight's center to each of his two blades
 constexpr float RETRIBUTION_TIME    = 6.0f;  // seconds of Retribution, longer with each level as Eagle Eye
 constexpr float RETRIBUTION_PER_HIT = 0.1f;  // damage added by each hit taken meanwhile, spells and aura included...
 constexpr int   RETRIBUTION_MAX     = 10;    // ...this many hits at most: +100%

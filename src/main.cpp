@@ -428,7 +428,7 @@ int main()
                 DrawXpBar(hud, player);
                 DrawPassive(player.getCharacter(), player.getPassiveStacks());
                 DrawTakenUpgrades(run);
-                AbilitiesDrawHud(abilities, player.getStats());
+                AbilitiesDrawHud(abilities, player);
                 DrawSprintHud(player, sprintIcon);
                 DrawBossHud(enemies);
                 DrawTextCentered(clock, 20, 40, WHITE);
