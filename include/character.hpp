@@ -106,4 +106,4 @@ void DrawPassive(const Character& character, int stacks); // stacks: Resonance o
 void DrawStatsPanel(const Character& character, const Stats& stats);
 
 // Character choice at launch. textures: one per character, in the order of CHARACTERS.
-void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float best[CHARACTER_COUNT]); // best: seconds, 0 = none
+void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float best[CHARACTER_COUNT], float time); // best: seconds, 0 = none; time: since it opened

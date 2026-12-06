@@ -37,7 +37,7 @@ void Player::Reset(const Character& c, Texture2D tex, Vector2 pos) {
     barrier = 0.0f;
     barrierTimer = 0.0f;
     shownHeal = 0.0f;
-    manaSpent = 0.0f;
+    tally = {};
     healAge = HEAL_NUMBER_TIME;
     state = PlayerState::IDLE;
     SetAnimState(PlayerAnimState::IDLE);
@@ -51,47 +51,57 @@ void Player::TakeDamage(float amount) {
 
     if (shields > 0 && shieldTimer <= 0.0f) { // the shield takes the whole hit
         shieldTimer = SHIELD_COOLDOWN / shields;
+        tally.avoided++;
         PlaySfx(Sfx::EXPLOSION);
         return;
     }
 
     Stats s = getStats();
-    if (GetRandomValue(0, 999) < (int)(s.dodge * 1000.0f)) return;
+    if (GetRandomValue(0, 999) < (int)(s.dodge * 1000.0f)) { tally.avoided++; return; }
 
     float damage = amount * (1.0f - s.armor);
     float absorbed = std::min(barrier, damage);
     barrier -= absorbed;
+    tally.absorbed += absorbed;
+    tally.taken += std::min(s.currentHealth, damage - absorbed);
     s.currentHealth = std::max(0.0f, s.currentHealth - (damage - absorbed));
     setStats(s);
     if (isAlive()) hitTimer = PLAYER_HIT_TIME;
     PlaySfx(isAlive() ? Sfx::PLAYER_HIT : Sfx::PLAYER_DEATH);
 }
 
-float Player::Heal(float amount) {
+float Player::Heal(float amount, HealSource source) {
     Stats s = getStats();
     float before = s.currentHealth;
     s.currentHealth = std::min(s.maxHealth, s.currentHealth + amount);
     setStats(s);
+    tally.healed[(int)source] += s.currentHealth - before;
     return s.currentHealth - before;
 }
 
-void Player::HealShown(float amount) {
+void Player::HealShown(float amount, HealSource source) {
     if (!isAlive()) return; // a hit taken in the same frame can be lethal
     if (healAge >= HEAL_NUMBER_TIME) shownHeal = 0.0f;
-    shownHeal += Heal(amount);
+    shownHeal += Heal(amount, source);
     if (shownHeal > 0.0f) healAge = 0.0f; // at full health nothing shows
 }
 
 void Player::OnHit(float dealt) {
     switch (character.passive) {
         case Passive::LIFE_STEAL:
-            HealShown(dealt * LIFE_STEAL);
+            HealShown(dealt * LIFE_STEAL, HealSource::LIFE_STEAL);
             break;
         case Passive::EXPLOSIVE_ARROWS:
         case Passive::ARCANE_MASTERY:
         case Passive::BASTION:
             break; // handled by the projectiles, the abilities and the combat update
     }
+}
+
+void Player::CountHit(float damage, float landed, bool kill) {
+    tally.dealt += landed;
+    tally.biggestHit = std::max(tally.biggestHit, damage);
+    tally.kills += kill;
 }
 
 void Player::PlayAction(PlayerAnimState anim, bool left, float duration) {
@@ -124,7 +134,7 @@ void Player::SpendMana(float amount) {
     Stats s = getStats();
     s.currentMana = std::max(0.0f, s.currentMana - amount);
     setStats(s);
-    manaSpent += amount;
+    tally.manaSpent += amount;
 }
 
 int Player::XpForNextLevel() const {
@@ -141,6 +151,7 @@ void Player::LevelUp(Stats upgraded) {
     upgraded.armor = std::min(ARMOR_MAX, upgraded.armor + growth.armor);
     upgraded.attackDamage += growth.attackDamage;
     upgraded.critChance = std::min(CRIT_CHANCE_MAX, upgraded.critChance + growth.critChance);
+    tally.healed[(int)HealSource::LEVEL] += std::max(0.0f, upgraded.currentHealth - getStats().currentHealth); // growth and Vitality
     setStats(upgraded);
 }
 
@@ -161,7 +172,7 @@ void Player::Update(const World& world, float dt) {
         sprintCooldown = SprintCooldownTotal();
     }
 
-    if (character.canRegen) Heal(getStats().regen * dt);
+    if (character.canRegen && isAlive()) Heal(getStats().regen * dt, HealSource::REGEN); // a dead hero stays dead
 
     Stats s = getStats();
     s.currentMana = std::min(s.maxMana, s.currentMana + s.manaRegen * dt);
@@ -233,12 +244,13 @@ void Player::Draw() {
         DrawRing(middle, radius - 3.0f, radius, 0.0f, 360.0f, 48, Fade(SKYBLUE, 0.7f));
     }
 
-    if (barrier > 0.0f && isAlive()) { // Rampart: a bubble around the knight, fading as it wears out
+    if (barrier > 0.0f && isAlive()) { // Rampart's bubble or the Arcane Ward's dome, fading as it wears out
         Rectangle box = getHitbox();
-        Vector2 middle = { box.x + box.width / 2.0f, box.y + box.height / 2.0f };
-        float alpha = std::min(1.0f, barrier / (RAMPART_BARRIER * getStats().maxHealth));
-        float scale = box.height * 1.4f / VfxSize(Vfx::SHIELD_BUBBLE).y;
-        VfxDraw(Vfx::SHIELD_BUBBLE, middle, RAMPART_TIME - barrierTimer, scale, 0.0f, false, Fade(WHITE, 0.45f + 0.55f * alpha), true);
+        const Vfx vfx = character.passive == Passive::ARCANE_MASTERY ? Vfx::MANA_SHIELD : Vfx::SHIELD_BUBBLE;
+        float alpha = std::min(1.0f, barrier / barrierFull);
+        float scale = box.height * (vfx == Vfx::MANA_SHIELD ? 2.0f : 1.4f) / VfxSize(vfx).y; // the dome fills only the bottom of its frame
+        Vector2 at = { box.x + box.width / 2.0f, VfxGround(vfx) > 0.0f ? box.y + box.height - VfxGround(vfx) * scale : box.y + box.height / 2.0f };
+        VfxDraw(vfx, at, (float)GetTime(), scale, 0.0f, false, Fade(WHITE, 0.45f + 0.55f * alpha), true);
     }
 
     // Life steal: one green number that adds up the heals and fades after the last one

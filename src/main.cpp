@@ -8,6 +8,7 @@
 #include "../include/item.hpp"
 #include "../include/player.hpp"
 #include "../include/run.hpp"
+#include "../include/ui.hpp"
 #include "../include/upgrade.hpp"
 #include "../include/vfx.hpp"
 #include "../include/world.hpp"
@@ -61,25 +62,13 @@ static void DrawTextCentered(const char* text, int y, int fontSize, Color color)
     DrawText(text, (GetScreenWidth() - MeasureText(text, fontSize)) / 2, y, fontSize, color);
 }
 
-static void DrawTitle()
+static void DrawTitle(float time)
 {
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.45f));
-    DrawTextCentered(GAME_TITLE, 190, 130, GOLD);
-    DrawTextCentered("How long will you last?", 340, 30, LIGHTGRAY);
-    if (fmod(GetTime(), 1.0) < 0.6) DrawTextCentered("Press Enter", 470, 40, WHITE); // blinks
+    DrawMenuTitle(GAME_TITLE, 190.0f, 130.0f, GOLD, time, false);
+    DrawTextCentered("How long will you last?", 340, 30, Fade(LIGHTGRAY, EaseOutCubic(time - 0.3f)));
+    if (time > 0.6f) DrawTextCentered("Press Enter", 470, 40, Fade(WHITE, 0.55f + 0.45f * sinf(time * 4.0f))); // breathes
     DrawText("Esc: quit", 20, GetScreenHeight() - 40, 20, LIGHTGRAY);
-}
-
-static void DrawHealthBar(const Stats& stats)
-{
-    const Rectangle frame = { 20.0f, 20.0f, 300.0f, 28.0f };
-    Rectangle fill = frame;
-    fill.width *= stats.currentHealth / stats.maxHealth;
-
-    DrawRectangleRec(frame, Fade(BLACK, 0.6f));
-    DrawRectangleRec(fill, RED);
-    DrawRectangleLinesEx(frame, 2.0f, WHITE);
-    DrawText(TextFormat("%.0f / %.0f", stats.currentHealth, stats.maxHealth), 30, 24, 20, WHITE);
 }
 
 // Same size and row as the ability slots, just left of them
@@ -103,19 +92,6 @@ static void DrawSprintHud(const Player& player)
     DrawRectangleRec({ box.x, box.y, size, size * std::min(1.0f, ratio) }, Fade(BLACK, 0.7f));
     DrawRectangleLinesEx(box, 2.0f, WHITE);
     DrawText("Shift", (int)box.x + 4, (int)box.y + 2, 12, GOLD);
-}
-
-static void DrawXpBar(const Player& player)
-{
-    const Rectangle frame = { 20.0f, 54.0f, 300.0f, 14.0f };
-    Rectangle fill = frame;
-    fill.width *= std::min(1.0f, player.getXp() / player.XpForNextLevel());
-
-    DrawRectangleRec(frame, Fade(BLACK, 0.6f));
-    DrawRectangleRec(fill, SKYBLUE);
-    DrawRectangleLinesEx(frame, 2.0f, WHITE);
-    DrawText(TextFormat("Level %d", player.getLevel()), 20, 74, 20, WHITE);
-    DrawText("TAB: stats", 110, 77, 16, LIGHTGRAY);
 }
 
 // Next chest or level when there is one waiting, else back to the game
@@ -170,6 +146,13 @@ int main()
     EnemyPool enemies;
     Combat combat;
     Abilities abilities;
+    HudFx hud;
+
+    // Animation clocks of the interface, in seconds
+    RunPhase shownPhase = run.phase;
+    float phaseTime = 0.0f;   // since the current screen opened
+    float overlayTime = 0.0f; // since the game was last left for a menu: chained menus keep the screen dark
+    float runTime = 0.0f;     // since the run started, for its fade from black
 
     MusicStart(Track::TITLE);
     SetExitKey(KEY_NULL); // Esc pauses the run, goes back, and quits from the title screen
@@ -220,6 +203,8 @@ int main()
             enemies = EnemyPool{};
             combat = Combat{};
             abilities = Abilities{};
+            hud = HudFx{};
+            runTime = 0.0f;
             LearnStartingAbility(abilities, CHARACTERS[chosen].hero);
             for (ParallaxLayer& layer : layers) layer.offsetX = 0.0f;
         }
@@ -230,6 +215,7 @@ int main()
                 PlaySfx(Sfx::SELECT);
                 player.LevelUp(ApplyUpgrade(run.choices[i], player.getStats()));
                 run.taken[run.choices[i]]++;
+                ShowToast(TextFormat("%s %d", UpgradeLabel(run.choices[i]), run.taken[run.choices[i]]), GOLD);
 
                 if (player.getLevel() % ABILITY_LEVELS == 0) {
                     RollAbilities(run, player.getCharacter().hero);
@@ -246,6 +232,7 @@ int main()
                 if (!IsKeyPressed(KEY_ONE + i)) continue;
 
                 PlaySfx(Sfx::SELECT);
+                ShowToast(AbilityName(run.choices[i]), VIOLET);
                 if (LearnAbility(abilities, run.choices[i])) {
                     Resume(run, player, abilities, combat);
                 }
@@ -272,6 +259,7 @@ int main()
                 if (!IsKeyPressed(KEY_ONE + i)) continue;
 
                 PlaySfx(Sfx::SELECT);
+                ShowToast(ItemName((Item)run.choices[i]), ORANGE);
                 ApplyItem((Item)run.choices[i], combat, enemies, player);
                 Resume(run, player, abilities, combat);
                 break;
@@ -314,12 +302,23 @@ int main()
             player.AnimateDeath(world, dt);
         }
 
+        if (run.phase != shownPhase) {
+            if (shownPhase == RunPhase::PLAYING) overlayTime = 0.0f;
+            shownPhase = run.phase;
+            phaseTime = 0.0f;
+        }
+        const float frameTime = GetFrameTime(); // the menus animate while the game is frozen
+        phaseTime += frameTime;
+        overlayTime += frameTime;
+        runTime += frameTime;
+        HudUpdate(hud, player, frameTime);
+
         BeginDrawing();
         ClearBackground(RAYWHITE);
 
         BackgroundDraw(layers, LAYER_COUNT);
 
-        if (run.phase == RunPhase::TITLE) DrawTitle();
+        if (run.phase == RunPhase::TITLE) DrawTitle(phaseTime);
         else {
             // Follow the player horizontally
             float halfWidth = GetScreenWidth() / 2.0f;
@@ -332,6 +331,8 @@ int main()
 
             BeginMode2D(camera);
             player.Draw();
+            Rectangle box = player.getHitbox();
+            DrawLevelBurst(hud, { box.x + box.width / 2.0f, box.y + box.height / 2.0f });
             EnemiesDraw(enemies, enemyTextures, camera.target.x, run.time);
             AbilitiesDraw(abilities, player);
             CombatDraw(combat, arrowTexture);
@@ -344,21 +345,25 @@ int main()
             if (combat.flash > 0.0f) DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(WHITE, 0.6f * combat.flash / BOMB_FLASH_TIME));
 
             if (run.phase != RunPhase::SELECT) { // no run yet: the HUD would show the previous hero
-                DrawHealthBar(player.getStats());
-                DrawXpBar(player);
+                DrawHealthBar(hud, player.getStats(), player.getBarrier());
+                DrawXpBar(hud, player);
                 DrawPassive(player.getCharacter(), player.getResonance());
                 DrawTakenUpgrades(run);
                 AbilitiesDrawHud(abilities, player.getStats());
                 DrawSprintHud(player);
                 DrawBossHud(enemies);
                 DrawTextCentered(clock, 20, 40, WHITE);
+                const char* kills = TextFormat("%d kills", player.getTally().kills);
+                DrawText(kills, (GetScreenWidth() + MeasureText(clock, 40)) / 2 + 24, 32, 20, LIGHTGRAY);
             }
 
-            if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats(), player.getCharacter().base, player.getCharacter().canRegen);
-            if (run.phase == RunPhase::SELECT) DrawCharacterSelect(characterTextures, best);
-            if (run.phase == RunPhase::ABILITY) DrawAbilityMenu(run, abilities);
-            if (run.phase == RunPhase::REPLACE) DrawReplaceMenu(run, abilities);
-            if (run.phase == RunPhase::CHEST) DrawItemMenu(run, player);
+            bool menu = run.phase == RunPhase::LEVEL_UP || run.phase == RunPhase::SELECT || run.phase == RunPhase::ABILITY || run.phase == RunPhase::REPLACE || run.phase == RunPhase::CHEST;
+            if (menu) DrawBackdrop(overlayTime);
+            if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats(), player.getCharacter().base, player.getCharacter().canRegen, phaseTime);
+            if (run.phase == RunPhase::SELECT) DrawCharacterSelect(characterTextures, best, phaseTime);
+            if (run.phase == RunPhase::ABILITY) DrawAbilityMenu(run, abilities, phaseTime);
+            if (run.phase == RunPhase::REPLACE) DrawReplaceMenu(run, abilities, phaseTime);
+            if (run.phase == RunPhase::CHEST) DrawItemMenu(run, player, phaseTime);
 
             // Stats help choosing: always shown during a choice, else while TAB is held
             bool choosing = run.phase == RunPhase::LEVEL_UP || run.phase == RunPhase::ABILITY || run.phase == RunPhase::REPLACE;
@@ -369,21 +374,23 @@ int main()
                 float shown = std::min(1.0f, run.deathTime / PLAYER_DEATH_TIME);
                 DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f * shown));
                 if (shown >= 1.0f) {
-                    DrawTextCentered("GAME OVER", 260, 80, RED);
-                    DrawTextCentered(TextFormat("Survived %s", clock), 360, 40, WHITE);
-                    DrawTextCentered("Press R to restart, C to change hero", 430, 30, WHITE);
+                    const float since = run.deathTime - PLAYER_DEATH_TIME;
+                    DrawMenuTitle("GAME OVER", 100.0f, 80.0f, RED, since, false);
+                    DrawTextCentered(TextFormat("Survived %s", clock), 200, 40, WHITE);
                     char record[16];
                     FormatTime(record, sizeof record, best[chosen]);
-                    if (run.record) DrawTextCentered("New record!", 480, 30, GOLD);
-                    else DrawTextCentered(TextFormat("Best %s", record), 480, 30, LIGHTGRAY);
+                    if (run.record) DrawTextCentered("New record!", 250, 30, GOLD);
+                    else DrawTextCentered(TextFormat("Best %s", record), 250, 30, LIGHTGRAY);
+                    float bottom = DrawRunRecap(player.getTally(), run.time, 320.0f, since);
+                    DrawTextCentered("Press R to restart, C to change hero", (int)bottom + 30, 30, WHITE);
                 }
             }
         }
 
         const bool muted = GetMasterVolume() <= 0.0f;
         if (run.phase == RunPhase::PAUSED) {
-            DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
-            DrawTextCentered("PAUSE", 240, 80, WHITE);
+            DrawBackdrop(overlayTime);
+            DrawMenuTitle("PAUSE", 240.0f, 80.0f, WHITE, phaseTime, false);
             DrawTextCentered("Esc: resume    R: restart    C: change hero    Q: quit", 350, 30, WHITE);
             DrawTextCentered(muted ? "M: sound on" : "M: mute", 400, 30, LIGHTGRAY);
         }
@@ -391,6 +398,12 @@ int main()
             DrawText("Muted (M)", GetScreenWidth() - MeasureText("Muted (M)", 20) - 20, 20, 20, LIGHTGRAY);
         }
         if (run.phase == RunPhase::SELECT) DrawText("Esc: back", 20, GetScreenHeight() - 40, 20, LIGHTGRAY);
+        DrawToasts(frameTime);
+
+        // Fades from black: the game at launch, each run at its start
+        const float FADE_IN = 0.5f;
+        float black = run.phase == RunPhase::TITLE ? (float)GetTime() : runTime;
+        if (black < FADE_IN && run.phase != RunPhase::SELECT) DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 1.0f - EaseOutCubic(black / FADE_IN)));
 
         EndDrawing();
     }

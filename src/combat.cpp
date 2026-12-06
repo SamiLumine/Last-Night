@@ -99,6 +99,7 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage, boo
     damage *= (1.0f - enemy.armor) * (1.0f - enemy.reduction); // before the life steal: it heals what really lands
 
     player.OnHit(damage); // the whole damage counts, overkill included
+    player.CountHit(damage, std::min(damage, std::max(0.0f, enemy.health)), enemy.health > 0.0f && enemy.health <= damage);
     enemy.health -= damage;
     enemy.flash = ENEMY_FLASH_TIME;
     enemy.hurt = ENEMY_HURT_TIME;
@@ -188,7 +189,7 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
                 DamageEnemy(combat, player, enemy, damage);
             }
             // The crowd it holds keeps the knight standing
-            player.HealShown(std::min(inside, KNIGHT_AURA_HEAL_ENEMIES) * KNIGHT_AURA_HEAL * stats.maxHealth * KNIGHT_AURA_TICK);
+            player.HealShown(std::min(inside, KNIGHT_AURA_HEAL_ENEMIES) * KNIGHT_AURA_HEAL * stats.maxHealth * KNIGHT_AURA_TICK, HealSource::AURA);
         }
     }
 

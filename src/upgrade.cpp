@@ -1,4 +1,5 @@
 #include "../include/upgrade.hpp"
+#include "../include/ui.hpp"
 #include "../include/config.hpp"
 #include <algorithm>
 #include <cmath>
@@ -198,25 +199,31 @@ void DrawTakenUpgrades(const Run& run)
     }
 }
 
-void DrawUpgradeMenu(const Run& run, const Stats& stats, const Stats& base, bool canRegen)
+void DrawUpgradeMenu(const Run& run, const Stats& stats, const Stats& base, bool canRegen, float time)
 {
     const float width = 640.0f;
     const float height = 80.0f;
-    float x = (GetScreenWidth() - width) / 2.0f;
+    const float x = (GetScreenWidth() - width) / 2.0f;
 
-    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
-    DrawText("LEVEL UP", (GetScreenWidth() - MeasureText("LEVEL UP", 60)) / 2, 180, 60, GOLD);
+    DrawMenuTitle("LEVEL UP", 180.0f, 60.0f, GOLD, time, true);
 
     for (int i = 0; i < UPGRADE_CHOICES; i++) {
         int choice = run.choices[i];
         Rectangle box = { x, 280.0f + i * (height + 20.0f), width, height };
+        if (!CardIntro(box, i, time)) continue;
 
         DrawRectangleRec(box, Fade(DARKBLUE, 0.8f));
         DrawRectangleLinesEx(box, 2.0f, WHITE);
-        DrawIcon(UPGRADES[choice].icon, x + 14.0f, box.y + 12.0f, height - 24.0f);
-        DrawText(TextFormat("[%d]  %s %d", i + 1, UPGRADES[choice].label, run.taken[choice] + 1), (int)x + 90, (int)box.y + 10, 30, WHITE);
+        DrawIcon(UPGRADES[choice].icon, box.x + 14.0f, box.y + 12.0f, height - 24.0f);
+        DrawText(TextFormat("[%d]  %s %d", i + 1, UPGRADES[choice].label, run.taken[choice] + 1), (int)box.x + 90, (int)box.y + 10, 30, WHITE);
 
         // Total once taken
-        DrawText(UpgradeText(choice, ApplyUpgrade(choice, stats), base, canRegen), (int)x + 90, (int)box.y + 48, 20, LIGHTGRAY);
+        DrawText(UpgradeText(choice, ApplyUpgrade(choice, stats), base, canRegen), (int)box.x + 90, (int)box.y + 48, 20, LIGHTGRAY);
+        DrawCardShine(box, i, time);
     }
+}
+
+const char* UpgradeLabel(int upgrade)
+{
+    return UPGRADES[upgrade].label;
 }

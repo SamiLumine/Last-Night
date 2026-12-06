@@ -261,7 +261,7 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
         shot.life -= dt;
         if (shot.life <= 0.0f || shot.position.y > world.ground.y) shot.active = false;
         else if (!shot.reflected && CheckCollisionCircleRec(shot.position, ENEMY_SHOT_RADIUS, hitbox)) {
-            if (player.hasBarrier()) { // Rampart sends it back where it came from
+            if (player.hasBarrier() && player.getCharacter().passive == Passive::BASTION) { // Rampart sends it back where it came from
                 shot.velocity = Vector2Negate(shot.velocity);
                 shot.reflected = true;
             }

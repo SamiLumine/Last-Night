@@ -51,5 +51,6 @@ void ReplaceAbility(Abilities& abilities, int slot, int ability);
 // At the start of a run
 void LearnStartingAbility(Abilities& abilities, Hero hero);
 
-void DrawAbilityMenu(const Run& run, const Abilities& abilities);
-void DrawReplaceMenu(const Run& run, const Abilities& abilities);
+void DrawAbilityMenu(const Run& run, const Abilities& abilities, float time); // time: since it opened
+void DrawReplaceMenu(const Run& run, const Abilities& abilities, float time);
+const char* AbilityName(int ability);

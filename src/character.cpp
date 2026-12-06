@@ -1,5 +1,6 @@
 #include "../include/character.hpp"
 #include "../include/run.hpp"
+#include "../include/ui.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -67,8 +68,8 @@ const char* PassiveDescription(const Character& character)
         case Passive::EXPLOSIVE_ARROWS:
             return TextFormat("Critical arrows explode: %.0f%% damage to enemies nearby.", EXPLOSIVE_ARROW_DAMAGE * 100.0f);
         case Passive::ARCANE_MASTERY:
-            return TextFormat("Spells x%.0f. Bolts give %.1f mana. Per %.0f mana spent: +%g%% damage, and that spell crits.",
-                              ARCANE_MASTERY_SPELLS, ARCANE_MASTERY_MANA, ARCANE_RESONANCE_MANA, ARCANE_RESONANCE_DAMAGE * 100.0f);
+            return TextFormat("Spells x%.0f, bolts give %.1f mana. Each foe a spell hits: shield %g x level. Per %.0f mana: +%g%% damage, that spell crits.",
+                              ARCANE_MASTERY_SPELLS, ARCANE_MASTERY_MANA, ARCANE_WARD_PER_HIT, ARCANE_RESONANCE_MANA, ARCANE_RESONANCE_DAMAGE * 100.0f);
         case Passive::BASTION:
             return TextFormat("+%.0f%% armor per level. A burning aura that heals per enemy in it, grows with max health.", KNIGHT_GROWTH_ARMOR * 100.0f);
     }
@@ -101,6 +102,9 @@ static void DrawPassiveIcon(Passive passive, Vector2 center, float size)
     }
 }
 
+static const float TOOLTIP_WIDTH = 560.0f; // text of the passive's tooltip, pixels
+static int DrawWrapped(const char* text, float x, float y, float width, int fontSize, int lineHeight, Color color, bool draw = true);
+
 void DrawPassive(const Character& character, int stacks)
 {
     const Rectangle badge = { 330.0f, 20.0f, 48.0f, 48.0f };
@@ -116,17 +120,19 @@ void DrawPassive(const Character& character, int stacks)
 
     const char* title = TextFormat("%s - %s", character.name, character.passiveName);
     const char* text = PassiveDescription(character);
-    const float width = (float)std::max(MeasureText(title, 20), MeasureText(text, 20)) + 20.0f;
-    const Rectangle box = { badge.x, badge.y + badge.height + 6.0f, width, 58.0f };
+    const float textWidth = std::min((float)MeasureText(text, 20), TOOLTIP_WIDTH); // a long passive wraps
+    const float width = std::max((float)MeasureText(title, 20), textWidth) + 20.0f;
+    const int lines = DrawWrapped(text, 0.0f, 0.0f, textWidth, 20, 24, WHITE, false);
+    const Rectangle box = { badge.x, badge.y + badge.height + 6.0f, width, 36.0f + lines * 24.0f };
 
     DrawRectangleRec(box, Fade(BLACK, 0.85f));
     DrawRectangleLinesEx(box, 2.0f, GOLD);
     DrawText(title, (int)box.x + 10, (int)box.y + 6, 20, GOLD);
-    DrawText(text, (int)box.x + 10, (int)box.y + 32, 20, WHITE);
+    DrawWrapped(text, box.x + 10, box.y + 32, textWidth, 20, 24, WHITE);
 }
 
-// Splits the text at spaces into lines that fit the width. Returns the number of lines drawn.
-static int DrawWrapped(const char* text, float x, float y, float width, int fontSize, int lineHeight, Color color)
+// Splits the text at spaces into lines that fit the width. Returns the number of lines; draw false only counts them.
+static int DrawWrapped(const char* text, float x, float y, float width, int fontSize, int lineHeight, Color color, bool draw)
 {
     char line[256] = "";
     int lines = 0;
@@ -138,7 +144,7 @@ static int DrawWrapped(const char* text, float x, float y, float width, int font
         char candidate[256];
         snprintf(candidate, sizeof candidate, "%s%s%.*s", line, line[0] != '\0' ? " " : "", (int)(end - word), word);
         if (line[0] != '\0' && MeasureText(candidate, fontSize) > width) {
-            DrawText(line, (int)x, (int)y + lines * lineHeight, fontSize, color);
+            if (draw) DrawText(line, (int)x, (int)y + lines * lineHeight, fontSize, color);
             lines++;
             snprintf(line, sizeof line, "%.*s", (int)(end - word), word);
         }
@@ -147,11 +153,12 @@ static int DrawWrapped(const char* text, float x, float y, float width, int font
         }
         word = *end == ' ' ? end + 1 : end;
     }
-    if (line[0] != '\0') DrawText(line, (int)x, (int)y + lines++ * lineHeight, fontSize, color);
-    return lines;
+    if (line[0] == '\0') return lines;
+    if (draw) DrawText(line, (int)x, (int)y + lines * lineHeight, fontSize, color);
+    return lines + 1;
 }
 
-void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float best[CHARACTER_COUNT])
+void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float best[CHARACTER_COUNT], float time)
 {
     // The cards share the screen width
     const float gap = 16.0f;
@@ -159,22 +166,22 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float 
     const float height = 470.0f;
     const float x0 = 20.0f;
 
-    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
-    DrawText("CHOOSE YOUR HERO", (GetScreenWidth() - MeasureText("CHOOSE YOUR HERO", 50)) / 2, 60, 50, GOLD);
+    DrawMenuTitle("CHOOSE YOUR HERO", 60.0f, 50.0f, GOLD, time, false);
 
     for (int i = 0; i < CHARACTER_COUNT; i++) {
         const Character& character = CHARACTERS[i];
         const SpriteSheet& sheet = *character.sprite;
         Rectangle card = { x0 + i * (width + gap), 150.0f, width, height };
+        if (!CardIntro(card, i, time)) continue;
 
         DrawRectangleRec(card, Fade(DARKBLUE, 0.85f));
         DrawRectangleLinesEx(card, 2.0f, WHITE);
         DrawText(TextFormat("[%d]  %s", i + 1, character.name), (int)card.x + 16, (int)card.y + 14, 28, WHITE);
         DrawText(character.className, (int)card.x + 16, (int)card.y + 48, 18, LIGHTGRAY);
         if (best[i] > 0.0f) {
-            char time[16];
-            FormatTime(time, sizeof time, best[i]);
-            const char* label = TextFormat("Best %s", time);
+            char record[16];
+            FormatTime(record, sizeof record, best[i]);
+            const char* label = TextFormat("Best %s", record);
             DrawText(label, (int)(card.x + width) - 16 - MeasureText(label, 18), (int)card.y + 48, 18, GOLD);
         }
 
@@ -190,7 +197,9 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float 
         DrawText(character.passiveName, (int)card.x + 66, (int)card.y + 240, 22, GOLD);
 
         DrawRectangle((int)card.x + 12, (int)card.y + 276, (int)width - 24, 1, Fade(WHITE, 0.4f));
-        DrawWrapped(PassiveDescription(character), card.x + 16, card.y + 286, width - 32, 18, 21, WHITE);
+        const char* passive = PassiveDescription(character);
+        const int size = DrawWrapped(passive, 0.0f, 0.0f, width - 32, 18, 21, WHITE, false) > 3 ? 16 : 18; // a long passive shrinks to stay above the stats
+        DrawWrapped(passive, card.x + 16, card.y + 286, width - 32, size, size + 3, WHITE);
 
         const Stats& base = character.base;
         DrawText(TextFormat("Health %.0f   Damage %.0f", base.maxHealth, base.attackDamage), (int)card.x + 16, (int)card.y + 372, 16, LIGHTGRAY);
@@ -208,6 +217,7 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float 
         add(growth.attackDamage, "  +%.0f damage");
         add(growth.critChance * 100.0f, "  +%.1f%% crit");
         DrawWrapped(perLevel, card.x + 16, card.y + 432, width - 32, 16, 18, GOLD);
+        DrawCardShine(card, i, time);
     }
 
     const char* keys = TextFormat("Press 1 to %d", CHARACTER_COUNT);
