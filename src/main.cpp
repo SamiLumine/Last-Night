@@ -154,6 +154,9 @@ int main()
     float overlayTime = 0.0f; // since the game was last left for a menu: chained menus keep the screen dark
     float runTime = 0.0f;     // since the run started, for its fade from black
 
+    int volume = 10;    // master volume in tenths, set with the arrows in the pause menu
+    bool muted = false; // M keeps the volume for when the sound comes back
+
     MusicStart(Track::TITLE);
     SetExitKey(KEY_NULL); // Esc pauses the run, goes back, and quits from the title screen
     bool quit = false;
@@ -164,7 +167,12 @@ int main()
 
         if (IsKeyPressed(KEY_F1)) showDebug = !showDebug;
         // Physical keys, as the ability slots: M on an AZERTY keyboard
-        if (IsKeyPressed(KEY_SEMICOLON)) SetMasterVolume(GetMasterVolume() > 0.0f ? 0.0f : 1.0f);
+        if (IsKeyPressed(KEY_SEMICOLON)) muted = !muted;
+        if (run.phase == RunPhase::PAUSED) {
+            if (IsKeyPressed(KEY_LEFT)) volume = std::max(0, volume - 1);
+            if (IsKeyPressed(KEY_RIGHT)) volume = std::min(10, volume + 1);
+        }
+        SetMasterVolume(muted ? 0.0f : volume / 10.0f);
 
         if (IsKeyPressed(KEY_ESCAPE)) {
             if (run.phase == RunPhase::PLAYING) { run.phase = RunPhase::PAUSED; MusicPause(true); }
@@ -387,12 +395,11 @@ int main()
             }
         }
 
-        const bool muted = GetMasterVolume() <= 0.0f;
         if (run.phase == RunPhase::PAUSED) {
             DrawBackdrop(overlayTime);
             DrawMenuTitle("PAUSE", 240.0f, 80.0f, WHITE, phaseTime, false);
             DrawTextCentered("Esc: resume    R: restart    C: change hero    Q: quit", 350, 30, WHITE);
-            DrawTextCentered(muted ? "M: sound on" : "M: mute", 400, 30, LIGHTGRAY);
+            DrawTextCentered(TextFormat("Left / Right: volume %d%%    %s", volume * 10, muted ? "M: sound on" : "M: mute"), 400, 30, LIGHTGRAY);
         }
         else if (muted) {
             DrawText("Muted (M)", GetScreenWidth() - MeasureText("Muted (M)", 20) - 20, 20, 20, LIGHTGRAY);
