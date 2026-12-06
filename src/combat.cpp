@@ -97,7 +97,7 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage, boo
     if (crit) damage *= stats.critDamage;
     if (player.getCharacter().passive == Passive::ARCANE_MASTERY) damage *= 1.0f + ARCANE_RESONANCE_DAMAGE * player.getResonance();
     damage *= 1.0f + RAGE_DAMAGE * player.getRage(); // the swordsman's Bloodthirst, 0 for the others
-    damage *= (1.0f - enemy.armor) * (1.0f - enemy.reduction); // before the life steal: it heals what really lands
+    damage *= (1.0f - enemy.armor * (1.0f - player.ArmorPierce())) * (1.0f - enemy.reduction); // before the life steal: it heals what really lands
 
     player.OnHit(damage); // the whole damage counts, overkill included
     player.CountHit(damage, std::min(damage, std::max(0.0f, enemy.health)), enemy.health > 0.0f && enemy.health <= damage);

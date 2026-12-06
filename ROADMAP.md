@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 44 est fusionné dans `main` (pull request #26, 6 décembre 2026). L'étape 45 (régénération sur les cartes de choix, volume réglable en pause, contrepartie de la Rage sur l'esquive) est validée en jeu et poussée sur la branche `ui-fixes` (6 décembre 2026). Prochaines étapes :
-1. Pull request de `ui-fixes` vers `main`.
+Tout le travail jusqu'à l'étape 45 est fusionné dans `main` (pull request #27, 6 décembre 2026). L'étape 46 (pénétration d'armure de l'archère) est validée en jeu et poussée sur la branche `archer-pierce` (6 décembre 2026). Prochaines étapes :
+1. Pull request de `archer-pierce` vers `main`.
 2. Soin du Knight : à rejuger en jouant. Pas de nerf pour l'instant (aura environ 1,05 PV/s, Taunt 1,0, régén 0,8, niveaux 0,4 ; runs bimodales).
 3. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026) : l'équilibrage, y compris les points « À rejouer » et « À juger en jouant », est reporté à la fin.
 4. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
@@ -49,7 +49,7 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [x] Rééquilibrage de l'étape 19 validé en jouant le 3 décembre 2026
 - [x] Élites et boss (étape 21) : PV et attaques propres plutôt que plus d'armure. Élite toutes les 90 s (×12 PV, ×1,5 dégâts et taille), Goblin Warlord toutes les 5 min (charge à sauter). Simulation : ils coûtent 10 à 40 s de survie, le mage meurt en général avant le boss
 - [ ] **À rejouer** : lisibilité de l'élan du boss, difficulté de la charge, PV du boss à 5 et 10 min
-- [ ] Piste : pénétration d'armure au joueur (qui ne traverserait pas la réduction finale)
+- [x] Pénétration d'armure de l'archère (étape 46) : 1 % de l'armure des monstres ignorée par niveau, 15 % au plus, sans traverser la réduction finale. Simulation : 598 / 561 / 538 s → 642 / 652 / 638 s ; à 30 % au plus, 17 à 20 % de parties sans fin
 - [x] Croissance par niveau affichée sur les cartes de sélection (étape 20)
 - [x] Soin du vol de vie visible : chiffre vert cumulé au-dessus de l'épéiste (étape 20)
 - [ ] Armor reste un choix faible pour le robot (−5 % de survie à toujours la prendre, −9 % pour le mage). Plus fort (+15 ou +20 points, 60 %), il se cumule avec le vol de vie et rend jusqu'à 27 % des parties sans fin. Piste : un plafond commun esquive + armure, d'autres stats défensives pour une future classe tank
