@@ -29,6 +29,8 @@ int MenuNavigate(int& selected, int count, bool horizontal);
 void DrawMenuButton(Rectangle box, const char* label, const char* key, bool selected, int index, float time);
 void DrawPanel(Rectangle box, float time); // a dark frame behind a group of things, fading in
 void DrawVolumeBar(Rectangle box, int volume, bool muted); // volume from 0 to 10, ten segments
+// Splits the text at spaces into lines that fit the width. Returns the number of lines; draw false only counts them.
+int DrawWrapped(const char* text, float x, float y, float width, int fontSize, int lineHeight, Color color, bool draw = true);
 
 // A short line rising and fading under the clock, after a choice. Ages with each draw.
 void ShowToast(const char* text, Color color);

@@ -3,6 +3,8 @@
 #include "../include/audio.hpp"
 #include "../include/vfx.hpp"
 #include <algorithm>
+#include <cstdio>
+#include <cstring>
 #include <iterator>
 #include "raymath.h"
 
@@ -802,4 +804,133 @@ void DrawReplaceMenu(const Run& run, const Abilities& abilities, float time)
 const char* AbilityName(int ability)
 {
     return ABILITIES[ability].name;
+}
+
+// The codex: every ability of a hero, its numbers read from the table and the constants
+static_assert(std::size(ABILITIES) == 16, "a new ability needs its text in AbilityDetails");
+
+static void AbilityDetails(int index, char* out, size_t size)
+{
+    const Ability& a = ABILITIES[index];
+    switch (index) {
+        case 0: // Dash
+            snprintf(out, size, "Rushes forward about %.0f px, untouchable, hitting and pushing back the foes on the way.", a.speed * a.duration);
+            return;
+        case 1: // Wind Slash
+            snprintf(out, size, "A tornado runs along the ground at %.0f px/s for %.1f s, hitting and pushing back what it crosses. He attacks again after %.1f s.",
+                     a.speed, a.duration, ABILITY_THROW_TIME);
+            return;
+        case 2: // Phantom Dance
+            snprintf(out, size, "His ghost rushes at %.0f px/s to the nearest foe, stops at the first one in its way, and strikes around it until %.1f s are over. He attacks again after %.1f s.",
+                     a.speed, a.duration, ABILITY_THROW_TIME);
+            return;
+        case 3: // Iaido
+            snprintf(out, size, "One draw toward the line that holds the most foes: cuts through all of them and carries him about %.0f px, untouchable.", a.speed * a.duration);
+            return;
+        case 4: // Arcane Ray
+            snprintf(out, size, "A ray %.0f px wide through every foe in line, aimed at the line that holds the most.", ABILITY_BEAM_WIDTH);
+            return;
+        case 5: // Fire Rain
+            snprintf(out, size, "Fire falls for %.1f s on the thickest crowd within %.0f px, and stays there.", a.duration, ATTACK_RANGE);
+            return;
+        case 6: // Frost Nova
+            snprintf(out, size, "Pushes back the foes around him and slows them to %.0f%% of their speed for %.0f s.", ENEMY_SLOW_FACTOR * 100.0f, a.slow);
+            return;
+        case 7: // Gravity Arrow
+            snprintf(out, size, "An arrow opens a field for %.1f s on the thickest crowd. Each hit pulls the foes in it %.0f%% of the way to its center; "
+                                "they deal %.0f%% damage for %.0f s. She shoots again at once.",
+                     a.duration, GRAVITY_PULL * 100.0f, TAUNT_WEAKEN_FACTOR * 100.0f, TAUNT_WEAKEN_TIME);
+            return;
+        case 8: // Arrow Rain
+            snprintf(out, size, "Arrows fall for %.1f s on the thickest crowd. The foes hit lose %.0f%% of their armor for %.0f s, renewed by each hit.",
+                     a.duration, SHRED_ARMOR * 100.0f, SHRED_TIME);
+            return;
+        case 9: // Blade Dance
+            snprintf(out, size, "Two swords hover %.0f px from his sides, follow him and strike outward for %.0f s, pushing back a little. He keeps attacking.",
+                     BLADE_OFFSET, a.duration);
+            return;
+        case 10: // Taunt
+            snprintf(out, size, "Pulls the foes hit %.0f%% of the way to him; they deal %.0f%% damage for %.0f s. Heals %.1f%% of his max health per foe, %d counted at most. "
+                                "Thorns for %.0f s: each foe touching him takes %.0f%% of his toughness every %.1f s.",
+                     TAUNT_PULL * 100.0f, TAUNT_WEAKEN_FACTOR * 100.0f, TAUNT_WEAKEN_TIME, TAUNT_HEAL * 100.0f, TAUNT_HEAL_ENEMIES,
+                     THORNS_TIME, THORNS_DAMAGE * 100.0f, KNIGHT_AURA_TICK);
+            return;
+        case 11: // Rampart
+            snprintf(out, size, "Pushes back and raises a barrier that absorbs %.0f%% of his max health, for %.0f s at most. "
+                                "While it holds, it sends the spores back: each hits for %.0f%% of his toughness.",
+                     RAMPART_BARRIER * 100.0f, RAMPART_TIME, RAMPART_REFLECT * 100.0f);
+            return;
+        case 12: // Retribution
+            snprintf(out, size, "For %.0f s, each hit he takes, even on the barrier, adds +%.0f%% to all his damage, up to +%.0f%%. Dodged or blocked hits do not count.",
+                     RETRIBUTION_TIME, RETRIBUTION_PER_HIT * 100.0f, RETRIBUTION_PER_HIT * RETRIBUTION_MAX * 100.0f);
+            return;
+        case 13: // Time Stop
+            snprintf(out, size, "Freezes the foes hit for up to %.1f s, less for those that resist knockback, and erases the enemy shots in the circle.", TIME_STOP_STUN);
+            return;
+        case 14: // Eagle Eye
+            snprintf(out, size, "For %.0f s: +%.0f%% attack speed and +%.0f points of critical damage.", FOCUS_TIME, FOCUS_ATTACK_SPEED * 100.0f, FOCUS_CRIT_DAMAGE * 100.0f);
+            return;
+        case 15: // Storm Arrow
+            snprintf(out, size, "Hits the nearest foe, then leaps to the nearest one not hit yet, %.0f px away at most: %d foes. Only foes on screen count. She shoots again at once.",
+                     a.radius, STORM_LINKS);
+            return;
+    }
+    if (size > 0) out[0] = '\0';
+}
+
+// Mana, cooldown, damage and area, in one line
+static void AbilityStats(const Ability& a, char* out, size_t size)
+{
+    const char* base = a.effect == AbilityEffect::TAUNT || a.shape == AbilityShape::BLADES ? "toughness" : "damage"; // as in AbilitiesUpdate
+    const float ratio = a.damage * 100.0f;
+    const int hits = a.tickInterval < a.duration ? (int)(a.duration / a.tickInterval + 0.5f) : 1;
+    char damage[64] = "no damage";
+    if (a.damage > 0.0f) {
+        if (a.shape == AbilityShape::CHAIN) snprintf(damage, sizeof damage, "%.0f%% %s per foe", ratio, base);
+        else if (a.shape == AbilityShape::PROJECTILE || a.shape == AbilityShape::CLONE) snprintf(damage, sizeof damage, "%.0f%% %s every %g s", ratio, base, a.tickInterval);
+        else if (hits > 1) snprintf(damage, sizeof damage, "%.0f%% %s x %d hits", ratio, base, hits);
+        else snprintf(damage, sizeof damage, "%.0f%% %s", ratio, base);
+    }
+    char area[64] = "";
+    switch (a.shape) {
+        case AbilityShape::AROUND:     snprintf(area, sizeof area, "radius %.0f px around him", a.radius); break;
+        case AbilityShape::BEAM:       snprintf(area, sizeof area, "a %.0f px line", a.radius); break;
+        case AbilityShape::TARGET:     snprintf(area, sizeof area, "radius %.0f px, aimed", a.radius); break;
+        case AbilityShape::PROJECTILE: snprintf(area, sizeof area, "radius %.0f px, moving", a.radius); break;
+        case AbilityShape::CLONE:      snprintf(area, sizeof area, "radius %.0f px around the ghost", a.radius); break;
+        case AbilityShape::SELF:       snprintf(area, sizeof area, "on self"); break;
+        case AbilityShape::CHAIN:      snprintf(area, sizeof area, "leaps of %.0f px", a.radius); break;
+        case AbilityShape::BLADES:     snprintf(area, sizeof area, "two circles of %.0f px", a.radius); break;
+    }
+    snprintf(out, size, "%.0f mana    %g s cooldown    %s    %s", a.manaCost, a.cooldown, damage, area);
+}
+
+// What a level adds, as in StartCast and the storm's links
+static void AbilityPerLevel(const Ability& a, char* out, size_t size)
+{
+    const float bonus = ABILITY_LEVEL_BONUS * 100.0f;
+    if (a.effect == AbilityEffect::FOCUS || a.effect == AbilityEffect::RETRIBUTION) snprintf(out, size, "Each level: +%.0f%% duration.", bonus);
+    else if (a.shape == AbilityShape::CHAIN) snprintf(out, size, "Each level: +%.0f%% damage and +%d foe, %d at most.", bonus, STORM_LINKS_PER_LEVEL, STORM_LINKS_MAX);
+    else snprintf(out, size, "Each level: +%.0f%% damage.", bonus);
+}
+
+void DrawAbilityCodex(Hero hero, Rectangle area)
+{
+    float y = area.y;
+    for (int i = 0; i < ABILITY_COUNT; i++) {
+        const Ability& a = ABILITIES[i];
+        if ((a.heroes & HeroBit(hero)) == 0) continue;
+        const float x = area.x + 64.0f, width = area.width - 64.0f;
+        DrawAbilityIcon(i, { area.x + 24.0f, y + 24.0f }, 2, true);
+        DrawText(a.name, (int)x, (int)y, 22, GOLD);
+        DrawText(a.description, (int)x + MeasureText(a.name, 22) + 16, (int)y + 4, 18, LIGHTGRAY);
+
+        char text[512], more[128];
+        AbilityStats(a, text, sizeof text);
+        DrawText(text, (int)x, (int)y + 26, 16, SKYBLUE);
+        AbilityDetails(i, text, sizeof text);
+        AbilityPerLevel(a, more, sizeof more);
+        snprintf(text + strlen(text), sizeof text - strlen(text), " %s", more);
+        y += 48.0f + DrawWrapped(text, x, y + 46.0f, width, 16, 19, WHITE) * 19.0f + 8.0f;
+    }
 }

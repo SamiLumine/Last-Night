@@ -64,4 +64,5 @@ void LearnStartingAbility(Abilities& abilities, Hero hero);
 
 void DrawAbilityMenu(const Run& run, const Abilities& abilities, float time); // time: since it opened
 void DrawReplaceMenu(const Run& run, const Abilities& abilities, float time);
+void DrawAbilityCodex(Hero hero, Rectangle area); // every ability of the hero with its numbers, from the top of area
 const char* AbilityName(int ability);

@@ -332,3 +332,29 @@ void DrawLevelBurst(const HudFx& hud, Vector2 center)
         DrawRing(center, radius - 6.0f, radius, 0.0f, 360.0f, 48, Fade(GOLD, 1.0f - local));
     }
 }
+
+int DrawWrapped(const char* text, float x, float y, float width, int fontSize, int lineHeight, Color color, bool draw)
+{
+    char line[256] = "";
+    int lines = 0;
+    const char* word = text;
+    while (*word != '\0') {
+        const char* end = word;
+        while (*end != '\0' && *end != ' ') end++;
+
+        char candidate[256];
+        snprintf(candidate, sizeof candidate, "%s%s%.*s", line, line[0] != '\0' ? " " : "", (int)(end - word), word);
+        if (line[0] != '\0' && MeasureText(candidate, fontSize) > width) {
+            if (draw) DrawText(line, (int)x, (int)y + lines * lineHeight, fontSize, color);
+            lines++;
+            snprintf(line, sizeof line, "%.*s", (int)(end - word), word);
+        }
+        else {
+            snprintf(line, sizeof line, "%s", candidate);
+        }
+        word = *end == ' ' ? end + 1 : end;
+    }
+    if (line[0] == '\0') return lines;
+    if (draw) DrawText(line, (int)x, (int)y + lines * lineHeight, fontSize, color);
+    return lines + 1;
+}

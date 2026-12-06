@@ -16,6 +16,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <iterator>
 
 static const char* GAME_TITLE = "Last Night";
 
@@ -70,12 +71,15 @@ static void DrawTitle(float time, int selected)
 
     const float width = 320.0f, x = (GetScreenWidth() - width) / 2.0f;
     DrawMenuButton({ x, 420.0f, width, 60.0f }, "Play", nullptr, selected == 0, 0, time - 0.4f); // after the title
-    DrawMenuButton({ x, 494.0f, width, 60.0f }, "Quit", "Esc", selected == 1, 1, time - 0.4f);
+    DrawMenuButton({ x, 494.0f, width, 60.0f }, "Codex", nullptr, selected == 1, 1, time - 0.4f);
+    DrawMenuButton({ x, 568.0f, width, 60.0f }, "Quit", "Esc", selected == 2, 2, time - 0.4f);
     DrawText("Up / Down: choose    Enter: confirm", 20, GetScreenHeight() - 40, 20, GRAY);
 }
 
-static const char* MENU_LABELS[] = { "Resume", "Restart", "Change hero", "Quit" }; // the order of the buttons in main
-static const char* MENU_KEYS[]   = { "Esc", "R", "C", "Q" };
+static const char* MENU_LABELS[] = { "Resume", "Codex", "Restart", "Change hero", "Quit" }; // the order of the buttons in main
+static const char* MENU_KEYS[]   = { "Esc", nullptr, "R", "C", "Q" };
+static const int MENU_COUNT = (int)std::size(MENU_LABELS);
+static const int GAME_OVER_FIRST = 2; // the game over keeps the last three
 
 // Buttons and volume on the left, the run so far on the right
 static void DrawPauseMenu(const Player& player, const Run& run, const Abilities& abilities, const Texture2D& heroTexture, int volume, bool muted, int selected, float time)
@@ -86,9 +90,9 @@ static void DrawPauseMenu(const Player& player, const Run& run, const Abilities&
     DrawPanel(left, time);
     DrawPanel(right, time);
 
-    for (int i = 0; i < 4; i++) DrawMenuButton({ left.x + 24.0f, left.y + 24.0f + i * 74.0f, left.width - 48.0f, 60.0f }, MENU_LABELS[i], MENU_KEYS[i], selected == i, i, time);
+    for (int i = 0; i < MENU_COUNT; i++) DrawMenuButton({ left.x + 24.0f, left.y + 24.0f + i * 64.0f, left.width - 48.0f, 54.0f }, MENU_LABELS[i], MENU_KEYS[i], selected == i, i, time);
 
-    const int vx = (int)left.x + 24, vy = (int)left.y + 340;
+    const int vx = (int)left.x + 24, vy = (int)left.y + 350;
     DrawText("Volume", vx, vy, 22, LIGHTGRAY);
     const char* level = muted ? "Muted" : TextFormat("%d%%", volume * 10);
     DrawText(level, (int)(left.x + left.width) - 24 - MeasureText(level, 22), vy, 22, muted ? RED : WHITE);
@@ -124,7 +128,49 @@ static void DrawGameOverButtons(float y, int selected, float time)
 {
     const float width = 290.0f, gap = 20.0f;
     const float x = (GetScreenWidth() - 3.0f * width - 2.0f * gap) / 2.0f;
-    for (int i = 0; i < 3; i++) DrawMenuButton({ x + i * (width + gap), y, width, 54.0f }, MENU_LABELS[i + 1], MENU_KEYS[i + 1], selected == i, i, time);
+    for (int i = 0; i < 3; i++) DrawMenuButton({ x + i * (width + gap), y, width, 54.0f }, MENU_LABELS[i + GAME_OVER_FIRST], MENU_KEYS[i + GAME_OVER_FIRST], selected == i, i, time);
+}
+
+// One hero at a time: the passive on the left, the spells on the right, all numbers read from the code
+static void DrawCodex(int selected, const Texture2D textures[CHARACTER_COUNT], float time)
+{
+    DrawMenuTitle("CODEX", 24.0f, 56.0f, GOLD, time, false);
+    const float tabWidth = 220.0f, tabGap = 12.0f;
+    const float tabsX = (GetScreenWidth() - CHARACTER_COUNT * tabWidth - (CHARACTER_COUNT - 1) * tabGap) / 2.0f;
+    for (int i = 0; i < CHARACTER_COUNT; i++) {
+        DrawMenuButton({ tabsX + i * (tabWidth + tabGap), 92.0f, tabWidth, 44.0f }, CHARACTERS[i].name, TextFormat("%d", i + 1), selected == i, i, time);
+    }
+
+    const Rectangle left = { 20.0f, 150.0f, 400.0f, 530.0f };
+    const Rectangle right = { 440.0f, 150.0f, 820.0f, 530.0f };
+    DrawPanel(left, time);
+    DrawPanel(right, time);
+
+    const Character& hero = CHARACTERS[selected];
+    const Stats& base = hero.base;
+    const int lx = (int)left.x, ly = (int)left.y;
+    DrawCharacterIdle(hero, textures[selected], { left.x + 85.0f, left.y + 180.0f }, 1.0f);
+    DrawText(hero.name, lx + 170, ly + 24, 32, WHITE);
+    DrawText(hero.className, lx + 170, ly + 60, 20, LIGHTGRAY);
+    DrawText(TextFormat("Max dodge %.0f%%", base.dodgeMax * 100.0f), lx + 170, ly + 96, 16, LIGHTGRAY);
+    DrawText(TextFormat("Max crit chance %.0f%%", base.critChanceMax * 100.0f), lx + 170, ly + 116, 16, LIGHTGRAY);
+    const char* critDamage = base.critDamageMax >= 10.0f ? "no limit" : TextFormat("%.0f%%", base.critDamageMax * 100.0f); // the archer's has none
+    DrawText(TextFormat("Max crit damage %s", critDamage), lx + 170, ly + 136, 16, LIGHTGRAY);
+
+    DrawPassiveIcon(hero.passive, { left.x + 16.0f, left.y + 196.0f });
+    DrawText(hero.passiveName, lx + 76, ly + 208, 24, GOLD);
+    DrawRectangle(lx + 16, ly + 252, (int)left.width - 32, 1, Fade(WHITE, 0.3f));
+    char passive[1024];
+    PassiveDetails(hero, passive, sizeof passive);
+    const float textWidth = left.width - 40.0f, room = left.height - 280.0f;
+    const int size = DrawWrapped(passive, 0.0f, 0.0f, textWidth, 18, 21, WHITE, false) * 21.0f > room ? 16 : 18; // a long passive shrinks to fit
+    DrawWrapped(passive, left.x + 20.0f, left.y + 266.0f, textWidth, size, size + 3, WHITE);
+
+    DrawAbilityCodex(hero.hero, { right.x + 16.0f, right.y + 16.0f, right.width - 32.0f, right.height - 32.0f });
+
+    DrawText("Left / Right or 1 to 4: hero    Esc: back", 20, GetScreenHeight() - 32, 20, LIGHTGRAY);
+    const char* note = "Damage: share of the attack damage. Toughness: max health / (1 - armor).";
+    DrawText(note, GetScreenWidth() - 20 - MeasureText(note, 16), GetScreenHeight() - 30, 16, GRAY);
 }
 
 // Same size and row as the ability slots, just left of them
@@ -213,6 +259,7 @@ int main()
 
     int volume = 10;    // master volume in tenths, set with the arrows in the pause menu
     int menuIndex = 0;  // the highlighted button or hero card of the current screen
+    RunPhase codexReturn = RunPhase::TITLE; // the screen the codex was opened from
     bool muted = false; // M keeps the volume for when the sound comes back
 
     MusicStart(Track::TITLE);
@@ -235,33 +282,45 @@ int main()
         }
         SetMasterVolume(muted ? 0.0f : volume / 10.0f);
 
-        // The buttons, taken with Enter; each keeps its own key too. Pause: Resume, Restart, Change hero, Quit. Game over: the last three.
+        // The buttons, taken with Enter; each keeps its own key too. Title: Play, Codex, Quit. Pause: MENU_LABELS. Game over: the last three.
         int button = -1;
-        if (screen == RunPhase::TITLE) button = MenuNavigate(menuIndex, 2, false);
-        if (paused) button = MenuNavigate(menuIndex, 4, false);
-        if (deathShown) button = MenuNavigate(menuIndex, 3, true) + 1; // as in the pause menu, without Resume
-        if (deathShown && button == 0) button = -1;
+        if (screen == RunPhase::TITLE) button = MenuNavigate(menuIndex, 3, false);
+        if (paused) button = MenuNavigate(menuIndex, MENU_COUNT, false);
+        if (deathShown) button = MenuNavigate(menuIndex, 3, true) + GAME_OVER_FIRST; // as in the pause menu, without Resume and Codex
+        if (deathShown && button == GAME_OVER_FIRST - 1) button = -1;
+        if (screen == RunPhase::CODEX) {
+            MenuNavigate(menuIndex, CHARACTER_COUNT, true);
+            for (int i = 0; i < CHARACTER_COUNT; i++) {
+                if (IsKeyPressed(KEY_ONE + i)) menuIndex = i;
+            }
+        }
 
         if (IsKeyPressed(KEY_ESCAPE)) {
             if (screen == RunPhase::PLAYING) { run.phase = RunPhase::PAUSED; MusicPause(true); }
             else if (paused) { run.phase = RunPhase::PLAYING; MusicPause(false); }
             else if (screen == RunPhase::SELECT) run.phase = RunPhase::TITLE;
+            else if (screen == RunPhase::CODEX) run.phase = codexReturn;
             else if (screen == RunPhase::TITLE) quit = true;
         }
         else if (screen == RunPhase::TITLE && button == 0) {
             PlaySfx(Sfx::SELECT);
             run.phase = RunPhase::SELECT;
         }
-        else if ((screen == RunPhase::TITLE && button == 1) || ((paused || deathShown) && (button == 3 || IsKeyPressed(KEY_A)))) quit = true; // Q on an AZERTY keyboard
+        else if ((screen == RunPhase::TITLE || paused) && button == 1) {
+            PlaySfx(Sfx::SELECT);
+            codexReturn = screen;
+            run.phase = RunPhase::CODEX;
+        }
+        else if ((screen == RunPhase::TITLE && button == 2) || ((paused || deathShown) && (button == 4 || IsKeyPressed(KEY_A)))) quit = true; // Q on an AZERTY keyboard
         else if (paused && button == 0) { run.phase = RunPhase::PLAYING; MusicPause(false); }
 
-        if ((deathShown || paused) && (button == 2 || IsKeyPressed(KEY_C))) {
+        if ((deathShown || paused) && (button == 3 || IsKeyPressed(KEY_C))) {
             run.phase = RunPhase::SELECT;
             MusicStart(Track::TITLE);
         }
 
         int start = -1; // character of the run to start
-        if ((deathShown || paused) && (button == 1 || IsKeyPressed(KEY_R))) start = chosen;
+        if ((deathShown || paused) && (button == 2 || IsKeyPressed(KEY_R))) start = chosen;
         if (screen == RunPhase::SELECT) {
             for (int i = 0; i < CHARACTER_COUNT; i++) {
                 if (IsKeyPressed(KEY_ONE + i)) start = i;
@@ -381,9 +440,11 @@ int main()
 
         if (run.phase != shownPhase) {
             if (shownPhase == RunPhase::PLAYING) overlayTime = 0.0f;
+            const bool fromCodex = shownPhase == RunPhase::CODEX;
             shownPhase = run.phase;
             phaseTime = 0.0f;
-            menuIndex = run.phase == RunPhase::SELECT ? chosen : 0; // the hero of the last run stays highlighted
+            if (run.phase == RunPhase::SELECT || run.phase == RunPhase::CODEX) menuIndex = chosen; // the hero of the last run stays highlighted
+            else menuIndex = fromCodex ? 1 : 0; // back on the Codex button
         }
         const float frameTime = GetFrameTime(); // the menus animate while the game is frozen
         phaseTime += frameTime;
@@ -397,7 +458,7 @@ int main()
         BackgroundDraw(layers, LAYER_COUNT);
 
         if (run.phase == RunPhase::TITLE) DrawTitle(phaseTime, menuIndex);
-        else {
+        else if (!(run.phase == RunPhase::CODEX && codexReturn == RunPhase::TITLE)) { // no run behind a codex opened from the title
             // Follow the player horizontally
             float halfWidth = GetScreenWidth() / 2.0f;
             Rectangle playerHitbox = player.getHitbox();
@@ -423,7 +484,7 @@ int main()
             FormatTime(clock, sizeof clock, run.time);
             if (combat.flash > 0.0f) DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(WHITE, 0.6f * combat.flash / BOMB_FLASH_TIME));
 
-            if (run.phase != RunPhase::SELECT) { // no run yet: the HUD would show the previous hero
+            if (run.phase != RunPhase::SELECT && run.phase != RunPhase::CODEX) { // no run yet: the HUD would show the previous hero; the codex covers the screen
                 DrawHealthBar(hud, player.getStats(), player.getBarrier());
                 DrawXpBar(hud, player);
                 DrawPassive(player.getCharacter(), player.getPassiveStacks());
@@ -469,6 +530,10 @@ int main()
         if (run.phase == RunPhase::PAUSED) {
             DrawBackdrop(overlayTime);
             DrawPauseMenu(player, run, abilities, characterTextures[chosen], volume, muted, menuIndex, phaseTime);
+        }
+        else if (run.phase == RunPhase::CODEX) {
+            DrawBackdrop(codexReturn == RunPhase::TITLE ? phaseTime : overlayTime);
+            DrawCodex(menuIndex, characterTextures, phaseTime);
         }
         else if (muted) {
             DrawText("Muted (M)", GetScreenWidth() - MeasureText("Muted (M)", 20) - 20, 20, 20, LIGHTGRAY);
