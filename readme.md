@@ -61,6 +61,8 @@ The configure step failed. Fix its error first, then build again.
 
 ## Credits
 
+Last Night is made by SamiLumine and Claude (Anthropic). The game shows these credits too, on the Credits screen of the title menu.
+
 The swordsman (`assets/sprite-sheets/swordsman.png`) is [Martial Hero](https://luizmelo.itch.io/martial-hero) by LuizMelo, licensed CC0. Its eight animation strips were assembled into one sheet: idle, run, jump, fall, attack 1, attack 2, hit and death.
 
 The bat (`assets/sprite-sheets/bat.png`) is [Bat (32x32)](https://opengameart.org/content/bat-32x32) by MoikMellah, licensed CC0. It was cropped to the brown flight frames and its background made transparent.

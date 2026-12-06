@@ -224,7 +224,9 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float 
 
         DrawRectangle((int)card.x + 12, (int)card.y + 276, (int)width - 24, 1, Fade(WHITE, 0.4f));
         const char* passive = PassiveDescription(character);
-        const int size = DrawWrapped(passive, 0.0f, 0.0f, width - 32, 18, 21, WHITE, false) > 3 ? 16 : 18; // a long passive shrinks to stay above the stats
+        const float room = 86.0f; // up to the stats
+        int size = 18; // a long passive shrinks to stay above the stats
+        while (size > 12 && DrawWrapped(passive, 0.0f, 0.0f, width - 32, size, size + 3, WHITE, false) * (size + 3.0f) > room) size -= 2;
         DrawWrapped(passive, card.x + 16, card.y + 286, width - 32, size, size + 3, WHITE);
 
         const Stats& base = character.base;

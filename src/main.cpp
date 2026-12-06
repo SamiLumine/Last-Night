@@ -64,6 +64,10 @@ static void DrawTextCentered(const char* text, int y, int fontSize, Color color)
     DrawText(text, (GetScreenWidth() - MeasureText(text, fontSize)) / 2, y, fontSize, color);
 }
 
+static const char* MADE_BY = "Made by SamiLumine & Claude";
+static const char* TITLE_LABELS[] = { "Play", "Codex", "Achievements", "Credits", "Quit" }; // the order of the buttons in main
+static const int TITLE_COUNT = (int)std::size(TITLE_LABELS);
+
 static void DrawTitle(float time, int selected)
 {
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.45f));
@@ -71,9 +75,47 @@ static void DrawTitle(float time, int selected)
     DrawTextCentered("How long will you last?", 310, 30, Fade(LIGHTGRAY, EaseOutCubic(time - 0.3f)));
 
     const float width = 320.0f, x = (GetScreenWidth() - width) / 2.0f;
-    const char* labels[] = { "Play", "Codex", "Achievements", "Quit" };
-    for (int i = 0; i < 4; i++) DrawMenuButton({ x, 400.0f + i * 68.0f, width, 58.0f }, labels[i], i == 3 ? "Esc" : nullptr, selected == i, i, time - 0.4f); // after the title
+    for (int i = 0; i < TITLE_COUNT; i++) {
+        DrawMenuButton({ x, 380.0f + i * 60.0f, width, 52.0f }, TITLE_LABELS[i], i == TITLE_COUNT - 1 ? "Esc" : nullptr, selected == i, i, time - 0.4f); // after the title
+    }
     DrawText("Up / Down: choose    Enter: confirm", 20, GetScreenHeight() - 40, 20, GRAY);
+    DrawText(MADE_BY, GetScreenWidth() - 20 - MeasureText(MADE_BY, 20), GetScreenHeight() - 40, 20, GRAY);
+}
+
+// Every asset comes from someone else; the readme gives the links and what was changed
+struct Credit { const char* what; const char* work; const char* author; };
+static const Credit CREDITS[] = {
+    { "Game", "Last Night", "SamiLumine & Claude (Anthropic)" },
+    { "Heroes", "Martial Hero, Wizard Pack, Huntress 2, Hero Knight", "LuizMelo - CC0" },
+    { "Monsters", "Monsters Creatures Fantasy, Evil Wizard", "LuizMelo - CC0" },
+    { "Bat", "Bat (32x32)", "MoikMellah - CC0" },
+    { "Background", "GothicVania Cemetery Pack", "Luis Zuno (ansimuz) - CC0 / CC-BY 3.0" },
+    { "Spell effects", "PVFX Foundry", "Pixel VFX Studio (nerijs) - CC0" },
+    { "Icons", "RPG Ability Icons Collection", "frosty_rabbid (Wildan R) - CC0" },
+    { "Blade Dance sword", "Idylwild's Arsenal", "Idylwild - CC0" },
+    { "Archer's wings", "White wing, 32x32", "twiswist - CC0" },
+    { "Sound effects", "512 Sound Effects (8-bit style)", "Juhani Junkala (SubspaceAudio) - CC0" },
+    { "Music", "5 Chiptunes (Action)", "Juhani Junkala (SubspaceAudio) - CC0" },
+    { "Engine", "raylib", "Ramon Santamaria (raysan5) - zlib license" },
+};
+
+// Two columns of credits, in a panel
+static void DrawCredits(float time)
+{
+    DrawMenuTitle("CREDITS", 24.0f, 56.0f, GOLD, time, false);
+    const Rectangle panel = { 40.0f, 110.0f, GetScreenWidth() - 80.0f, 520.0f };
+    DrawPanel(panel, time);
+    const int perColumn = ((int)std::size(CREDITS) + 1) / 2;
+    const float columnWidth = (panel.width - 60.0f) / 2.0f;
+    for (int i = 0; i < (int)std::size(CREDITS); i++) {
+        const int x = (int)(panel.x + 30.0f + (i / perColumn) * (columnWidth + 20.0f));
+        const int y = (int)(panel.y + 24.0f + (i % perColumn) * 82.0f);
+        DrawText(CREDITS[i].what, x, y, 22, GOLD);
+        DrawText(CREDITS[i].work, x, y + 26, 18, WHITE);
+        DrawText(CREDITS[i].author, x, y + 48, 16, LIGHTGRAY);
+    }
+    DrawTextCentered("Thank you to every artist who shares their work.", (int)(panel.y + panel.height) + 20, 20, LIGHTGRAY);
+    DrawText("Esc: back", 20, GetScreenHeight() - 32, 20, LIGHTGRAY);
 }
 
 static const char* MENU_LABELS[] = { "Resume", "Codex", "Achievements", "Restart", "Change hero", "Quit" }; // the order of the buttons in main
@@ -287,7 +329,7 @@ int main()
 
         // The buttons, taken with Enter; each keeps its own key too. Title: Play, Codex, Achievements, Quit. Pause: MENU_LABELS. Game over: the last three.
         int button = -1;
-        if (screen == RunPhase::TITLE) button = MenuNavigate(menuIndex, 4, false);
+        if (screen == RunPhase::TITLE) button = MenuNavigate(menuIndex, TITLE_COUNT, false);
         if (paused) button = MenuNavigate(menuIndex, MENU_COUNT, false);
         if (deathShown) button = MenuNavigate(menuIndex, 3, true) + GAME_OVER_FIRST; // as in the pause menu, without Resume, Codex and Achievements
         if (deathShown && button == GAME_OVER_FIRST - 1) button = -1;
@@ -303,7 +345,7 @@ int main()
             if (screen == RunPhase::PLAYING) { run.phase = RunPhase::PAUSED; MusicPause(true); }
             else if (paused) { run.phase = RunPhase::PLAYING; MusicPause(false); }
             else if (screen == RunPhase::SELECT) run.phase = RunPhase::TITLE;
-            else if (screen == RunPhase::CODEX || screen == RunPhase::ACHIEVEMENTS) run.phase = codexReturn;
+            else if (screen == RunPhase::CODEX || screen == RunPhase::ACHIEVEMENTS || screen == RunPhase::CREDITS) run.phase = codexReturn;
             else if (screen == RunPhase::TITLE) quit = true;
         }
         else if (screen == RunPhase::TITLE && button == 0) {
@@ -320,7 +362,12 @@ int main()
             codexReturn = screen;
             run.phase = RunPhase::ACHIEVEMENTS;
         }
-        else if ((screen == RunPhase::TITLE && button == 3) || ((paused || deathShown) && (button == 5 || IsKeyPressed(KEY_A)))) quit = true; // Q on an AZERTY keyboard
+        else if (screen == RunPhase::TITLE && button == 3) {
+            PlaySfx(Sfx::SELECT);
+            codexReturn = screen;
+            run.phase = RunPhase::CREDITS;
+        }
+        else if ((screen == RunPhase::TITLE && button == 4) || ((paused || deathShown) && (button == 5 || IsKeyPressed(KEY_A)))) quit = true; // Q on an AZERTY keyboard
         else if (paused && button == 0) { run.phase = RunPhase::PLAYING; MusicPause(false); }
 
         if ((deathShown || paused) && (button == 4 || IsKeyPressed(KEY_C))) {
@@ -456,7 +503,7 @@ int main()
 
         if (run.phase != shownPhase) {
             if (shownPhase == RunPhase::PLAYING) overlayTime = 0.0f;
-            const int back = shownPhase == RunPhase::CODEX ? 1 : shownPhase == RunPhase::ACHIEVEMENTS ? 2 : 0; // the button that opened it
+            const int back = shownPhase == RunPhase::CODEX ? 1 : shownPhase == RunPhase::ACHIEVEMENTS ? 2 : shownPhase == RunPhase::CREDITS ? 3 : 0; // the button that opened it
             shownPhase = run.phase;
             phaseTime = 0.0f;
             if (run.phase == RunPhase::SELECT || run.phase == RunPhase::CODEX) menuIndex = chosen; // the hero of the last run stays highlighted
@@ -475,7 +522,7 @@ int main()
         BackgroundDraw(layers, LAYER_COUNT);
 
         if (run.phase == RunPhase::TITLE) DrawTitle(phaseTime, menuIndex);
-        else if (!((run.phase == RunPhase::CODEX || run.phase == RunPhase::ACHIEVEMENTS) && codexReturn == RunPhase::TITLE)) { // no run behind a screen opened from the title
+        else if (!((run.phase == RunPhase::CODEX || run.phase == RunPhase::ACHIEVEMENTS || run.phase == RunPhase::CREDITS) && codexReturn == RunPhase::TITLE)) { // no run behind a screen opened from the title
             // Follow the player horizontally
             float halfWidth = GetScreenWidth() / 2.0f;
             Rectangle playerHitbox = player.getHitbox();
@@ -501,7 +548,7 @@ int main()
             FormatTime(clock, sizeof clock, run.time);
             if (combat.flash > 0.0f) DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(WHITE, 0.6f * combat.flash / BOMB_FLASH_TIME));
 
-            if (run.phase != RunPhase::SELECT && run.phase != RunPhase::CODEX && run.phase != RunPhase::ACHIEVEMENTS) { // no run yet: the HUD would show the previous hero; the codex and the achievements cover the screen
+            if (run.phase != RunPhase::SELECT && run.phase != RunPhase::CODEX && run.phase != RunPhase::ACHIEVEMENTS && run.phase != RunPhase::CREDITS) { // no run yet: the HUD would show the previous hero; the codex and the achievements cover the screen
                 DrawHealthBar(hud, player.getStats(), player.getBarrier());
                 DrawXpBar(hud, player);
                 DrawPassive(player.getCharacter(), player.getPassiveStacks());
@@ -555,6 +602,10 @@ int main()
         else if (run.phase == RunPhase::ACHIEVEMENTS) {
             DrawBackdrop(codexReturn == RunPhase::TITLE ? phaseTime : overlayTime);
             DrawAchievements(achievements, player, menuIndex, phaseTime);
+        }
+        else if (run.phase == RunPhase::CREDITS) {
+            DrawBackdrop(phaseTime);
+            DrawCredits(phaseTime);
         }
         else if (muted) {
             DrawText("Muted (M)", GetScreenWidth() - MeasureText("Muted (M)", 20) - 20, 20, 20, LIGHTGRAY);
