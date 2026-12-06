@@ -14,7 +14,7 @@ void UpgradeIconsLoad();
 void UpgradeIconsUnload();
 
 // Icons of the upgrades chosen so far, with their level
-void DrawTakenUpgrades(const Run& run);
+bool DrawTakenUpgrades(const Run& run, Vector2 corner = { 20.0f, 102.0f }); // one icon per upgrade taken, with its level; corner: top left of the row. False when none is taken
 
 // canRegen: false hides the health regeneration, which the hero never gets
 void DrawUpgradeMenu(const Run& run, const Stats& stats, const Stats& base, bool canRegen, float time); // time: since it opened

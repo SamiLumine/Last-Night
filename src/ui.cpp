@@ -57,6 +57,61 @@ void DrawPixelIcon(const Texture2D& icon, Vector2 center, int scale, Color tint)
     DrawTextureEx(icon, { floorf(center.x - icon.width * scale / 2.0f), floorf(center.y - icon.height * scale / 2.0f) }, 0.0f, (float)scale, tint);
 }
 
+void DrawIconCount(int count, Vector2 corner)
+{
+    const char* text = TextFormat("%d", count);
+    const int width = MeasureText(text, 20);
+    DrawRectangle((int)corner.x - width - 4, (int)corner.y - 20, width + 4, 20, Fade(BLACK, 0.7f));
+    DrawText(text, (int)corner.x - width - 2, (int)corner.y - 20, 20, WHITE);
+}
+
+int MenuNavigate(int& selected, int count, bool horizontal)
+{
+    if (IsKeyPressed(horizontal ? KEY_LEFT : KEY_UP)) selected = (selected + count - 1) % count;
+    if (IsKeyPressed(horizontal ? KEY_RIGHT : KEY_DOWN)) selected = (selected + 1) % count;
+    return IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER) ? selected : -1;
+}
+
+void DrawMenuButton(Rectangle box, const char* label, const char* key, bool selected, int index, float time)
+{
+    if (!CardIntro(box, index, time)) return;
+    const int textY = (int)(box.y + (box.height - 28.0f) / 2.0f);
+
+    if (selected) { // gold, with a marker and a slow glow
+        float glow = 0.5f + 0.5f * sinf(time * 4.0f);
+        DrawRectangleRec(box, Color{ 70, 55, 20, 230 });
+        DrawRectangleRec(box, Fade(GOLD, 0.08f + 0.08f * glow));
+        DrawRectangleLinesEx(box, 3.0f, GOLD);
+        DrawTriangle({ box.x + 14.0f, box.y + box.height / 2.0f - 9.0f }, { box.x + 14.0f, box.y + box.height / 2.0f + 9.0f }, { box.x + 26.0f, box.y + box.height / 2.0f }, GOLD);
+    }
+    else {
+        DrawRectangleRec(box, Fade(DARKBLUE, 0.75f));
+        DrawRectangleLinesEx(box, 2.0f, Fade(WHITE, 0.45f));
+    }
+    DrawShadowedText(label, (int)box.x + 40, textY, 28, selected ? GOLD : WHITE);
+    if (key) DrawText(key, (int)(box.x + box.width) - 16 - MeasureText(key, 20), textY + 5, 20, selected ? Fade(GOLD, 0.8f) : GRAY);
+    DrawCardShine(box, index, time);
+}
+
+void DrawPanel(Rectangle box, float time)
+{
+    float alpha = EaseOutCubic(time / FADE_TIME);
+    DrawRectangleRec(box, Fade(Color{ 10, 12, 30, 255 }, 0.75f * alpha));
+    DrawRectangleLinesEx(box, 2.0f, Fade(GOLD, 0.35f * alpha));
+}
+
+void DrawVolumeBar(Rectangle box, int volume, bool muted)
+{
+    const float gap = 4.0f;
+    const float width = (box.width - 9.0f * gap) / 10.0f;
+    for (int i = 0; i < 10; i++) {
+        Rectangle segment = { box.x + i * (width + gap), box.y, width, box.height };
+        bool lit = i < volume;
+        DrawRectangleRec(segment, lit ? (muted ? GRAY : GOLD) : Fade(WHITE, 0.12f));
+        if (lit && !muted) DrawRectangle((int)segment.x, (int)segment.y, (int)segment.width, 3, Color{ 255, 240, 170, 255 }); // a lit top edge
+    }
+}
+
 void DrawShadowedText(const char* text, int x, int y, int size, Color color)
 {
     DrawText(text, x + size / 15 + 1, y + size / 15 + 1, size, Fade(BLACK, 0.7f * color.a / 255.0f));

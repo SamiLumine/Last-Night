@@ -25,4 +25,5 @@ void ApplyItem(Item item, Combat& combat, EnemyPool& enemies, Player& player);
 void ItemIconsLoad();
 void ItemIconsUnload();
 void DrawItemMenu(const Run& run, const Player& player, float time); // time: since it opened
+bool DrawKeptItems(const Player& player, Vector2 corner); // the items that last, with their count; false when there is none
 const char* ItemName(Item item);

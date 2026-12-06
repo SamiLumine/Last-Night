@@ -442,6 +442,19 @@ void AbilitiesDraw(const Abilities& abilities, const Player& player)
     }
 }
 
+bool DrawLearnedAbilities(const Abilities& abilities, Vector2 corner)
+{
+    const float size = 48.0f;
+    float x = corner.x;
+    for (const AbilitySlot& slot : abilities.slots) {
+        if (slot.ability == NO_ABILITY) continue;
+        DrawAbilityIcon(slot.ability, { x + size / 2.0f, corner.y + size / 2.0f }, 2, true);
+        DrawIconCount(slot.level, { x + size, corner.y + size });
+        x += size + 6.0f;
+    }
+    return x > corner.x;
+}
+
 // An empty slot, until an ability is learned there
 static void DrawPadlock(Vector2 center)
 {

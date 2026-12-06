@@ -85,6 +85,20 @@ void ApplyItem(Item item, Combat& combat, EnemyPool& enemies, Player& player)
     }
 }
 
+bool DrawKeptItems(const Player& player, Vector2 corner)
+{
+    const float size = 48.0f;
+    const struct { Item item; int count; } kept[] = { { Item::SHIELD, player.getShields() }, { Item::WHETSTONE, player.getWhetstones() } };
+    float x = corner.x;
+    for (const auto& k : kept) {
+        if (k.count == 0) continue;
+        DrawPixelIcon(itemIcons[(int)k.item], { x + size / 2.0f, corner.y + size / 2.0f }, 2, WHITE);
+        DrawIconCount(k.count, { x + size, corner.y + size });
+        x += size + 6.0f;
+    }
+    return x > corner.x;
+}
+
 static const char* ItemText(Item item, const Player& player)
 {
     switch (item) {

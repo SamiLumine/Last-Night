@@ -31,14 +31,14 @@ Dernière mise à jour : étape 28 (le cimetière de nuit).
 
 | État | Ce qui se passe | Sortie |
 |---|---|---|
-| Écran titre | Au lancement : nom du jeu sur le décor qui défile | `Entrée` : sélection ; `Échap` : quitter |
+| Écran titre | Au lancement : nom du jeu sur le décor qui défile, boutons Play et Quit | `↑` `↓` puis `Entrée` ; `Échap` : quitter |
 | Partie en cours | Tout bouge | PV à 0 → game over ; coffre touché ou XP suffisante → choix |
-| Sélection | Après l'écran titre et après `C` : choix du personnage | Touche `1` à `4` ; `Échap` : retour au titre |
+| Sélection | Après l'écran titre et après `C` : choix du personnage | `←` `→` puis `Entrée`, ou directement `1` à `4` ; `Échap` : retour au titre |
 | Choix d'amélioration | Jeu figé, 3 propositions | Touche `1`, `2` ou `3` |
 | Choix de compétence | Jeu figé, 3 propositions, aux niveaux 10, 20, 30... | Touche `1`, `2` ou `3` |
 | Remplacement | Jeu figé, quand les 3 emplacements sont pris | `1` `2` `3` remplace, `4` revient au choix |
 | Coffre | Jeu figé, 3 objets ; passe avant les niveaux en attente | Touche `1`, `2` ou `3` |
-| Game over | Jeu figé, temps, record et récapitulatif de la partie affichés | `R` : même personnage ; `C` : sélection |
+| Game over | Jeu figé, temps, record et récapitulatif de la partie affichés, boutons Restart, Change hero, Quit | `←` `→` puis `Entrée` ; ou `R` : même personnage ; `C` : sélection ; `Q` : quitter |
 
 Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qui l'emporte.
 
@@ -56,15 +56,16 @@ Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qu
 | `R` | Recommencer, en pause ou après un game over (une fois l'animation de mort finie) |
 | `Maj gauche` | Sprint, voir [Moveset actuel](#moveset-actuel) |
 | `F1` | Afficher ou masquer les repères de débogage |
-| `Entrée` | Passer l'écran titre |
+| `Entrée` | Valider le bouton ou la carte en surbrillance (écran titre, choix du héros, pause, game over) |
+| `↑` `↓` | Déplacer la surbrillance des boutons, à l'écran titre et en pause |
 | `Échap` | Mettre en pause ou reprendre pendant la partie ; revenir à l'écran titre depuis le choix du héros ; quitter depuis l'écran titre |
-| `Q` | Quitter, depuis la pause (position physique d'un clavier AZERTY) |
+| `Q` | Quitter, depuis la pause ou le game over (position physique d'un clavier AZERTY) |
 | `M` | Couper ou remettre le son, à tout moment (position physique d'un clavier AZERTY) ; le volume choisi est gardé |
-| `←` `→` | Baisser ou monter le volume par pas de 10 %, en pause |
+| `←` `→` | Baisser ou monter le volume par pas de 10 %, en pause ; déplacer la surbrillance au choix du héros et au game over |
 
 L'attaque de base est automatique, il n'y a pas de touche.
 
-**Pause** : le jeu, le chronomètre et la musique s'arrêtent ; un voile sombre affiche les touches. `Échap` ne met en pause que pendant le jeu lui-même, pas dans les menus de niveau ni après la mort.
+**Pause** : le jeu, le chronomètre et la musique s'arrêtent sous un voile sombre (étape 50). À gauche, quatre boutons (Resume, Restart, Change hero, Quit, chacun avec sa touche écrite à droite) et la barre de volume en dix segments, avec « Muted » en rouge quand le son est coupé. À droite, le résumé de la partie : le héros animé, sa classe, son niveau, le temps, les kills, son passif, puis ses sorts, ses améliorations et ses objets gardés (Bouclier, Pierre à aiguiser) avec leurs niveaux ou leur nombre. `Échap` ne met en pause que pendant le jeu lui-même, pas dans les menus de niveau ni après la mort.
 
 ## Joueur
 
@@ -77,7 +78,7 @@ L'attaque de base est automatique, il n'y a pas de touche.
 | Archère (Archer) | Distance | **Explosive Arrows** : une flèche critique explose et inflige 100 % des dégâts aux ennemis à moins de 110 px de sa cible (`EXPLOSIVE_ARROW_DAMAGE`, `EXPLOSIVE_ARROW_RADIUS`). Une explosion ne déclenche pas d'autre explosion. Chaque flèche critique **raccourcit aussi de 0,2 s la recharge de ses sorts** en cours (étape 49, `ARCHER_CRIT_COOLDOWN`), explosions et sorts critiques exclus. **Dégâts critiques de départ : 200 %** au lieu de 150 % (`ARCHER_CRIT_DAMAGE`). Son **esquive grandit** de 0,5 point à chaque niveau (étape 44, `ARCHER_GROWTH_DODGE`), dans la limite de 80 % (`DODGE_MAX`). **Pénétration d'armure** (étape 46) : ses coups, explosions et sorts compris, ignorent 1 % de l'armure des monstres par niveau (`ARCHER_PIERCE_PER_LEVEL`), 15 % au plus, atteints au niveau 15 (`ARCHER_PIERCE_MAX`). Contre l'armure maximale des monstres (70 %), elle n'en subit plus que 59,5 %, donc +35 % de dégâts. Elle ne traverse pas la réduction des dégâts finaux. Le panneau de stats l'affiche (« Armor pierce ») |
 | Chevalier (Knight) | Tank (mêlée) | **Bastion** : +1 point d'armure à chaque niveau (`KNIGHT_GROWTH_ARMOR`, dans la limite de 50 %), et une **aura** qui frappe toutes les 0,5 s chaque ennemi qui la touche (`KNIGHT_AURA_TICK`). Elle grandit avec les **PV max** : rayon de 80 px + 0,5 px par PV (`KNIGHT_AURA_RADIUS`, `KNIGHT_AURA_RADIUS_PER_HEALTH`), 350 px au plus (`KNIGHT_AURA_RADIUS_MAX`) ; dégâts de 5 % des PV max par coup (`KNIGHT_AURA_DAMAGE_PER_HEALTH`). Au départ : 160 px, 8 dégâts par coup (16 par seconde). Ses coups passent par l'armure des monstres, peuvent être critiques et continuent pendant les compétences. Un cercle orangé la montre autour de lui. Elle **soigne** : 0,08 % des PV max par seconde pour chaque ennemi dedans, 10 ennemis comptés au plus (`KNIGHT_AURA_HEAL`, `KNIGHT_AURA_HEAL_ENEMIES`), soit 0,8 % des PV max par seconde au cœur d'une foule, même s'il n'a pas de régénération |
 
-Le personnage se choisit après l'écran titre (touche `1` à `4`) et après un game over (touche `C`).
+Le personnage se choisit après l'écran titre et après un game over (touche `C`) : `←` `→` déplacent la surbrillance (bordure dorée, carte levée, les autres assombries), `Entrée` lance la partie, et `1` à `4` la lancent directement. Le héros de la dernière partie est en surbrillance à l'ouverture.
 
 Le passif est un badge à droite de la barre de vie ; sa description s'affiche quand la souris le survole. **Le soin du vol de vie se voit** : un chiffre vert au-dessus de l'épéiste additionne les PV rendus et s'efface 1 s après le dernier soin (`HEAL_NUMBER_TIME`). Il ne compte que les PV réellement gagnés : à PV pleins, rien ne s'affiche.
 
@@ -566,7 +567,7 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
   - **Barre de PV** : la vie perdue reste un instant en clair (0,4 s) puis se résorbe ; un **bouclier** (Arcane Ward du mage, barrière de Rampart du chevalier) s'ajoute en lavande à la suite de la vie, avec « +N » après les PV. Si vie et bouclier dépassent les PV max, la barre se resserre pour tout contenir ; le contour s'éclaire en vert après un soin d'au moins 0,5 % des PV max, et pulse en rouge sous 30 % des PV.
   - **Barre d'XP** : elle se remplit en douceur, parcourue d'un reflet.
   - **Récapitulatif de fin de partie** (étape 43), sous « Survived » et le record, ses lignes glissant l'une après l'autre : à gauche ennemis tués, tués par minute, dégâts infligés (sans ce qui dépasse les PV de l'ennemi), plus gros coup (tel qu'affiché), mana dépensé ; à droite dégâts encaissés, absorbés (barrière, bouclier), coups évités (esquive, objet Shield), puis les soins par source : régénération, vol de vie, aura, Taunt, montées de niveau (croissance et Vitality). Une ligne à zéro n'est pas affichée ; les grands nombres s'abrègent (123k, 1.2M).
-  - **Fondus au noir** au lancement du jeu et au début de chaque partie. Le titre du jeu et « GAME OVER » apparaissent avec le même rebond ; « Press Enter » pulse doucement au lieu de clignoter.
+  - **Fondus au noir** au lancement du jeu et au début de chaque partie. Le titre du jeu et « GAME OVER » apparaissent avec le même rebond. Depuis l'étape 50, les menus ont des **boutons** : celui en surbrillance est doré, marqué d'une flèche et luit doucement ; les boutons montent l'un après l'autre comme les cartes.
 
 ## Sons et musique
 
@@ -673,3 +674,4 @@ Rien de cette liste n'est dans le jeu.
 | 47 | Icônes des 14 compétences et des 4 passifs refaites en pixel art, avec le pack CC0 RPG Ability Icons Collection de frosty_rabbid, au lieu de formes dessinées en code. Le niveau d'une compétence s'affiche sur un fond sombre. Aucun chiffre de jeu ne change |
 | 48 | Icônes des 8 améliorations, du sprint et des objets en pixel art (même pack CC0). L'Aimant quitte les coffres, remplacé par l'Élixir (+15 % de PV max, soignés), la Pierre à aiguiser (+20 % de dégâts contre élites et boss, cumulable) et le Sablier (recharges des compétences ×0,85). Simulation, survie médiane (robot bon / moyen / faible) : épéiste 414 / 565 / 578 s, mage 756 / 754 / 380 s, archère 665 / 587 / 552 s, chevalier 471 / 549 / 199 s, dans le bruit des mesures précédentes |
 | 49 | Archère : Gravity Arrow remplace Piercing Arrow (champ de 2,5 s qui attire et affaiblit les ennemis, une Taunt à distance) ; nouveau sort Eagle Eye (+40 % de vitesse d'attaque, +50 points de dégâts critiques pendant 5 s) ; chaque flèche critique raccourcit de 0,2 s la recharge de ses sorts. Effets animés du même pack PVFX Foundry (vortex et flammes dorées). Icône d'Armor : un bouclier d'acier à croix dorée, dessiné pour le jeu dans le cadre du pack d'icônes. Simulation, survie médiane de l'archère (robot bon / moyen / faible) : 691 / 651 / 647 s (665 / 587 / 552 avant). Quand le champ retenait ses tirs comme Arrow Rain : 583 / 585 / 607 s |
+| 50 | Menus refaits : boutons à parcourir avec les flèches et `Entrée` (les touches gardent leur effet) sur l'écran titre (Play, Quit), en pause (Resume, Restart, Change hero, Quit) et au game over (Restart, Change hero, Quit ; `Q` y quitte aussi). La pause montre une barre de volume et le résumé de la partie (héros, niveau, temps, kills, sorts, améliorations, objets gardés). Au choix du héros, une carte en surbrillance se choisit avec `←` `→` et `Entrée`. Aucun chiffre de jeu ne change |

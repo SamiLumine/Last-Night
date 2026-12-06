@@ -62,13 +62,69 @@ static void DrawTextCentered(const char* text, int y, int fontSize, Color color)
     DrawText(text, (GetScreenWidth() - MeasureText(text, fontSize)) / 2, y, fontSize, color);
 }
 
-static void DrawTitle(float time)
+static void DrawTitle(float time, int selected)
 {
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.45f));
-    DrawMenuTitle(GAME_TITLE, 190.0f, 130.0f, GOLD, time, false);
-    DrawTextCentered("How long will you last?", 340, 30, Fade(LIGHTGRAY, EaseOutCubic(time - 0.3f)));
-    if (time > 0.6f) DrawTextCentered("Press Enter", 470, 40, Fade(WHITE, 0.55f + 0.45f * sinf(time * 4.0f))); // breathes
-    DrawText("Esc: quit", 20, GetScreenHeight() - 40, 20, LIGHTGRAY);
+    DrawMenuTitle(GAME_TITLE, 160.0f, 130.0f, GOLD, time, false);
+    DrawTextCentered("How long will you last?", 310, 30, Fade(LIGHTGRAY, EaseOutCubic(time - 0.3f)));
+
+    const float width = 320.0f, x = (GetScreenWidth() - width) / 2.0f;
+    DrawMenuButton({ x, 420.0f, width, 60.0f }, "Play", nullptr, selected == 0, 0, time - 0.4f); // after the title
+    DrawMenuButton({ x, 494.0f, width, 60.0f }, "Quit", "Esc", selected == 1, 1, time - 0.4f);
+    DrawText("Up / Down: choose    Enter: confirm", 20, GetScreenHeight() - 40, 20, GRAY);
+}
+
+static const char* MENU_LABELS[] = { "Resume", "Restart", "Change hero", "Quit" }; // the order of the buttons in main
+static const char* MENU_KEYS[]   = { "Esc", "R", "C", "Q" };
+
+// Buttons and volume on the left, the run so far on the right
+static void DrawPauseMenu(const Player& player, const Run& run, const Abilities& abilities, const Texture2D& heroTexture, int volume, bool muted, int selected, float time)
+{
+    DrawMenuTitle("PAUSE", 72.0f, 72.0f, WHITE, time, false); // under the clock
+    const Rectangle left = { 110.0f, 172.0f, 400.0f, 440.0f };
+    const Rectangle right = { 540.0f, 172.0f, 630.0f, 440.0f };
+    DrawPanel(left, time);
+    DrawPanel(right, time);
+
+    for (int i = 0; i < 4; i++) DrawMenuButton({ left.x + 24.0f, left.y + 24.0f + i * 74.0f, left.width - 48.0f, 60.0f }, MENU_LABELS[i], MENU_KEYS[i], selected == i, i, time);
+
+    const int vx = (int)left.x + 24, vy = (int)left.y + 340;
+    DrawText("Volume", vx, vy, 22, LIGHTGRAY);
+    const char* level = muted ? "Muted" : TextFormat("%d%%", volume * 10);
+    DrawText(level, (int)(left.x + left.width) - 24 - MeasureText(level, 22), vy, 22, muted ? RED : WHITE);
+    DrawVolumeBar({ left.x + 24.0f, (float)vy + 32.0f, left.width - 48.0f, 22.0f }, volume, muted);
+    DrawText(muted ? "Left / Right: volume    M: sound on" : "Left / Right: volume    M: mute", vx, vy + 66, 18, GRAY);
+
+    // The hero, where the run stands, and what it has gathered
+    const Character& hero = player.getCharacter();
+    const int rx = (int)right.x, ry = (int)right.y;
+    DrawCharacterIdle(hero, heroTexture, { right.x + 90.0f, right.y + 190.0f }, 1.0f);
+    DrawText(hero.name, rx + 190, ry + 20, 32, WHITE);
+    DrawText(hero.className, rx + 190, ry + 56, 20, LIGHTGRAY);
+    char clock[16];
+    FormatTime(clock, sizeof clock, run.time);
+    DrawText(TextFormat("Level %d", player.getLevel()), rx + 190, ry + 84, 24, GOLD);
+    DrawText(TextFormat("%s    %d kills", clock, player.getTally().kills), rx + 330, ry + 86, 22, WHITE);
+    DrawPassiveIcon(hero.passive, { right.x + 190.0f, right.y + 124.0f });
+    DrawText(hero.passiveName, rx + 250, ry + 138, 22, GOLD);
+    DrawRectangle(rx + 24, ry + 200, (int)right.width - 48, 1, Fade(WHITE, 0.3f));
+
+    const char* rows[] = { "Spells", "Upgrades", "Items" };
+    for (int i = 0; i < 3; i++) {
+        const float rowY = right.y + 222.0f + i * 72.0f;
+        DrawText(rows[i], rx + 24, (int)rowY + 14, 22, LIGHTGRAY);
+        const Vector2 corner = { right.x + 160.0f, rowY };
+        bool any = i == 0 ? DrawLearnedAbilities(abilities, corner) : i == 1 ? DrawTakenUpgrades(run, corner) : DrawKeptItems(player, corner);
+        if (!any) DrawText("None yet", (int)corner.x, (int)rowY + 16, 20, GRAY);
+    }
+}
+
+// Restart, Change hero and Quit, side by side under the recap
+static void DrawGameOverButtons(float y, int selected, float time)
+{
+    const float width = 290.0f, gap = 20.0f;
+    const float x = (GetScreenWidth() - 3.0f * width - 2.0f * gap) / 2.0f;
+    for (int i = 0; i < 3; i++) DrawMenuButton({ x + i * (width + gap), y, width, 54.0f }, MENU_LABELS[i + 1], MENU_KEYS[i + 1], selected == i, i, time);
 }
 
 // Same size and row as the ability slots, just left of them
@@ -156,6 +212,7 @@ int main()
     float runTime = 0.0f;     // since the run started, for its fade from black
 
     int volume = 10;    // master volume in tenths, set with the arrows in the pause menu
+    int menuIndex = 0;  // the highlighted button or hero card of the current screen
     bool muted = false; // M keeps the volume for when the sound comes back
 
     MusicStart(Track::TITLE);
@@ -169,37 +226,48 @@ int main()
         if (IsKeyPressed(KEY_F1)) showDebug = !showDebug;
         // Physical keys, as the ability slots: M on an AZERTY keyboard
         if (IsKeyPressed(KEY_SEMICOLON)) muted = !muted;
-        if (run.phase == RunPhase::PAUSED) {
+        const RunPhase screen = run.phase; // a key acts on the screen it was pressed on, not on the one it opens
+        const bool paused = screen == RunPhase::PAUSED;
+        const bool deathShown = screen == RunPhase::GAME_OVER && run.deathTime >= PLAYER_DEATH_TIME;
+        if (paused) {
             if (IsKeyPressed(KEY_LEFT)) volume = std::max(0, volume - 1);
             if (IsKeyPressed(KEY_RIGHT)) volume = std::min(10, volume + 1);
         }
         SetMasterVolume(muted ? 0.0f : volume / 10.0f);
 
+        // The buttons, taken with Enter; each keeps its own key too. Pause: Resume, Restart, Change hero, Quit. Game over: the last three.
+        int button = -1;
+        if (screen == RunPhase::TITLE) button = MenuNavigate(menuIndex, 2, false);
+        if (paused) button = MenuNavigate(menuIndex, 4, false);
+        if (deathShown) button = MenuNavigate(menuIndex, 3, true) + 1; // as in the pause menu, without Resume
+        if (deathShown && button == 0) button = -1;
+
         if (IsKeyPressed(KEY_ESCAPE)) {
-            if (run.phase == RunPhase::PLAYING) { run.phase = RunPhase::PAUSED; MusicPause(true); }
-            else if (run.phase == RunPhase::PAUSED) { run.phase = RunPhase::PLAYING; MusicPause(false); }
-            else if (run.phase == RunPhase::SELECT) run.phase = RunPhase::TITLE;
-            else if (run.phase == RunPhase::TITLE) quit = true;
+            if (screen == RunPhase::PLAYING) { run.phase = RunPhase::PAUSED; MusicPause(true); }
+            else if (paused) { run.phase = RunPhase::PLAYING; MusicPause(false); }
+            else if (screen == RunPhase::SELECT) run.phase = RunPhase::TITLE;
+            else if (screen == RunPhase::TITLE) quit = true;
         }
-        else if (run.phase == RunPhase::TITLE && IsKeyPressed(KEY_ENTER)) {
+        else if (screen == RunPhase::TITLE && button == 0) {
             PlaySfx(Sfx::SELECT);
             run.phase = RunPhase::SELECT;
         }
-        bool paused = run.phase == RunPhase::PAUSED;
-        if (paused && IsKeyPressed(KEY_A)) quit = true; // Q on an AZERTY keyboard
+        else if ((screen == RunPhase::TITLE && button == 1) || ((paused || deathShown) && (button == 3 || IsKeyPressed(KEY_A)))) quit = true; // Q on an AZERTY keyboard
+        else if (paused && button == 0) { run.phase = RunPhase::PLAYING; MusicPause(false); }
 
-        bool deathShown = run.phase == RunPhase::GAME_OVER && run.deathTime >= PLAYER_DEATH_TIME;
-        if ((deathShown || paused) && IsKeyPressed(KEY_C)) {
+        if ((deathShown || paused) && (button == 2 || IsKeyPressed(KEY_C))) {
             run.phase = RunPhase::SELECT;
             MusicStart(Track::TITLE);
         }
 
         int start = -1; // character of the run to start
-        if ((deathShown || paused) && IsKeyPressed(KEY_R)) start = chosen;
-        if (run.phase == RunPhase::SELECT) {
+        if ((deathShown || paused) && (button == 1 || IsKeyPressed(KEY_R))) start = chosen;
+        if (screen == RunPhase::SELECT) {
             for (int i = 0; i < CHARACTER_COUNT; i++) {
                 if (IsKeyPressed(KEY_ONE + i)) start = i;
             }
+            int picked = MenuNavigate(menuIndex, CHARACTER_COUNT, true);
+            if (picked >= 0) start = picked;
         }
 
         if (start >= 0) {
@@ -315,6 +383,7 @@ int main()
             if (shownPhase == RunPhase::PLAYING) overlayTime = 0.0f;
             shownPhase = run.phase;
             phaseTime = 0.0f;
+            menuIndex = run.phase == RunPhase::SELECT ? chosen : 0; // the hero of the last run stays highlighted
         }
         const float frameTime = GetFrameTime(); // the menus animate while the game is frozen
         phaseTime += frameTime;
@@ -327,7 +396,7 @@ int main()
 
         BackgroundDraw(layers, LAYER_COUNT);
 
-        if (run.phase == RunPhase::TITLE) DrawTitle(phaseTime);
+        if (run.phase == RunPhase::TITLE) DrawTitle(phaseTime, menuIndex);
         else {
             // Follow the player horizontally
             float halfWidth = GetScreenWidth() / 2.0f;
@@ -370,7 +439,7 @@ int main()
             bool menu = run.phase == RunPhase::LEVEL_UP || run.phase == RunPhase::SELECT || run.phase == RunPhase::ABILITY || run.phase == RunPhase::REPLACE || run.phase == RunPhase::CHEST;
             if (menu) DrawBackdrop(overlayTime);
             if (run.phase == RunPhase::LEVEL_UP) DrawUpgradeMenu(run, player.getStats(), player.getCharacter().base, player.getCharacter().canRegen, phaseTime);
-            if (run.phase == RunPhase::SELECT) DrawCharacterSelect(characterTextures, best, phaseTime);
+            if (run.phase == RunPhase::SELECT) DrawCharacterSelect(characterTextures, best, menuIndex, phaseTime);
             if (run.phase == RunPhase::ABILITY) DrawAbilityMenu(run, abilities, phaseTime);
             if (run.phase == RunPhase::REPLACE) DrawReplaceMenu(run, abilities, phaseTime);
             if (run.phase == RunPhase::CHEST) DrawItemMenu(run, player, phaseTime);
@@ -392,16 +461,14 @@ int main()
                     if (run.record) DrawTextCentered("New record!", 250, 30, GOLD);
                     else DrawTextCentered(TextFormat("Best %s", record), 250, 30, LIGHTGRAY);
                     float bottom = DrawRunRecap(player.getTally(), run.time, 320.0f, since);
-                    DrawTextCentered("Press R to restart, C to change hero", (int)bottom + 30, 30, WHITE);
+                    DrawGameOverButtons(bottom + 24.0f, menuIndex, since - 0.3f); // after the recap
                 }
             }
         }
 
         if (run.phase == RunPhase::PAUSED) {
             DrawBackdrop(overlayTime);
-            DrawMenuTitle("PAUSE", 240.0f, 80.0f, WHITE, phaseTime, false);
-            DrawTextCentered("Esc: resume    R: restart    C: change hero    Q: quit", 350, 30, WHITE);
-            DrawTextCentered(TextFormat("Left / Right: volume %d%%    %s", volume * 10, muted ? "M: sound on" : "M: mute"), 400, 30, LIGHTGRAY);
+            DrawPauseMenu(player, run, abilities, characterTextures[chosen], volume, muted, menuIndex, phaseTime);
         }
         else if (muted) {
             DrawText("Muted (M)", GetScreenWidth() - MeasureText("Muted (M)", 20) - 20, 20, 20, LIGHTGRAY);
