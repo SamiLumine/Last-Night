@@ -229,7 +229,7 @@ Un rayon ou une zone vise donc là où il touche **le plus d'ennemis**, à égal
 
 Mesuré en jeu (40 dégâts) : la tornade touche à 40, le clone s'arrête au premier ennemi en 0,08 à 0,14 s puis frappe à 24, l'Iaido frappe à 120 et fait traverser le héros de 307 à 23 px.
 
-Le Dash qu'avait l'épéiste (ruée d'environ 330 px, invulnérable, 80 % × 3 impacts) reste à l'archère, pour 16 mana (20 avant l'étape 51) et 4 s de recharge.
+Le Dash qu'avait l'épéiste (ruée d'environ 330 px, invulnérable, 80 % × 3 impacts) reste à l'archère ; depuis l'étape 55, il la fait aussi planer (voir sa table).
 
 **Chevalier** (quatre compétences de tank, qui se combinent depuis l'étape 53) :
 
@@ -244,7 +244,7 @@ Pommel Strike (25 mana, 7 s, un coup de pommeau à 250 % sur 260 px qui étourdi
 
 La Taunt attire les ennemis dans l'aura du chevalier. Vérifié en jeu : un ennemi à 261 px se trouve à 29 px 0,6 s plus tard ; ses coups sont réduits de moitié (5,2) ; la barrière absorbe un coup entier de 4,1 ; un ennemi étourdi reste figé à −205 px pendant 2 s. Étape 41 : une Taunt qui attire 3 ennemis les frappe pour 60 et rend 7,2 PV ; des spores renvoyées par Rampart touchent les champignons pour 40.
 
-**Mage** (quatre sorts) :
+**Mage** (cinq sorts depuis l'étape 55) :
 
 | Compétence | Mana | Recharge | Zone | Dégâts | Effet |
 |---|---|---|---|---|---|
@@ -252,6 +252,7 @@ La Taunt attire les ennemis dans l'aura du chevalier. Vérifié en jeu : un enne
 | Fire Rain | 40 | 9 s | Cercle de 150 px, ciblé | 90 % × 5 impacts | Pluie de feu de 1,5 s sur le groupe le plus dense |
 | Frost Nova | 30 | 10 s | Cercle de 280 px, autour | 60 % | Repousse et **ralentit** 3 s : vitesse × 0,4 (`ENEMY_SLOW_FACTOR`), ennemi teinté en bleu |
 | Time Stop | 35 | 14 s | Cercle de 320 px, autour | 30 % | Sort défensif : **fige** 2,5 s les ennemis touchés (`TIME_STOP_STUN`, × la part du recul subie, 1 s pour une élite) et **efface les tirs ennemis** dans le cercle |
+| Invisibility | 50 | 30 s | Sur lui | Aucun | Étape 55, à la place du Dash qu'il n'a plus. Pendant 3 s (`INVISIBILITY_TIME`), il est **invulnérable** et presque invisible (sprite à 30 % d'opacité, `INVISIBLE_ALPHA`) : les ennemis **le perdent** et vont, visent et tirent là où il a disparu (`lastSeen`), ce qui le laisse s'éloigner. Il continue d'attaquer. Chaque niveau l'allonge de 40 %, comme Eagle Eye. Au lancer, il s'efface dans un éclair violet (`blink-out`, PVFX Foundry). Icône 74 du pack |
 
 Avec Arcane Mastery, ces dégâts sont **doublés** : Arcane Ray 240 % × 3 impacts, Fire Rain 180 % × 5, Frost Nova 120 %, Time Stop 60 %, sur la base de 100 dégâts, plus la Résonance.
 
@@ -259,6 +260,7 @@ Avec Arcane Mastery, ces dégâts sont **doublés** : Arcane Ray 240 % × 3 impa
 
 | Compétence | Mana | Recharge | Zone | Dégâts | Effet |
 |---|---|---|---|---|---|
+| Dash | 35 | 15 s | Cercle de 100 px, autour | 80 % × 3 impacts | Ruée d'environ 330 px, invulnérable 0,3 s. Depuis l'étape 55, elle **s'élève** avec la ruée jusqu'à 160 px au-dessus du sol (`GLIDE_HEIGHT`, 700 px/s), puis **plane** 3 s (`GLIDE_TIME`) : la gravité ne la tire plus, elle se déplace et tire, **hors d'atteinte des ennemis au sol** (squelettes, champignons, charge du boss), pas des volants ni des spores. Elle retombe ensuite. Une colonne de vent (`updraft`, PVFX Foundry) la porte. Coût et recharge relevés en échange : 35 mana et 15 s (16 et 4 avant) |
 | Gravity Arrow | 25 | 10 s | Cercle de 170 px, ciblé | 30 % × 10 impacts | Une flèche plantée sur le groupe le plus dense ouvre un champ de 2,5 s qui **attire** les ennemis vers son centre : 35 % de la distance à chaque impact, toutes les 0,25 s (`GRAVITY_PULL`), et les **affaiblit** comme la Taunt (dégâts × 0,5 pendant 5 s). Une Taunt à distance, qui regroupe la foule pour Arrow Rain et les explosions. L'archère reprend ses tirs dès la flèche lancée |
 | Arrow Rain | 32 | 9 s | Cercle de 170 px, ciblé | 80 % × 6 impacts | Pluie de flèches de 1,5 s sur le groupe le plus dense. Depuis l'étape 52, elle **déchire l'armure** : les ennemis touchés perdent la moitié de leur armure pendant 5 s, renouvelées à chaque impact (`SHRED_ARMOR`, `SHRED_TIME`), le premier impact compris. Ils sont teintés en orange. Le reste de l'archère en profite : flèches, explosions, Storm Arrow. Contre l'armure maximale des monstres (70 %), un ennemi déchiré n'en garde que 35 %, donc +117 % de dégâts |
 | Storm Arrow | 25 | 7 s | Ennemi le plus proche, puis rebonds de 300 px au plus | 100 % par ennemi touché | Étape 52. Une flèche chargée de foudre **rebondit en chaîne** : elle frappe l'ennemi le plus proche, puis saute vers l'ennemi le plus proche du dernier touché, à 300 px au plus, sans toucher deux fois le même. Un rebond toutes les 0,08 s, 6 ennemis touchés au niveau 1, un de plus par niveau, 12 au plus (`STORM_LINKS`, `STORM_LINKS_PER_LEVEL`, `STORM_LINKS_MAX`). Seuls les ennemis à l'écran comptent. Elle s'arrête quand plus personne n'est à portée. L'archère reprend ses tirs dès la flèche lancée. Un éclair relie chaque cible, une étincelle (`lightning-bolt-impact`, PVFX Foundry) éclate sur chacune |
@@ -690,3 +692,4 @@ Rien de cette liste n'est dans le jeu.
 | 52 | Archère : nouveau sort Storm Arrow (25 mana, 7 s), une flèche qui rebondit en chaîne sur l'ennemi le plus proche du dernier touché, à 300 px au plus et à l'écran, 100 % par ennemi, 6 ennemis plus un par niveau. Arrow Rain déchire l'armure : les ennemis touchés perdent la moitié de leur armure pendant 5 s, teintés en orange. Effet `lightning-bolt-impact` de PVFX Foundry, icône du pack RPG Ability Icons. Simulation, survie médiane de l'archère (robot bon / moyen / faible) : 740 / 699 / 735 s, 25 à 29 % de parties à 900 s (811 / 806 / 853 s et 30 à 38 % à l'étape 51) : le cinquième sort dilue les choix du robot |
 | 53 | Chevalier, des sorts qui se combinent : Blade Dance remplace Charge (30 mana, 12 s ; deux épées à ses côtés frappent 10 fois en 4 s, 12 % de sa robustesse chacune) ; Retribution remplace Pommel Strike (25 mana, 14 s ; pendant 6 s, chaque coup encaissé ajoute +10 % à tous ses dégâts, jusqu'à +100 %, gerbe rouge au lancer, flammes à ses pieds, dix losanges qui comptent les coups) ; la Taunt pose des épines 6 s (chaque ennemi au contact subit 10 % de sa robustesse toutes les 0,5 s, une carapace de pointes d'acier l'entoure). Effets `burning-aura` et `blood-nova` de PVFX Foundry, icône du pack RPG Ability Icons ; l'effet et l'icône de Pommel Strike quittent le jeu, comme l'icône de Charge. Le cadre d'un sort en cours brille dans le HUD. Simulation, survie médiane du chevalier (robot bon / moyen / faible) : 259 / 187 / 146 s avec Blade Dance (251 / 187 / 145 avec Charge, 253 / 188 / 143 à l'étape 51) : le robot meurt en général avant son deuxième sort |
 | 54 | Codex : une page de l'écran titre et de la pause qui détaille, héros par héros, le passif (avec les plafonds d'esquive et de critique) et chaque sort (mana, recharge, dégâts, zone, effet, gain par niveau), chiffres tirés du code. La pause a cinq boutons. Pas de changement de gameplay |
+| 55 | Mobilité : le Dash de l'archère la soulève à 160 px et la fait planer 3 s, hors d'atteinte des ennemis au sol (35 mana, 15 s au lieu de 16 et 4) ; le mage gagne Invisibility (50 mana, 30 s ; invulnérable 3 s, les ennemis visent là où il a disparu). Effets `blink-out` et `updraft` de PVFX Foundry, icône 74 du pack. Le Codex les décrit. Simulation, survie médiane (robot bon / moyen / faible) : mage 320 / 287 / 259 s (323 / 289 / 250 à l'étape 51), archère 786 / 731 / 709 s (740 / 699 / 735 à l'étape 52), dans le bruit ; le robot ne profite ni du vol ni de la fuite |

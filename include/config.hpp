@@ -7,6 +7,7 @@ constexpr float PICKUP_RADIUS     = 90.0f;
 constexpr float CRIT_DAMAGE       = 1.5f;   // base damage multiplier of a critical hit
 constexpr float BLINK_PERIOD      = 0.1f; // seconds, sprite faded half of the period
 constexpr float BLINK_ALPHA       = 0.35f; // opacity of the faded half
+constexpr float INVISIBLE_ALPHA   = 0.3f;  // opacity of the invisible wizard
 constexpr float GRAVITY           = 2000.0f; // pixels per second squared
 constexpr float JUMP_SPEED        = 800.0f;  // pixels per second, a jump peaks at JUMP_SPEED² / (2 GRAVITY) = 160 px
 // Sprint (Shift): every hero has it, outside the ability slots
@@ -347,6 +348,13 @@ constexpr float STORM_BOLT_TIME     = 0.3f;  // seconds a leap stays drawn
 constexpr float SHRED_ARMOR         = 0.5f;  // share of the enemy armor removed
 constexpr float SHRED_TIME          = 5.0f;  // seconds, renewed by each hit
 static_assert(GRAVITY_PULL < 1.0f, "the field pulls toward its center, not past it");
+// The archer's Dash ends in a glide: she rises with it, then hangs in the air, out of reach of the ground foes
+constexpr float GLIDE_TIME          = 3.0f;   // seconds in the air after the dash
+constexpr float GLIDE_HEIGHT        = 160.0f; // pixels above the ground the dash lifts her to
+constexpr float GLIDE_LIFT_SPEED    = 700.0f; // pixels per second she rises during the dash
+
+// Wizard: Invisibility, untouchable, and the foes lose him
+constexpr float INVISIBILITY_TIME   = 3.0f;   // seconds at level 1, ABILITY_LEVEL_BONUS longer per level
 
 // Damage numbers
 constexpr int   MAX_POPUPS        = 48;

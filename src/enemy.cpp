@@ -143,6 +143,8 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
 {
     Rectangle hitbox = player.getHitbox();
     Vector2 center = { hitbox.x + hitbox.width / 2.0f, hitbox.y + hitbox.height / 2.0f };
+    if (!player.isInvisible()) pool.lastSeen = center;
+    const Vector2 seen = pool.lastSeen; // what the foes chase and shoot at
     float damageScale = exp2f(runTime / ENEMY_DAMAGE_DOUBLING);
 
     pool.spawnTimer -= dt;
@@ -174,7 +176,7 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
         }
 
         float speed = enemy.speed * (enemy.slow > 0.0f ? ENEMY_SLOW_FACTOR : 1.0f);
-        Vector2 aim = Vector2Add(center, enemy.aimOffset);
+        Vector2 aim = Vector2Add(seen, enemy.aimOffset);
         float damage = type.damage * damageScale * (enemy.rank == Rank::ELITE ? ELITE_DAMAGE : 1.0f) * (enemy.weaken > 0.0f ? TAUNT_WEAKEN_FACTOR : 1.0f);
 
         if (enemy.stun > 0.0f) {
@@ -188,18 +190,18 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
             if (type.movement == Movement::SHOOT || type.movement == Movement::SUMMON) {
                 const bool summons = type.movement == Movement::SUMMON;
                 // Stays between its two distances, on the side where it is
-                float gap = enemy.position.x - center.x;
+                float gap = enemy.position.x - seen.x;
                 float side = gap < 0.0f ? -1.0f : 1.0f;
                 float distance = fabsf(gap);
-                if (distance < SHOOTER_RANGE_MIN) target = center.x + side * SHOOTER_RANGE_MAX;
-                else if (distance > SHOOTER_RANGE_MAX) target = center.x + side * SHOOTER_RANGE_MIN;
+                if (distance < SHOOTER_RANGE_MIN) target = seen.x + side * SHOOTER_RANGE_MAX;
+                else if (distance > SHOOTER_RANGE_MAX) target = seen.x + side * SHOOTER_RANGE_MIN;
                 else target = enemy.position.x;
 
                 // Throw: stands still, the spore leaves (or the bats appear) after the windup, toward where the player is then
                 const float throwTime = Duration(type.animations[(int)EnemyAnim::ATTACK]);
                 const float windup = summons ? SUMMON_WINDUP : SHOOTER_WINDUP;
                 enemy.reload -= dt;
-                if (enemy.reload <= 0.0f && Vector2Distance(enemy.position, center) <= SHOOTER_FIRE_RANGE) {
+                if (enemy.reload <= 0.0f && Vector2Distance(enemy.position, seen) <= SHOOTER_FIRE_RANGE) {
                     enemy.attack = enemy.attackLength = throwTime;
                     enemy.loaded = true;
                     enemy.reload = summons ? SUMMON_RELOAD : SHOOTER_RELOAD;
@@ -209,16 +211,16 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
                     target = enemy.position.x;
                     if (enemy.loaded && throwTime - enemy.attack >= windup) {
                         if (summons) Summon(pool, world, enemy.position, runTime);
-                        else Shoot(pool, enemy.position, center, damage);
+                        else Shoot(pool, enemy.position, seen, damage);
                         enemy.loaded = false;
                     }
                 }
             }
             else if (type.movement == Movement::CHARGE) {
                 enemy.reload -= dt;
-                if (enemy.attack <= 0.0f && enemy.reload <= 0.0f && fabsf(enemy.position.x - center.x) <= BOSS_CHARGE_RANGE) {
+                if (enemy.attack <= 0.0f && enemy.reload <= 0.0f && fabsf(enemy.position.x - seen.x) <= BOSS_CHARGE_RANGE) {
                     enemy.attack = enemy.attackLength = BOSS_CHARGE_WINDUP + BOSS_CHARGE_TIME;
-                    enemy.chargeDir = center.x < enemy.position.x ? -1.0f : 1.0f;
+                    enemy.chargeDir = seen.x < enemy.position.x ? -1.0f : 1.0f;
                     enemy.reload = BOSS_CHARGE_RELOAD;
                 }
                 if (enemy.attack > 0.0f) {

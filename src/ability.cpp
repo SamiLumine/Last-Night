@@ -29,7 +29,9 @@ enum class AbilityEffect {
     TIME_STOP, // longer than a stun, and the enemy shots in reach vanish
     PULL,     // a field that pulls toward its center at each hit and weakens as a taunt
     FOCUS,    // Eagle Eye: faster attacks and harder crits for a while
-    SHRED     // Arrow Rain: the foes hit lose part of their armor for a while
+    SHRED,    // Arrow Rain: the foes hit lose part of their armor for a while
+    GLIDE,    // the archer's Dash: she rises with it, then glides
+    INVISIBLE // the wizard is untouchable and the foes lose him, for a while
 };
 
 // An ability hits its area once, or repeatedly while it lasts
@@ -63,7 +65,7 @@ static constexpr unsigned KNIGHT = HeroBit(Hero::KNIGHT);
 static constexpr AbilityEffect NONE = AbilityEffect::NONE;
 static constexpr Vfx NO_VFX = Vfx::NONE;
 static constexpr Ability ABILITIES[] = {
-    { "Dash",        "Rush forward, untouchable",         ARCHER,             AbilityShape::AROUND, PlayerAnimState::DASH,    SKYBLUE,                 16.0f, 4.0f,  0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  0.0f, 1100.0f, true,  NONE, Vfx::SPEED_LINES },
+    { "Dash",        "Rush up, then glide",               ARCHER,             AbilityShape::AROUND, PlayerAnimState::DASH,    SKYBLUE,                 35.0f, 15.0f, 0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  0.0f, 1100.0f, true,  AbilityEffect::GLIDE, Vfx::SPEED_LINES },
     { "Wind Slash",  "A tornado through the crowd",       SWORDSMAN,          AbilityShape::PROJECTILE, PlayerAnimState::ATTACK2, Color{ 170, 220, 235, 255 }, 30.0f, 6.0f, 1.20f, 0.20f, 70.0f, 1.0f, 250.0f, 0.0f, 450.0f, false, NONE, Vfx::TORNADO },
     { "Phantom Dance", "A ghost blade dances on a foe",   SWORDSMAN,          AbilityShape::CLONE,  PlayerAnimState::ATTACK3, Color{ 140, 150, 255, 255 }, 40.0f, 9.0f,  1.60f, 0.15f, 130.0f, 0.6f, 100.0f,  0.0f, 1400.0f, false, NONE, Vfx::BLADE_DANCE },
     { "Iaido",       "One draw, one cut through the line", SWORDSMAN,         AbilityShape::BEAM,   PlayerAnimState::ATTACK1, Color{ 235, 235, 255, 255 }, 30.0f, 7.0f,  0.30f, 1.00f, 450.0f, 3.0f, 200.0f,  0.0f, 1000.0f, true,  NONE, Vfx::QUICKDRAW },
@@ -79,13 +81,14 @@ static constexpr Ability ABILITIES[] = {
     { "Time Stop",   "Freezes foes and shots around",     WIZARD,             AbilityShape::AROUND, PlayerAnimState::ATTACK1, Color{ 245, 215, 120, 255 }, 35.0f, 14.0f, 0.40f, 1.00f, 320.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TIME_STOP, Vfx::TIME_STOP },
     { "Eagle Eye",   "Shoots faster, crits harder",       ARCHER,             AbilityShape::SELF,   PlayerAnimState::ATTACK1, Color{ 255, 200, 80, 255 },  25.0f, 14.0f, 0.30f, 1.00f, 90.0f,  0.0f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::FOCUS, NO_VFX },
     { "Storm Arrow", "Leaps from foe to foe",             ARCHER,             AbilityShape::CHAIN,  PlayerAnimState::ATTACK2, Color{ 150, 210, 255, 255 }, 25.0f, 7.0f,  1.00f, 0.08f, 300.0f, 1.0f, 0.0f,    0.0f, 0.0f,    false, NONE, Vfx::LIGHTNING_IMPACT },
+    { "Invisibility", "Vanishes, untouchable",            WIZARD,             AbilityShape::SELF,   PlayerAnimState::ATTACK1, Color{ 190, 120, 255, 255 }, 50.0f, 30.0f, 0.30f, 1.00f, 90.0f,  0.0f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::INVISIBLE, Vfx::BLINK_OUT },
 };
 static const int ABILITY_COUNT = (int)std::size(ABILITIES);
 static const int ARCANE_RAY = 4;
 static_assert(ABILITIES[ARCANE_RAY].heroes == WIZARD && ABILITIES[ARCANE_RAY].shape == AbilityShape::BEAM, "ARCANE_RAY must point to the wizard's ray");
 // In the order of ABILITIES. RPG Ability Icons Collection by frosty_rabbid, CC0, 24x24 pixels
 static const char* ICON_PATHS[] = { "dash", "wind-slash", "phantom-dance", "iaido", "arcane-ray", "fire-rain", "frost-nova",
-                                    "gravity-arrow", "arrow-rain", "blade-dance", "taunt", "rampart", "retribution", "time-stop", "eagle-eye", "storm-arrow" };
+                                    "gravity-arrow", "arrow-rain", "blade-dance", "taunt", "rampart", "retribution", "time-stop", "eagle-eye", "storm-arrow", "invisibility" };
 static_assert(std::size(ICON_PATHS) == std::size(ABILITIES), "one icon per ability");
 static Texture2D abilityIcons[ABILITY_COUNT] = {}; // empty until AbilityIconsLoad, as in the simulator
 // Blade Dance's sword: Idylwild's Arsenal, CC0, 32x32 pixels, tip to the top right
@@ -242,6 +245,8 @@ static void StartCast(AbilityCast& cast, AbilitySlot& slot, Player& player, cons
     if (ability.effect == AbilityEffect::TAUNT) player.StartThorns(THORNS_TIME);
     if (ability.effect == AbilityEffect::RETRIBUTION) player.StartRetribution(RETRIBUTION_TIME * (1.0f + ABILITY_LEVEL_BONUS * (slot.level - 1)));
     if (ability.effect == AbilityEffect::FOCUS) player.StartFocus(FOCUS_TIME * (1.0f + ABILITY_LEVEL_BONUS * (slot.level - 1))); // a level lasts longer, as others hit harder
+    if (ability.effect == AbilityEffect::INVISIBLE) player.StartInvisibility(INVISIBILITY_TIME * (1.0f + ABILITY_LEVEL_BONUS * (slot.level - 1)));
+    if (ability.effect == AbilityEffect::GLIDE) player.StartGlide(ability.duration + GLIDE_TIME);
 }
 
 // Storm Arrow: the nearest foe on screen not hit yet, in reach of the last one (of the archer for the first)
@@ -406,6 +411,10 @@ void AbilitiesDrawBehind(const Abilities& abilities, const Player& player)
 {
     const Rectangle box = player.getHitbox();
     const Vector2 center = Center(player);
+    if (player.isGliding()) { // the glide: wind rising under the archer, from about the ground to her feet
+        const float scale = GLIDE_HEIGHT / VfxSize(Vfx::UPDRAFT).y;
+        VfxDraw(Vfx::UPDRAFT, { center.x, box.y + box.height + GLIDE_HEIGHT / 2.0f }, abilities.time, scale, 0.0f, false, Fade(WHITE, 0.8f), true);
+    }
     if (player.isFocused()) { // Eagle Eye: golden flames rise at the archer's feet while it lasts
         Vector2 feet = { center.x, box.y + box.height - VfxGround(Vfx::POWER_AURA) * FOCUS_AURA_SCALE };
         VfxDraw(Vfx::POWER_AURA, feet, abilities.time, FOCUS_AURA_SCALE, 0.0f, false, WHITE, true);
@@ -588,9 +597,12 @@ static void DrawCast(const AbilityCast& cast, const Player& player)
             VfxDraw(ability.vfx, at, t, scale, 0.0f, false, WHITE, false);
             break;
         }
-        case AbilityShape::SELF: // a burst on the hero when cast
-            VfxDraw(ability.vfx, center, t, ABILITY_VFX_SCALE, 0.0f, false, WHITE, false);
+        case AbilityShape::SELF: { // a burst on the hero when cast, standing on his feet if it has a ground
+            const Rectangle box = player.getHitbox();
+            const float ground = VfxGround(ability.vfx) * ABILITY_VFX_SCALE;
+            VfxDraw(ability.vfx, ground > 0.0f ? Vector2{ center.x, box.y + box.height - ground } : center, t, ABILITY_VFX_SCALE, 0.0f, false, WHITE, false);
             break;
+        }
         case AbilityShape::CHAIN: break; // drawn above
     }
 }
@@ -632,6 +644,8 @@ static bool SlotActive(const Abilities& abilities, int i, const Player& player)
         case AbilityEffect::RETRIBUTION: return player.isRetributing();
         case AbilityEffect::TAUNT:       return player.hasThorns();
         case AbilityEffect::BARRIER:     return player.hasBarrier();
+        case AbilityEffect::INVISIBLE:   return player.isInvisible();
+        case AbilityEffect::GLIDE:       return player.isGliding();
         default:                         return false;
     }
 }
@@ -807,14 +821,16 @@ const char* AbilityName(int ability)
 }
 
 // The codex: every ability of a hero, its numbers read from the table and the constants
-static_assert(std::size(ABILITIES) == 16, "a new ability needs its text in AbilityDetails");
+static_assert(std::size(ABILITIES) == 17, "a new ability needs its text in AbilityDetails");
 
 static void AbilityDetails(int index, char* out, size_t size)
 {
     const Ability& a = ABILITIES[index];
     switch (index) {
         case 0: // Dash
-            snprintf(out, size, "Rushes forward about %.0f px, untouchable, hitting and pushing back the foes on the way.", a.speed * a.duration);
+            snprintf(out, size, "Rushes forward about %.0f px, untouchable, hitting and pushing back the foes on the way, and rises up to %.0f px above the ground. "
+                                "She then glides for %.0f s: she moves and shoots, out of reach of the foes on the ground, not of flyers and spores.",
+                     a.speed * a.duration, GLIDE_HEIGHT, GLIDE_TIME);
             return;
         case 1: // Wind Slash
             snprintf(out, size, "A tornado runs along the ground at %.0f px/s for %.1f s, hitting and pushing back what it crosses. He attacks again after %.1f s.",
@@ -870,6 +886,9 @@ static void AbilityDetails(int index, char* out, size_t size)
         case 14: // Eagle Eye
             snprintf(out, size, "For %.0f s: +%.0f%% attack speed and +%.0f points of critical damage.", FOCUS_TIME, FOCUS_ATTACK_SPEED * 100.0f, FOCUS_CRIT_DAMAGE * 100.0f);
             return;
+        case 16: // Invisibility
+            snprintf(out, size, "For %.0f s he is untouchable and nearly unseen: the foes go and shoot where he vanished. He keeps attacking.", INVISIBILITY_TIME);
+            return;
         case 15: // Storm Arrow
             snprintf(out, size, "Hits the nearest foe, then leaps to the nearest one not hit yet, %.0f px away at most: %d foes. Only foes on screen count. She shoots again at once.",
                      a.radius, STORM_LINKS);
@@ -909,7 +928,7 @@ static void AbilityStats(const Ability& a, char* out, size_t size)
 static void AbilityPerLevel(const Ability& a, char* out, size_t size)
 {
     const float bonus = ABILITY_LEVEL_BONUS * 100.0f;
-    if (a.effect == AbilityEffect::FOCUS || a.effect == AbilityEffect::RETRIBUTION) snprintf(out, size, "Each level: +%.0f%% duration.", bonus);
+    if (a.effect == AbilityEffect::FOCUS || a.effect == AbilityEffect::RETRIBUTION || a.effect == AbilityEffect::INVISIBLE) snprintf(out, size, "Each level: +%.0f%% duration.", bonus);
     else if (a.shape == AbilityShape::CHAIN) snprintf(out, size, "Each level: +%.0f%% damage and +%d foe, %d at most.", bonus, STORM_LINKS_PER_LEVEL, STORM_LINKS_MAX);
     else snprintf(out, size, "Each level: +%.0f%% damage.", bonus);
 }

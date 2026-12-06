@@ -66,6 +66,8 @@ private:
     float           retributionTimer = 0.0f; // seconds of the knight's Retribution left...
     int             retribution = 0;    // ...and the hits taken since it started
     float           thornsTimer = 0.0f; // seconds of the Taunt's thorns left
+    float           invisibleTimer = 0.0f; // seconds of the wizard's Invisibility left
+    float           glideTimer = 0.0f;  // seconds of the archer's Dash and glide left
     float           cooldownRefund = 0.0f; // seconds the abilities' cooldowns lose at their next update, the archer's critical arrows
     PlayerState     state;      // logic state
     PlayerAnimState animState;  // rendering state
@@ -114,6 +116,10 @@ public:
     inline void StartThorns(float time) { thornsTimer = time; }
     inline bool hasThorns() const { return thornsTimer > 0.0f; }
     inline float getThorns() const { return thornsTimer; } // seconds left
+    inline void StartInvisibility(float time) { invisibleTimer = time; MakeInvulnerable(time); }
+    inline bool isInvisible() const { return invisibleTimer > 0.0f; }
+    inline void StartGlide(float time) { glideTimer = time; } // the dash's time included
+    inline bool isGliding() const { return glideTimer > 0.0f; }
     inline void RefundCooldowns(float seconds) { cooldownRefund += seconds; }
     inline float TakeCooldownRefund() { float refund = cooldownRefund; cooldownRefund = 0.0f; return refund; }
     // Share of the enemy armor ignored: the archer's Explosive Arrows, grows with the level

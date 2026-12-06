@@ -91,6 +91,7 @@ struct EnemyPool {
     float nextElite = ELITE_FIRST;   // run time of the next elite
     float nextBoss = BOSS_FIRST;
     float banner = 0.0f;             // seconds the boss name stays on screen
+    Vector2 lastSeen = {};           // where the foes go while the wizard is invisible: where he vanished
 };
 
 void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float runTime, float dt);

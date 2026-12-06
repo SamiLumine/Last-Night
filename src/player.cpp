@@ -32,6 +32,8 @@ void Player::Reset(const Character& c, Texture2D tex, Vector2 pos) {
     retributionTimer = 0.0f;
     retribution = 0;
     thornsTimer = 0.0f;
+    invisibleTimer = 0.0f;
+    glideTimer = 0.0f;
     cooldownRefund = 0.0f;
     level = 1;
     isGrounded = false;
@@ -179,6 +181,8 @@ void Player::Update(const World& world, float dt) {
     focusTimer = std::max(0.0f, focusTimer - dt);
     retributionTimer = std::max(0.0f, retributionTimer - dt);
     thornsTimer = std::max(0.0f, thornsTimer - dt);
+    invisibleTimer = std::max(0.0f, invisibleTimer - dt);
+    glideTimer = std::max(0.0f, glideTimer - dt);
 
     if (IsKeyPressed(KEY_LEFT_SHIFT) && sprintCooldown <= 0.0f) {
         sprintTimer = SPRINT_TIME;
@@ -242,8 +246,9 @@ void Player::Draw() {
         DrawRing(middle, radius - 3.0f, radius, 0.0f, 360.0f, 64, Fade(ORANGE, 0.35f));
     }
 
-    // Blink while invulnerable: faded, not hidden, so the hit animation stays readable
+    // Blink while invulnerable: faded, not hidden, so the hit animation stays readable. Invisible: a steady ghost.
     bool faded = isAlive() && invulnTimer > 0.0f && fmodf(invulnTimer, BLINK_PERIOD) < BLINK_PERIOD / 2.0f;
+    const Color tint = isInvisible() && isAlive() ? Fade(WHITE, INVISIBLE_ALPHA) : faded ? Fade(WHITE, BLINK_ALPHA) : WHITE;
 
     DrawTexturePro(
         getTexture(),
@@ -251,7 +256,7 @@ void Player::Draw() {
         dest,
         {0, 0},
         0.0f,
-        faded ? Fade(WHITE, BLINK_ALPHA) : WHITE
+        tint
     );
 
     if (shields > 0 && shieldTimer <= 0.0f && isAlive()) { // ready: a bubble around the hero
@@ -402,8 +407,15 @@ void Player::UpdateMovement(const World& world, float dt) {
         isGrounded = false;
     }
 
+    // The glide: she rises with the dash up to its height, then hangs in the air
+    const bool gliding = glideTimer > 0.0f && isAlive();
+    if (gliding) {
+        const Rectangle box = getHitbox();
+        vel.y = dashTimer > 0.0f && world.ground.y - (box.y + box.height) < GLIDE_HEIGHT ? -GLIDE_LIFT_SPEED : 0.0f;
+    }
+
     // gravity
-    if(!isGrounded) vel.y += GRAVITY * dt;
+    if (!isGrounded && !gliding) vel.y += GRAVITY * dt;
 
     // apply movement
     setPosition({

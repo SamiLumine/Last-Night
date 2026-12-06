@@ -26,6 +26,8 @@ enum class Vfx {
     POWER_AURA,    // Eagle Eye, golden flames at the archer's feet, loops
     LIGHTNING_IMPACT, // Storm Arrow, a spark on each foe it leaps to
     BLOOD_NOVA,    // Retribution, a red burst when cast
+    BLINK_OUT,     // Invisibility, the wizard vanishes in a violet flash, on the ground
+    UPDRAFT,       // the archer's glide, wind holding her up, loops
     COUNT
 };
 
