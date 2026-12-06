@@ -17,7 +17,6 @@ static const VfxSheet SHEETS[] = {
     { "assets/vfx/quickdraw-slash.png", 104.0f, 64.0f,  11, 0.070f, 0.0f   },
     { "assets/vfx/sword-combo.png",     104.0f, 64.0f,  14, 0.070f, 0.0f   },
     { "assets/vfx/stun-stars.png",      48.0f,  32.0f,  16, 0.075f, 0.0f   },
-    { "assets/vfx/speed-lines.png",     78.0f,  56.0f,  12, 0.050f, 0.0f   },
     { "assets/vfx/arcane-beam.png",     168.0f, 64.0f,  8,  0.075f, 0.0f   },
     { "assets/vfx/meteor-strike.png",   96.0f,  96.0f,  26, 0.060f, 82.0f  },
     { "assets/vfx/frost-nova.png",      120.0f, 76.0f,  18, 0.080f, 50.0f  },
@@ -34,6 +33,11 @@ static const VfxSheet SHEETS[] = {
     { "assets/vfx/power-up-aura.png",   56.0f,  56.0f,  14, 0.070f, 52.0f  },
     { "assets/vfx/lightning-impact.png", 64.0f, 64.0f,  12, 0.060f, 0.0f   },
     { "assets/vfx/blood-nova.png",      96.0f,  96.0f,  16, 0.070f, 0.0f   },
+    { "assets/vfx/blink-out.png",       64.0f,  80.0f,  19, 0.060f, 75.0f  },
+    { "assets/vfx/angel-feathers.png",  56.0f,  72.0f,  21, 0.070f, 0.0f   },
+    { "assets/vfx/scythe-reap.png",     96.0f,  92.0f,  16, 0.070f, 0.0f   },
+    { "assets/vfx/parry.png",           96.0f,  80.0f,  13, 0.060f, 0.0f   },
+    { "assets/vfx/earth-spike.png",     128.0f, 64.0f,  22, 0.070f, 58.0f  },
 };
 static_assert(std::size(SHEETS) == (int)Vfx::COUNT, "one sheet per effect");
 

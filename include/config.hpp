@@ -7,6 +7,7 @@ constexpr float PICKUP_RADIUS     = 90.0f;
 constexpr float CRIT_DAMAGE       = 1.5f;   // base damage multiplier of a critical hit
 constexpr float BLINK_PERIOD      = 0.1f; // seconds, sprite faded half of the period
 constexpr float BLINK_ALPHA       = 0.35f; // opacity of the faded half
+constexpr float INVISIBLE_ALPHA   = 0.3f;  // opacity of the invisible wizard
 constexpr float GRAVITY           = 2000.0f; // pixels per second squared
 constexpr float JUMP_SPEED        = 800.0f;  // pixels per second, a jump peaks at JUMP_SPEED² / (2 GRAVITY) = 160 px
 // Sprint (Shift): every hero has it, outside the ability slots
@@ -347,6 +348,23 @@ constexpr float STORM_BOLT_TIME     = 0.3f;  // seconds a leap stays drawn
 constexpr float SHRED_ARMOR         = 0.5f;  // share of the enemy armor removed
 constexpr float SHRED_TIME          = 5.0f;  // seconds, renewed by each hit
 static_assert(GRAVITY_PULL < 1.0f, "the field pulls toward its center, not past it");
+// The archer's Wings: she rises straight up, then flies out of reach of the ground foes, each shot a volley
+constexpr float GLIDE_TIME          = 3.5f;   // seconds of flight, the rise included
+constexpr float GLIDE_HEIGHT        = 240.0f; // pixels above the ground she rises to
+constexpr float GLIDE_LIFT_SPEED    = 700.0f; // pixels per second she rises
+constexpr int   FLIGHT_TARGETS      = 3;      // foes each of her shots hits at once while she flies, one arrow each
+
+// Wizard: Invisibility, untouchable, and the foes lose him
+constexpr float INVISIBILITY_TIME   = 3.0f;   // seconds at level 1, ABILITY_LEVEL_BONUS longer per level
+
+// Swordsman: Crimson Moon cuts a half circle on one side, then his life steal grows for a while
+constexpr float BLOOD_MOON_TIME     = 5.0f;   // seconds at level 1, ABILITY_LEVEL_BONUS longer per level
+constexpr float BLOOD_MOON_STEAL    = 2.0f;   // life steal multiplied by this meanwhile
+// Swordsman: Counter Stance parries every hit for a while, each parry strikes back around him
+constexpr float COUNTER_TIME        = 1.5f;   // seconds of the stance
+// Knight: Earthbreaker raises spikes along the ground on one side, stunning the foes on it
+constexpr float EARTHBREAKER_STUN   = 1.5f;   // seconds, times the share of the knockback the enemy takes
+constexpr float EARTHBREAKER_HEIGHT = 120.0f; // pixels above and below his center the spikes reach
 
 // Damage numbers
 constexpr int   MAX_POPUPS        = 48;

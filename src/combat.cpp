@@ -6,32 +6,41 @@
 #include <iterator>
 #include "raymath.h"
 
-// Returns false when there was nothing to shoot at
+// One shot at the nearest enemy, or a volley at the nearest ones while the archer flies. Returns false when there was nothing to shoot at
 static bool FireAtNearest(Combat& combat, const EnemyPool& enemies, Player& player, Vector2 origin)
 {
-    const Enemy* target = nullptr;
-    float best = ATTACK_RANGE;
-
-    for (const Enemy& enemy : enemies.enemies) {
-        float distance = Vector2Distance(origin, enemy.position);
-        if (enemy.active && distance <= best) {
-            best = distance;
-            target = &enemy;
+    const int volley = player.isGliding() ? FLIGHT_TARGETS : 1;
+    const Enemy* targets[FLIGHT_TARGETS] = {};
+    int count = 0;
+    for (; count < volley; count++) { // the nearest not picked yet, each time
+        float best = ATTACK_RANGE;
+        for (const Enemy& enemy : enemies.enemies) {
+            float distance = Vector2Distance(origin, enemy.position);
+            if (enemy.active && distance <= best && std::find(targets, targets + count, &enemy) == targets + count) {
+                best = distance;
+                targets[count] = &enemy;
+            }
         }
+        if (!targets[count]) break;
     }
-    if (!target) return false;
 
-    Projectile* slot = std::find_if(std::begin(combat.projectiles), std::end(combat.projectiles), [](const Projectile& p) { return !p.active; });
-    if (slot == std::end(combat.projectiles)) return false;
+    const bool arrow = player.getCharacter().hero == Hero::ARCHER;
+    int fired = 0;
+    Vector2 first = {};
+    for (int i = 0; i < count; i++) {
+        Projectile* slot = std::find_if(std::begin(combat.projectiles), std::end(combat.projectiles), [](const Projectile& p) { return !p.active; });
+        if (slot == std::end(combat.projectiles)) break;
 
-    // An enemy exactly on the player has no direction: any one hits it
-    Vector2 direction = Vector2Normalize(Vector2Subtract(target->position, origin));
-    if (Vector2LengthSqr(direction) == 0.0f) direction = { 1.0f, 0.0f };
+        // An enemy exactly on the player has no direction: any one hits it
+        Vector2 direction = Vector2Normalize(Vector2Subtract(targets[i]->position, origin));
+        if (Vector2LengthSqr(direction) == 0.0f) direction = { 1.0f, 0.0f };
+        if (fired++ == 0) first = direction;
+        *slot = { origin, Vector2Scale(direction, PROJECTILE_SPEED), PROJECTILE_LIFETIME, true, arrow };
+    }
+    if (fired == 0) return false;
 
-    bool arrow = player.getCharacter().hero == Hero::ARCHER;
-    *slot = { origin, Vector2Scale(direction, PROJECTILE_SPEED), PROJECTILE_LIFETIME, true, arrow };
     PlaySfx(arrow ? Sfx::ARROW : Sfx::ORB);
-    player.PlayAction(PlayerAnimState::ATTACK1, direction.x < 0.0f, std::min(arrow ? ARCHER_SHOT_TIME : WIZARD_CAST_TIME, player.AttackInterval()));
+    player.PlayAction(PlayerAnimState::ATTACK1, first.x < 0.0f, std::min(arrow ? ARCHER_SHOT_TIME : WIZARD_CAST_TIME, player.AttackInterval()));
     return true;
 }
 
