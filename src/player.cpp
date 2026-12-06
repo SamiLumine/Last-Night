@@ -155,8 +155,8 @@ void Player::LevelUp(Stats upgraded) {
     upgraded.currentHealth += growth.maxHealth;
     upgraded.armor = std::min(ARMOR_MAX, upgraded.armor + growth.armor);
     upgraded.attackDamage += growth.attackDamage;
-    upgraded.critChance = std::min(CRIT_CHANCE_MAX, upgraded.critChance + growth.critChance);
-    upgraded.dodge = std::min(DODGE_MAX, upgraded.dodge + growth.dodge);
+    upgraded.critChance = std::min(upgraded.critChanceMax, upgraded.critChance + growth.critChance);
+    upgraded.dodge = std::min(upgraded.dodgeMax, upgraded.dodge + growth.dodge);
     tally.healed[(int)HealSource::LEVEL] += std::max(0.0f, upgraded.currentHealth - getStats().currentHealth); // growth and Vitality
     setStats(upgraded);
 }

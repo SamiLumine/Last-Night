@@ -108,7 +108,7 @@ public:
     inline float TakeCooldownRefund() { float refund = cooldownRefund; cooldownRefund = 0.0f; return refund; }
     // Share of the enemy armor ignored: the archer's Explosive Arrows, grows with the level
     inline float ArmorPierce() const { return character.passive == Passive::EXPLOSIVE_ARROWS ? std::min(ARCHER_PIERCE_MAX, ARCHER_PIERCE_PER_LEVEL * level) : 0.0f; }
-    inline float DodgeCap() const { return DODGE_MAX - RAGE_DODGE_CAP * rage; } // lowered by the Rage
+    inline float DodgeCap() const { return getStats().dodgeMax - RAGE_DODGE_CAP * rage; } // the hero's, lowered by the Rage
     inline int getResonance() const { return (int)(tally.manaSpent / ARCANE_RESONANCE_MANA); } // stacks earned so far
     void RestoreMana(float amount);
     inline bool isFacingLeft() const { return facingLeft; }

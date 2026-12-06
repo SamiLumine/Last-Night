@@ -24,6 +24,10 @@ struct Stats {
     float critDamage;      // damage multiplier
     float armor;           // share of the damage blocked, 0 to 1
     float invulnTime;      // seconds without damage after a hit
+    // Caps of each hero: dodge and crits are the archer's signature
+    float dodgeMax;
+    float critChanceMax;
+    float critDamageMax;
 };
 
 class Entity {

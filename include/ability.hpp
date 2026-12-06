@@ -14,10 +14,8 @@ struct AbilitySlot {
     float cooldown = 0.0f; // seconds left
 };
 
-struct Abilities {
-    AbilitySlot slots[ABILITY_SLOTS];
-
-    // Ability being played
+// An ability being played. Each slot plays its own, so that spells can be chained.
+struct AbilityCast {
     int   casting      = NO_ABILITY;
     int   castingLevel = 0;
     float castTimer    = 0.0f;
@@ -33,11 +31,17 @@ struct Abilities {
     float shownTime = 0.0f;
 };
 
+struct Abilities {
+    AbilitySlot slots[ABILITY_SLOTS];
+    AbilityCast casts[ABILITY_SLOTS]; // in the order of the slots
+    float       time = 0.0f;          // seconds since the run started, for the Eagle Eye flames
+};
+
 bool HasAbility(const Abilities& abilities);
-// The automatic attack waits during a cast, except while a tornado or a clone goes on alone
+// The automatic attack waits during a cast, except while a tornado, a clone or a field goes on alone
 bool AbilityHoldsAttack(const Abilities& abilities);
 
-// Casts with the A / Z / E keys, then applies the hits of the current ability
+// Casts with the A / Z / E keys, then applies the hits of every ability being played
 void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, Player& player, float dt);
 void AbilitiesDraw(const Abilities& abilities, const Player& player);
 void AbilitiesDrawBehind(const Abilities& abilities, const Player& player); // before the hero: Eagle Eye's flames
