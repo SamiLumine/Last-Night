@@ -25,7 +25,7 @@ static const VfxSheet SHEETS[] = {
     { "assets/vfx/roar-wave.png",       128.0f, 104.0f, 15, 0.070f, 0.0f   },
     { "assets/vfx/shield-bubble.png",   72.0f,  88.0f,  16, 0.075f, 0.0f   },
     { "assets/vfx/ground-slam.png",     128.0f, 64.0f,  19, 0.070f, 44.0f  },
-    { "assets/vfx/spear-thrust.png",    72.0f,  32.0f,  10, 0.060f, 0.0f   },
+    { "assets/vfx/burning-aura.png",    48.0f,  64.0f,  12, 0.075f, 60.0f  },
     { "assets/vfx/arcane-bolt.png",     68.0f,  32.0f,  8,  0.060f, 0.0f   },
     { "assets/vfx/small-explosion.png", 64.0f,  64.0f,  14, 0.060f, 0.0f   },
     { "assets/vfx/time-stop.png",       144.0f, 144.0f, 28, 0.060f, 0.0f   },
@@ -33,6 +33,7 @@ static const VfxSheet SHEETS[] = {
     { "assets/vfx/gravity-well.png",    112.0f, 100.0f, 24, 0.070f, 0.0f   },
     { "assets/vfx/power-up-aura.png",   56.0f,  56.0f,  14, 0.070f, 52.0f  },
     { "assets/vfx/lightning-impact.png", 64.0f, 64.0f,  12, 0.060f, 0.0f   },
+    { "assets/vfx/blood-nova.png",      96.0f,  96.0f,  16, 0.070f, 0.0f   },
 };
 static_assert(std::size(SHEETS) == (int)Vfx::COUNT, "one sheet per effect");
 

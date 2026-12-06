@@ -97,6 +97,7 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage, boo
     if (crit) damage *= player.CritDamage();
     if (player.getCharacter().passive == Passive::ARCANE_MASTERY) damage *= 1.0f + ARCANE_RESONANCE_DAMAGE * player.getResonance();
     damage *= 1.0f + RAGE_DAMAGE * player.getRage(); // the swordsman's Bloodthirst, 0 for the others
+    damage *= player.RetributionBonus(); // the knight's, 1 for the others
     if (enemy.rank != Rank::NORMAL) damage *= 1.0f + WHETSTONE_DAMAGE * player.getWhetstones();
     float armor = enemy.armor * (1.0f - player.ArmorPierce()) * (enemy.shred > 0.0f ? 1.0f - SHRED_ARMOR : 1.0f);
     damage *= (1.0f - armor) * (1.0f - enemy.reduction); // before the life steal: it heals what really lands
@@ -186,10 +187,14 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
             const float radius = AuraRadius(stats);
             const float damage = AuraDamage(stats);
             int inside = 0;
+            const float thorns = player.hasThorns() ? THORNS_DAMAGE * EffectiveHealth(stats) : 0.0f; // the Taunt's, on whoever touches him
             for (Enemy& enemy : enemies.enemies) {
-                if (!enemy.active || !CheckCollisionCircles(center, radius, enemy.position, enemy.radius)) continue;
-                inside++;
-                DamageEnemy(combat, player, enemy, damage);
+                if (!enemy.active) continue;
+                bool inAura = CheckCollisionCircles(center, radius, enemy.position, enemy.radius);
+                bool pricked = thorns > 0.0f && enemy.touching;
+                if (!inAura && !pricked) continue;
+                inside += inAura;
+                DamageEnemy(combat, player, enemy, (inAura ? damage : 0.0f) + (pricked ? thorns : 0.0f));
             }
             // The crowd it holds keeps the knight standing
             player.HealShown(std::min(inside, KNIGHT_AURA_HEAL_ENEMIES) * KNIGHT_AURA_HEAL * stats.maxHealth * KNIGHT_AURA_TICK, HealSource::AURA);

@@ -17,7 +17,7 @@ enum class Vfx {
     ROAR,          // Taunt
     SHIELD_BUBBLE, // Rampart's barrier, loops around the knight
     GROUND_SLAM,   // Rampart's cast, on the ground
-    THRUST,        // Pommel Strike, stretched along its line
+    RAGE_AURA,     // Retribution, flames at the knight's feet, loops, tinted red
     ARCANE_BOLT,   // the wizard's orb, pointing right
     EXPLOSION,     // Explosive Arrows
     TIME_STOP,     // Time Stop, a clock around the wizard
@@ -25,6 +25,7 @@ enum class Vfx {
     GRAVITY_WELL,  // Gravity Arrow's field, a vortex, loops
     POWER_AURA,    // Eagle Eye, golden flames at the archer's feet, loops
     LIGHTNING_IMPACT, // Storm Arrow, a spark on each foe it leaps to
+    BLOOD_NOVA,    // Retribution, a red burst when cast
     COUNT
 };
 

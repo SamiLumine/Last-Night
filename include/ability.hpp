@@ -49,7 +49,7 @@ void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, P
 void AbilitiesDraw(const Abilities& abilities, const Player& player);
 void AbilitiesDrawBehind(const Abilities& abilities, const Player& player); // before the hero: Eagle Eye's flames
 bool DrawLearnedAbilities(const Abilities& abilities, Vector2 corner); // icons with their level, in slot order; false when none is learned
-void AbilitiesDrawHud(const Abilities& abilities, const Stats& stats);
+void AbilitiesDrawHud(const Abilities& abilities, const Player& player); // a slot glows while its ability or its effect lasts
 void AbilityIconsLoad();
 void AbilityIconsUnload();
 
