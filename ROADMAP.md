@@ -3,11 +3,12 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 48 est fusionné dans `main` (pull request #30, 6 décembre 2026). L'étape 49 (sorts de l'archère : Gravity Arrow, Eagle Eye, critiques qui raccourcissent ses recharges) est validée en jeu et poussée sur la branche `archer-spells` (6 décembre 2026). Prochaines étapes :
-1. Pull request de `archer-spells` vers `main`.
-2. Soin du Knight : à rejuger en jouant. Pas de nerf pour l'instant (aura environ 1,05 PV/s, Taunt 1,0, régén 0,8, niveaux 0,4 ; runs bimodales).
-3. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026) : l'équilibrage, y compris les points « À rejouer » et « À juger en jouant », est reporté à la fin.
-4. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
+Tout le travail jusqu'à l'étape 49 est fusionné dans `main` (pull request #31, 6 décembre 2026). L'étape 50 (menus : boutons, pause avec volume et résumé de partie, écran titre, choix du héros, game over) est validée en jeu et poussée sur la branche `pause-menu` (6 décembre 2026). Prochaines étapes :
+1. Pull request de `pause-menu` vers `main`.
+2. **Buff du mage** (décidé le 6 décembre 2026, pour la prochaine session) : lui donner un moyen de se régénérer. Sa régénération de départ est tombée à 0,5 PV/s à l'étape 43, en échange d'Arcane Ward. Pistes à proposer : soin lié au mana dépensé, à la Résonance ou aux ennemis touchés par ses sorts.
+3. Soin du Knight : à rejuger en jouant. Pas de nerf pour l'instant (aura environ 1,05 PV/s, Taunt 1,0, régén 0,8, niveaux 0,4 ; runs bimodales).
+4. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026) : l'équilibrage, y compris les points « À rejouer » et « À juger en jouant », est reporté à la fin.
+5. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
 
@@ -73,6 +74,7 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [x] Ressenti et puissance validés en jouant (en simulation, elles ajoutent 6 à 13 % de survie)
 - [x] Icônes de compétences dessinées en code, comme celles des améliorations
 - [x] Icônes des compétences et des passifs remplacées par des images en pixel art (étape 47) : [RPG Ability Icons Collection](https://frosty-rabbid.itch.io/rpg-ability-icons) de frosty_rabbid (CC0, 100 icônes 24×24, 18 utilisées). **À juger en jouant** : le choix de chaque icône
+- [x] Menus refaits (étape 50, à la demande : « poursuivre sur les menus visuellement, notamment le menu pause ») : boutons au clavier (flèches et `Entrée`, touches gardées) sur l'écran titre, la pause et le game over ; pause en deux panneaux, volume en barre et résumé de la partie ; carte en surbrillance au choix du héros. Mise en page choisie par l'auteur. **À juger en jouant** : lisibilité, place du résumé. Pas de souris pour l'instant
 - [x] Refonte des sorts de l'archère (étape 49, à la demande) : Gravity Arrow remplace Piercing Arrow (champ qui attire les ennemis, « un taunt à distance »), Eagle Eye (+40 % de vitesse d'attaque, +50 points de dégâts critiques, 5 s), et un passif de critique propre à elle : chaque flèche critique raccourcit ses recharges de 0,2 s. Forces choisies par l'auteur. Effets animés PVFX Foundry : vortex `gravity-well`, flammes `power-up-aura` dessinées derrière l'archère. Icône d'Armor dessinée pour le jeu (bouclier d'acier à croix dorée), aucune image du pack ne convenant. **À juger en jouant** : le champ se pose aussi en l'air quand il vise une chauve-souris seule, comme Arrow Rain ; la force de l'attraction, l'intérêt d'Eagle Eye, la règle d'un seul sort à la fois (Eagle Eye ne peut pas être lancé pendant le champ de 2,5 s)
 - [x] Icônes des améliorations, du sprint et des objets du coffre en pixel art, même pack (étape 48, 32 icônes utilisées en tout). Le Sablier utilise un cadran runique : le seul sablier du pack sert déjà à Time Stop
 - [x] Une réserve de compétences par héros (champ `heroes`), trois formes de zone (autour, rayon, ciblée) et le ralentissement

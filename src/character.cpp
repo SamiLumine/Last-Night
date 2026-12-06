@@ -97,7 +97,7 @@ void PassiveIconsUnload()
 }
 
 // Twice the icon's size, its top left corner at corner: whole pixels keep the pixel art sharp
-static void DrawPassiveIcon(Passive passive, Vector2 corner)
+void DrawPassiveIcon(Passive passive, Vector2 corner)
 {
     DrawTextureEx(passiveIcons[(int)passive], corner, 0.0f, 2.0f, WHITE);
 }
@@ -166,7 +166,18 @@ static int DrawWrapped(const char* text, float x, float y, float width, int font
     return lines + 1;
 }
 
-void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float best[CHARACTER_COUNT], float time)
+void DrawCharacterIdle(const Character& character, const Texture2D& texture, Vector2 feet, float scale)
+{
+    const SpriteSheet& sheet = *character.sprite;
+    const Animation& idle = sheet.animations[(int)PlayerAnimState::IDLE];
+    int frame = (int)(GetTime() * 8.0) % idle.frameCount;
+    Rectangle src = { frame * sheet.frameWidth, idle.row * sheet.frameHeight, sheet.frameWidth, sheet.frameHeight };
+    float s = sheet.scale * scale;
+    Rectangle dest = { feet.x - sheet.frameWidth * s / 2.0f, feet.y - (sheet.hitbox.y + sheet.hitbox.height) * s, sheet.frameWidth * s, sheet.frameHeight * s };
+    DrawTexturePro(texture, src, dest, { 0.0f, 0.0f }, 0.0f, WHITE);
+}
+
+void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float best[CHARACTER_COUNT], int selected, float time)
 {
     // The cards share the screen width
     const float gap = 16.0f;
@@ -178,12 +189,13 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float 
 
     for (int i = 0; i < CHARACTER_COUNT; i++) {
         const Character& character = CHARACTERS[i];
-        const SpriteSheet& sheet = *character.sprite;
         Rectangle card = { x0 + i * (width + gap), 150.0f, width, height };
         if (!CardIntro(card, i, time)) continue;
+        const bool chosen = i == selected;
+        if (chosen) card.y -= 10.0f; // the highlighted card stands out
 
-        DrawRectangleRec(card, Fade(DARKBLUE, 0.85f));
-        DrawRectangleLinesEx(card, 2.0f, WHITE);
+        DrawRectangleRec(card, chosen ? Color{ 30, 50, 110, 235 } : Fade(DARKBLUE, 0.85f));
+        DrawRectangleLinesEx(card, chosen ? 3.0f : 2.0f, chosen ? GOLD : Fade(WHITE, 0.5f));
         DrawText(TextFormat("[%d]  %s", i + 1, character.name), (int)card.x + 16, (int)card.y + 14, 28, WHITE);
         DrawText(character.className, (int)card.x + 16, (int)card.y + 48, 18, LIGHTGRAY);
         if (best[i] > 0.0f) {
@@ -193,13 +205,7 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float 
             DrawText(label, (int)(card.x + width) - 16 - MeasureText(label, 18), (int)card.y + 48, 18, GOLD);
         }
 
-        // Idle animation, scaled so that both characters look the same height
-        const Animation& idle = sheet.animations[(int)PlayerAnimState::IDLE];
-        int frame = (int)(GetTime() * 8.0) % idle.frameCount;
-        Rectangle src = { frame * sheet.frameWidth, idle.row * sheet.frameHeight, sheet.frameWidth, sheet.frameHeight };
-        float scale = sheet.scale * 1.2f;
-        Rectangle dest = { card.x + (width - sheet.frameWidth * scale) / 2.0f, card.y + 210.0f - (sheet.hitbox.y + sheet.hitbox.height) * scale, sheet.frameWidth * scale, sheet.frameHeight * scale };
-        DrawTexturePro(textures[i], src, dest, { 0.0f, 0.0f }, 0.0f, WHITE);
+        DrawCharacterIdle(character, textures[i], { card.x + width / 2.0f, card.y + 210.0f }, 1.2f);
 
         DrawPassiveIcon(character.passive, { card.x + 12.0f, card.y + 226.0f });
         DrawText(character.passiveName, (int)card.x + 66, (int)card.y + 240, 22, GOLD);
@@ -227,11 +233,12 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float 
         add(growth.critChance * 100.0f, "  +%.1f%% crit");
         add(growth.dodge * 100.0f, "  +%.1f%% dodge");
         DrawWrapped(perLevel, card.x + 16, card.y + 432, width - 32, 16, 18, GOLD);
+        if (!chosen) DrawRectangleRec(card, Fade(BLACK, 0.25f)); // the others step back
         DrawCardShine(card, i, time);
     }
 
-    const char* keys = TextFormat("Press 1 to %d", CHARACTER_COUNT);
-    DrawText(keys, (GetScreenWidth() - MeasureText(keys, 24)) / 2, 636, 24, LIGHTGRAY);
+    const char* keys = TextFormat("Left / Right: choose    Enter: start    1 to %d: start at once", CHARACTER_COUNT);
+    DrawText(keys, (GetScreenWidth() - MeasureText(keys, 22)) / 2, 640, 22, LIGHTGRAY);
 }
 
 void DrawStatsPanel(const Character& character, const Stats& stats, int stacks)

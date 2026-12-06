@@ -136,23 +136,19 @@ void UpgradeIconsUnload()
     for (Texture2D& icon : upgradeIcons) UnloadTexture(icon);
 }
 
-void DrawTakenUpgrades(const Run& run)
+bool DrawTakenUpgrades(const Run& run, Vector2 corner)
 {
     const float size = 48.0f; // the icon at twice its size
-    float x = 20.0f;
+    float x = corner.x;
 
     for (int i = 0; i < UPGRADE_COUNT; i++) {
         if (run.taken[i] == 0) continue;
 
-        DrawPixelIcon(upgradeIcons[i], { x + size / 2.0f, 102.0f + size / 2.0f }, 2, WHITE);
-
-        // On a dark patch: some icons are light
-        const char* level = TextFormat("%d", run.taken[i]);
-        const int width = MeasureText(level, 20);
-        DrawRectangle((int)(x + size) - width - 4, 130, width + 4, 20, Fade(BLACK, 0.7f));
-        DrawText(level, (int)(x + size) - width - 2, 130, 20, WHITE);
+        DrawPixelIcon(upgradeIcons[i], { x + size / 2.0f, corner.y + size / 2.0f }, 2, WHITE);
+        DrawIconCount(run.taken[i], { x + size, corner.y + size });
         x += size + 6.0f;
     }
+    return x > corner.x;
 }
 
 void DrawUpgradeMenu(const Run& run, const Stats& stats, const Stats& base, bool canRegen, float time)

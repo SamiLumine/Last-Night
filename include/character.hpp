@@ -109,4 +109,6 @@ void DrawPassive(const Character& character, int stacks); // stacks: Resonance o
 void DrawStatsPanel(const Character& character, const Stats& stats, int stacks); // stacks: as DrawPassive
 
 // Character choice at launch. textures: one per character, in the order of CHARACTERS.
-void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float best[CHARACTER_COUNT], float time); // best: seconds, 0 = none; time: since it opened
+void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float best[CHARACTER_COUNT], int selected, float time); // best: seconds, 0 = none; selected: the highlighted card; time: since it opened
+void DrawCharacterIdle(const Character& character, const Texture2D& texture, Vector2 feet, float scale); // its idle animation, standing on feet; scale: times its sprite's own
+void DrawPassiveIcon(Passive passive, Vector2 corner); // 48 pixels, top left at corner

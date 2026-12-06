@@ -20,6 +20,15 @@ void DrawCardShine(Rectangle box, int index, float time); // a white flash fadin
 // Pixel art icons of assets/icons/, 24x24 pixels. Only whole scales keep their pixels sharp.
 Texture2D LoadIcon(const char* name);
 void DrawPixelIcon(const Texture2D& icon, Vector2 center, int scale, Color tint);
+void DrawIconCount(int count, Vector2 corner); // a level or a count on a dark patch, its bottom right at corner: some icons are light
+
+// Menus driven by the keyboard: a highlighted button moves with the arrows, Enter takes it; each button keeps its own key.
+// Up and Down (Left and Right if horizontal) move the highlight. Returns the button taken with Enter, else -1.
+int MenuNavigate(int& selected, int count, bool horizontal);
+// key: its shortcut, written on the right, or nullptr. index: its place in the intro, sliding in as the cards do.
+void DrawMenuButton(Rectangle box, const char* label, const char* key, bool selected, int index, float time);
+void DrawPanel(Rectangle box, float time); // a dark frame behind a group of things, fading in
+void DrawVolumeBar(Rectangle box, int volume, bool muted); // volume from 0 to 10, ten segments
 
 // A short line rising and fading under the clock, after a choice. Ages with each draw.
 void ShowToast(const char* text, Color color);
