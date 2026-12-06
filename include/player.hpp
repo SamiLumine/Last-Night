@@ -62,6 +62,8 @@ private:
     float           healAge = 0.0f;     // seconds since the last heal of that number
     RunTally        tally;
     int             rage = 0;           // Bloodthirst: one stack per kill, up to RAGE_MAX
+    float           focusTimer = 0.0f;  // seconds of Eagle Eye left
+    float           cooldownRefund = 0.0f; // seconds the abilities' cooldowns lose at their next update, the archer's critical arrows
     PlayerState     state;      // logic state
     PlayerAnimState animState;  // rendering state
 
@@ -98,7 +100,12 @@ public:
     inline int getRage() const { return rage; }
     // What the passive grows with, for its badge and the stats panel: Rage, Resonance, or the archer's level for her armor pierce
     inline int getPassiveStacks() const { return character.passive == Passive::BLOODTHIRST ? rage : character.passive == Passive::EXPLOSIVE_ARROWS ? level : getResonance(); }
-    float AttackInterval() const; // seconds between two attacks, with the Rage
+    float AttackInterval() const; // seconds between two attacks, with the Rage and Eagle Eye
+    inline float CritDamage() const { return getStats().critDamage + (focusTimer > 0.0f ? FOCUS_CRIT_DAMAGE : 0.0f); } // with Eagle Eye
+    inline void StartFocus(float time) { focusTimer = time; }
+    inline bool isFocused() const { return focusTimer > 0.0f; }
+    inline void RefundCooldowns(float seconds) { cooldownRefund += seconds; }
+    inline float TakeCooldownRefund() { float refund = cooldownRefund; cooldownRefund = 0.0f; return refund; }
     // Share of the enemy armor ignored: the archer's Explosive Arrows, grows with the level
     inline float ArmorPierce() const { return character.passive == Passive::EXPLOSIVE_ARROWS ? std::min(ARCHER_PIERCE_MAX, ARCHER_PIERCE_PER_LEVEL * level) : 0.0f; }
     inline float DodgeCap() const { return DODGE_MAX - RAGE_DODGE_CAP * rage; } // lowered by the Rage

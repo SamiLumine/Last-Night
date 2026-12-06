@@ -70,8 +70,8 @@ const char* PassiveDescription(const Character& character)
                               (DODGE_MAX - RAGE_DODGE_CAP * RAGE_MAX) * 100.0f,
                               character.canRegen ? "" : " No regen.");
         case Passive::EXPLOSIVE_ARROWS:
-            return TextFormat("Critical arrows explode: %.0f%% damage to enemies nearby. Hits ignore %.0f%% of armor per level, up to %.0f%%.",
-                              EXPLOSIVE_ARROW_DAMAGE * 100.0f, ARCHER_PIERCE_PER_LEVEL * 100.0f, ARCHER_PIERCE_MAX * 100.0f);
+            return TextFormat("Critical arrows explode for %.0f%% damage nearby and cut spell cooldowns by %.1f s. Hits ignore %.0f%% of armor per level, up to %.0f%%.",
+                              EXPLOSIVE_ARROW_DAMAGE * 100.0f, ARCHER_CRIT_COOLDOWN, ARCHER_PIERCE_PER_LEVEL * 100.0f, ARCHER_PIERCE_MAX * 100.0f);
         case Passive::ARCANE_MASTERY:
             return TextFormat("Spells x%.0f, bolts give %.1f mana. Each foe a spell hits: shield %g x level. Per %.0f mana: +%g%% damage, that spell crits.",
                               ARCANE_MASTERY_SPELLS, ARCANE_MASTERY_MANA, ARCANE_WARD_PER_HIT, ARCANE_RESONANCE_MANA, ARCANE_RESONANCE_DAMAGE * 100.0f);

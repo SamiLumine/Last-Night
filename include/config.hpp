@@ -67,6 +67,7 @@ constexpr float EXPLOSIVE_ARROW_RADIUS   = 110.0f;
 constexpr float ARCHER_PIERCE_PER_LEVEL  = 0.01f; // share of the enemy armor her hits ignore, per level; not the late damage reduction
 constexpr float ARCHER_PIERCE_MAX        = 0.15f; // reached at level 15. 30% made a fifth of her simulated runs endless
 static_assert(ARCHER_PIERCE_MAX <= 1.0f, "armor cannot be pierced more than whole");
+constexpr float ARCHER_CRIT_COOLDOWN     = 0.2f;  // seconds taken off her ability cooldowns by each critical arrow, passive of the archer
 constexpr float EXPLOSION_TIME           = 0.5f;  // seconds, drawing only
 // Wizard: a spell caster, its bolts mostly feed its mana
 constexpr float WIZARD_MAX_HEALTH        = 90.0f;  // a caster stands its ground longer than the archer
@@ -312,6 +313,14 @@ constexpr int   TAUNT_HEAL_ENEMIES  = 10;    // ...counting this many at most
 constexpr float RAMPART_REFLECT     = 0.2f;  // damage of a spore sent back by the barrier, share of the knight's effective health
 // Taunt's damage ratio applies to the effective health, max health / (1 - armor), instead of the attack damage
 static_assert(TAUNT_PULL < 1.0f && TAUNT_WEAKEN_FACTOR < 1.0f, "a taunt pulls short of the knight and weakens");
+
+// Archer abilities
+constexpr float GRAVITY_PULL        = 0.35f; // share of the distance to the field's center the enemies in it are pulled, at each hit; they are weakened as by a taunt
+constexpr float GRAVITY_FLIGHT_TIME = 0.15f; // seconds the arrow is drawn flying to the field
+constexpr float FOCUS_TIME          = 5.0f;  // seconds Eagle Eye lasts at level 1, ABILITY_LEVEL_BONUS longer per level...
+constexpr float FOCUS_ATTACK_SPEED  = 0.4f;  // ...adding this share of attack speed...
+constexpr float FOCUS_CRIT_DAMAGE   = 0.5f;  // ...and this much crit damage (+50 points)
+static_assert(GRAVITY_PULL < 1.0f, "the field pulls toward its center, not past it");
 
 // Damage numbers
 constexpr int   MAX_POPUPS        = 48;

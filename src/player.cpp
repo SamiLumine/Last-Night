@@ -28,6 +28,8 @@ void Player::Reset(const Character& c, Texture2D tex, Vector2 pos) {
     dashTimer = 0.0f;
     sprintTimer = 0.0f;
     sprintCooldown = 0.0f;
+    focusTimer = 0.0f;
+    cooldownRefund = 0.0f;
     level = 1;
     isGrounded = false;
     facingLeft = false;
@@ -170,6 +172,7 @@ void Player::Update(const World& world, float dt) {
     dashTimer = std::max(0.0f, dashTimer - dt);
     sprintTimer = std::max(0.0f, sprintTimer - dt);
     sprintCooldown = std::max(0.0f, sprintCooldown - dt);
+    focusTimer = std::max(0.0f, focusTimer - dt);
 
     if (IsKeyPressed(KEY_LEFT_SHIFT) && sprintCooldown <= 0.0f) {
         sprintTimer = SPRINT_TIME;
@@ -188,7 +191,8 @@ void Player::Update(const World& world, float dt) {
 }
 
 float Player::AttackInterval() const {
-    return std::max(ATTACK_INTERVAL_MIN, getStats().attackInterval / (1.0f + RAGE_ATTACK_SPEED * rage));
+    float focus = focusTimer > 0.0f ? 1.0f + FOCUS_ATTACK_SPEED : 1.0f;
+    return std::max(ATTACK_INTERVAL_MIN, getStats().attackInterval / ((1.0f + RAGE_ATTACK_SPEED * rage) * focus));
 }
 
 float Player::SprintCooldownTotal() const {

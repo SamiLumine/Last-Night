@@ -12,7 +12,8 @@ enum class AbilityShape {
     BEAM,   // a line from the player toward the enemy that lines up the most others, radius long
     TARGET, // a circle on the thickest crowd
     PROJECTILE, // a circle that leaves the player and travels along the ground toward the nearest enemy
-    CLONE   // a ghost of the player rushes to the nearest enemy, then hits around itself where it stops
+    CLONE,  // a ghost of the player rushes to the nearest enemy, then hits around itself where it stops
+    SELF    // hits nothing: a buff of the hero
 };
 
 // What a hit does besides damage, knockback and slow
@@ -21,7 +22,9 @@ enum class AbilityEffect {
     TAUNT,   // pulls toward the knight, the enemies hit deal less damage for a while
     BARRIER, // the cast raises a barrier that absorbs damage
     STUN,     // the enemies hit are frozen for a while
-    TIME_STOP // longer than a stun, and the enemy shots in reach vanish
+    TIME_STOP, // longer than a stun, and the enemy shots in reach vanish
+    PULL,     // a field that pulls toward its center at each hit and weakens as a taunt
+    FOCUS     // Eagle Eye: faster attacks and harder crits for a while
 };
 
 // An ability hits its area once, or repeatedly while it lasts
@@ -62,20 +65,21 @@ static constexpr Ability ABILITIES[] = {
     { "Arcane Ray",  "A ray through every enemy in line", WIZARD,             AbilityShape::BEAM,   PlayerAnimState::ATTACK3, Color{ 230, 90, 255, 255 },  30.0f, 6.0f,  0.60f, 0.20f, 700.0f, 1.2f, 150.0f,  0.0f, 0.0f,    false, NONE, Vfx::ARCANE_BEAM },
     { "Fire Rain",   "Burns the thickest crowd",          WIZARD,             AbilityShape::TARGET, PlayerAnimState::ATTACK2, Color{ 255, 100, 40, 255 },  40.0f, 9.0f,  1.50f, 0.30f, 150.0f, 0.9f, 0.0f,    0.0f, 0.0f,    false, NONE, Vfx::METEOR },
     { "Frost Nova",  "Pushes back and slows all around",  WIZARD,             AbilityShape::AROUND, PlayerAnimState::LANDING, Color{ 140, 200, 255, 255 }, 30.0f, 10.0f, 0.40f, 1.00f, 280.0f, 0.6f, 900.0f,  3.0f, 0.0f,    false, NONE, Vfx::FROST_NOVA },
-    { "Piercing Arrow", "Pierces every enemy in line",         ARCHER,  AbilityShape::BEAM,   PlayerAnimState::ATTACK2, Color{ 190, 230, 110, 255 }, 25.0f, 5.0f,  0.30f, 1.00f, 900.0f, 3.0f, 300.0f,  0.0f, 0.0f,    false, NONE, Vfx::ARROW },
+    { "Gravity Arrow", "A field that pulls foes in",        ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK2, Color{ 180, 110, 255, 255 }, 30.0f, 10.0f, 2.50f, 0.25f, 170.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::PULL, Vfx::GRAVITY_WELL },
     { "Arrow Rain",  "Arrows over the thickest crowd",    ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK3, Color{ 235, 200, 120, 255 }, 40.0f, 9.0f,  1.50f, 0.25f, 170.0f, 0.8f, 0.0f,    0.0f, 0.0f,    false, NONE, Vfx::ARROW },
     { "Charge",      "Rush forward, sword first",         KNIGHT,             AbilityShape::AROUND, PlayerAnimState::DASH,    Color{ 210, 170, 100, 255 }, 20.0f, 5.0f,  0.35f, 0.10f, 120.0f, 1.0f, 600.0f,  0.0f, 1000.0f, true,  NONE, Vfx::SPEED_LINES },
     { "Taunt",       "Pulls, weakens, heals per foe",     KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK2, Color{ 230, 70, 60, 255 },   30.0f, 12.0f, 0.40f, 1.00f, 420.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TAUNT, Vfx::ROAR },
     { "Rampart",     "A barrier that absorbs damage",     KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK3, Color{ 255, 210, 90, 255 },  30.0f, 14.0f, 0.30f, 1.00f, 150.0f, 0.5f, 500.0f,  0.0f, 0.0f,    false, AbilityEffect::BARRIER, Vfx::GROUND_SLAM },
     { "Pommel Strike", "Stuns every enemy in front",      KNIGHT,             AbilityShape::BEAM,   PlayerAnimState::ATTACK2, Color{ 180, 195, 215, 255 }, 25.0f, 7.0f,  0.30f, 1.00f, 260.0f, 2.5f, 400.0f,  0.0f, 0.0f,    false, AbilityEffect::STUN, Vfx::THRUST },
     { "Time Stop",   "Freezes foes and shots around",     WIZARD,             AbilityShape::AROUND, PlayerAnimState::ATTACK1, Color{ 245, 215, 120, 255 }, 35.0f, 14.0f, 0.40f, 1.00f, 320.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TIME_STOP, Vfx::TIME_STOP },
+    { "Eagle Eye",   "Shoots faster, crits harder",       ARCHER,             AbilityShape::SELF,   PlayerAnimState::ATTACK1, Color{ 255, 200, 80, 255 },  30.0f, 14.0f, 0.30f, 1.00f, 90.0f,  0.0f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::FOCUS, NO_VFX },
 };
 static const int ABILITY_COUNT = (int)std::size(ABILITIES);
 static const int ARCANE_RAY = 4;
 static_assert(ABILITIES[ARCANE_RAY].heroes == WIZARD && ABILITIES[ARCANE_RAY].shape == AbilityShape::BEAM, "ARCANE_RAY must point to the wizard's ray");
 // In the order of ABILITIES. RPG Ability Icons Collection by frosty_rabbid, CC0, 24x24 pixels
 static const char* ICON_PATHS[] = { "dash", "wind-slash", "phantom-dance", "iaido", "arcane-ray", "fire-rain", "frost-nova",
-                                    "piercing-arrow", "arrow-rain", "charge", "taunt", "rampart", "pommel-strike", "time-stop" };
+                                    "gravity-arrow", "arrow-rain", "charge", "taunt", "rampart", "pommel-strike", "time-stop", "eagle-eye" };
 static_assert(std::size(ICON_PATHS) == std::size(ABILITIES), "one icon per ability");
 static Texture2D abilityIcons[ABILITY_COUNT] = {}; // empty until AbilityIconsLoad, as in the simulator
 
@@ -168,6 +172,7 @@ static bool InArea(const Abilities& abilities, const Ability& ability, Vector2 p
         case AbilityShape::TARGET: return CheckCollisionCircles(abilities.target, ability.radius, position, radius);
         case AbilityShape::PROJECTILE:
         case AbilityShape::CLONE:  return CheckCollisionCircles(abilities.effect, ability.radius, position, radius);
+        case AbilityShape::SELF:   return false;
         case AbilityShape::AROUND: break;
     }
     return CheckCollisionCircles(playerCenter, ability.radius, position, radius);
@@ -175,8 +180,8 @@ static bool InArea(const Abilities& abilities, const Ability& ability, Vector2 p
 
 static const Color CLONE_TINT = { 190, 210, 255, 255 };
 
-// A tornado or a clone goes on alone: the hero only throws it
-static bool Leaves(const Ability& ability) { return ability.shape == AbilityShape::PROJECTILE || ability.shape == AbilityShape::CLONE; }
+// A tornado, a clone or a gravity field goes on alone: the hero only throws it
+static bool Leaves(const Ability& ability) { return ability.shape == AbilityShape::PROJECTILE || ability.shape == AbilityShape::CLONE || ability.effect == AbilityEffect::PULL; }
 
 bool AbilityHoldsAttack(const Abilities& abilities)
 {
@@ -208,7 +213,7 @@ static void Cast(Abilities& abilities, AbilitySlot& slot, Player& player, const 
 
     abilities.origin = Center(player);
     abilities.target = AimPoint(enemies, ability, abilities.origin, left, sideHeld);
-    if (ability.shape != AbilityShape::AROUND) left = abilities.target.x < abilities.origin.x; // aimed spells face their target
+    if (ability.shape != AbilityShape::AROUND && ability.shape != AbilityShape::SELF) left = abilities.target.x < abilities.origin.x; // aimed spells face their target
     abilities.effect = abilities.origin;
     abilities.arrival = -1.0f;
 
@@ -217,15 +222,17 @@ static void Cast(Abilities& abilities, AbilitySlot& slot, Player& player, const 
     if (ability.speed > 0.0f && !Leaves(ability)) player.Dash(ability.speed, ability.duration);
     if (ability.invulnerable) player.MakeInvulnerable(ability.duration);
     if (ability.effect == AbilityEffect::BARRIER) player.RaiseBarrier(RAMPART_BARRIER * player.getStats().maxHealth, RAMPART_TIME);
+    if (ability.effect == AbilityEffect::FOCUS) player.StartFocus(FOCUS_TIME * (1.0f + ABILITY_LEVEL_BONUS * (slot.level - 1))); // a level lasts longer, as others hit harder
 }
 
 void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, Player& player, float dt)
 {
     abilities.shownTime += dt;
+    const float refund = player.TakeCooldownRefund(); // the archer's critical arrows
 
     for (int i = 0; i < ABILITY_SLOTS; i++) {
         AbilitySlot& slot = abilities.slots[i];
-        slot.cooldown = std::max(0.0f, slot.cooldown - dt);
+        slot.cooldown = std::max(0.0f, slot.cooldown - dt - refund);
 
         bool ready = slot.ability != NO_ABILITY && slot.cooldown <= 0.0f && abilities.casting == NO_ABILITY;
         if (ready && IsKeyPressed(SLOT_KEYS[i]) && player.getStats().currentMana >= ABILITIES[slot.ability].manaCost) Cast(abilities, slot, player, enemies);
@@ -271,6 +278,10 @@ void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, P
                 enemy.weaken = TAUNT_WEAKEN_TIME;
                 pulled++;
             }
+            if (ability.effect == AbilityEffect::PULL) { // a little at each hit: the field gathers the crowd on its center
+                enemy.knockback = (center.x - enemy.position.x) * GRAVITY_PULL * KNOCKBACK_DAMPING * enemy.stagger;
+                enemy.weaken = TAUNT_WEAKEN_TIME;
+            }
             if (ability.effect == AbilityEffect::STUN) enemy.stun = std::max(enemy.stun, POMMEL_STRIKE_STUN * enemy.stagger);
             if (ability.effect == AbilityEffect::TIME_STOP) enemy.stun = std::max(enemy.stun, TIME_STOP_STUN * enemy.stagger);
             DamageEnemy(combat, player, enemy, damage, abilities.overloaded);
@@ -300,6 +311,17 @@ static const float METEOR_SPEEDUP        = 1.5f;  // a meteor plays faster than 
 static const int   RAIN_ARROWS           = 7;
 static const float RAIN_FALL_TIME        = 0.35f;
 static const float RAIN_HEIGHT           = 300.0f;
+static const float GRAVITY_WELL_VISIBLE  = 78.0f;  // pixels: the vortex's arms in its frame, scaled to fill the field
+static const float GRAVITY_OPEN_TIME     = 0.25f; // seconds the vortex takes to open after the arrow lands
+static const float FOCUS_AURA_SCALE      = 2.5f;
+
+void AbilitiesDrawBehind(const Abilities& abilities, const Player& player)
+{
+    if (!player.isFocused()) return; // Eagle Eye: golden flames rise at the archer's feet while it lasts
+    Rectangle box = player.getHitbox();
+    Vector2 feet = { box.x + box.width / 2.0f, box.y + box.height - VfxGround(Vfx::POWER_AURA) * FOCUS_AURA_SCALE };
+    VfxDraw(Vfx::POWER_AURA, feet, abilities.shownTime, FOCUS_AURA_SCALE, 0.0f, false, WHITE, true);
+}
 
 void AbilitiesDraw(const Abilities& abilities, const Player& player)
 {
@@ -380,6 +402,19 @@ void AbilitiesDraw(const Abilities& abilities, const Player& player)
                     VfxDraw(ability.vfx, at, local, scale, 0.0f, i == 1, WHITE, false);
                 }
             }
+            else if (ability.effect == AbilityEffect::PULL) { // the arrow flies to the zone, then a vortex turns around it
+                if (!casting) break;
+                if (t < GRAVITY_FLIGHT_TIME) {
+                    Vector2 direction = Vector2Normalize(Vector2Subtract(abilities.target, abilities.origin));
+                    Vector2 tip = Vector2Lerp(abilities.origin, abilities.target, t / GRAVITY_FLIGHT_TIME);
+                    VfxDraw(Vfx::ARROW, tip, t, ARROW_VFX_SCALE, atan2f(direction.y, direction.x) * RAD2DEG, false, WHITE, true);
+                    break;
+                }
+                float open = std::min(1.0f, (t - GRAVITY_FLIGHT_TIME) / GRAVITY_OPEN_TIME); // the vortex grows from the arrow
+                float scale = open * 2.0f * ability.radius / GRAVITY_WELL_VISIBLE;
+                VfxDraw(ability.vfx, abilities.target, t, scale, 0.0f, false, Fade(WHITE, fade), true);
+                VfxDraw(Vfx::ARROW, abilities.target, t, ARROW_VFX_SCALE, 90.0f, false, Fade(WHITE, fade), true); // planted, pointing down
+            }
             else if (casting) { // arrows falling on the zone while it lasts, pointing down
                 for (int i = 0; i < RAIN_ARROWS; i++) {
                     float phase = fmodf(t + i * 0.137f, RAIN_FALL_TIME) / RAIN_FALL_TIME;
@@ -403,6 +438,7 @@ void AbilitiesDraw(const Abilities& abilities, const Player& player)
             VfxDraw(ability.vfx, at, t, scale, 0.0f, false, WHITE, false);
             break;
         }
+        case AbilityShape::SELF: break; // drawn without an effect
     }
 }
 

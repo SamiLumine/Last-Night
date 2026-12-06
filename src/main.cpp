@@ -339,6 +339,7 @@ int main()
             world.ground.x = camera.target.x - halfWidth;
 
             BeginMode2D(camera);
+            AbilitiesDrawBehind(abilities, player);
             player.Draw();
             Rectangle box = player.getHitbox();
             DrawLevelBurst(hud, { box.x + box.width / 2.0f, box.y + box.height / 2.0f });

@@ -13,7 +13,7 @@ enum class Vfx {
     ARCANE_BEAM,   // Arcane Ray, stretched along its line
     METEOR,        // Fire Rain, a few falling on the zone
     FROST_NOVA,    // Frost Nova, on the ground
-    ARROW,         // Piercing Arrow and Arrow Rain, an arrow pointing right
+    ARROW,         // Gravity Arrow and Arrow Rain, an arrow pointing right
     ROAR,          // Taunt
     SHIELD_BUBBLE, // Rampart's barrier, loops around the knight
     GROUND_SLAM,   // Rampart's cast, on the ground
@@ -22,6 +22,8 @@ enum class Vfx {
     EXPLOSION,     // Explosive Arrows
     TIME_STOP,     // Time Stop, a clock around the wizard
     MANA_SHIELD,   // the wizard's Arcane Ward, a dome on the ground, loops
+    GRAVITY_WELL,  // Gravity Arrow's field, a vortex, loops
+    POWER_AURA,    // Eagle Eye, golden flames at the archer's feet, loops
     COUNT
 };
 
