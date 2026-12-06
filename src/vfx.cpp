@@ -32,6 +32,7 @@ static const VfxSheet SHEETS[] = {
     { "assets/vfx/mana-shield.png",     80.0f,  76.0f,  20, 0.070f, 28.0f  },
     { "assets/vfx/gravity-well.png",    112.0f, 100.0f, 24, 0.070f, 0.0f   },
     { "assets/vfx/power-up-aura.png",   56.0f,  56.0f,  14, 0.070f, 52.0f  },
+    { "assets/vfx/lightning-impact.png", 64.0f, 64.0f,  12, 0.060f, 0.0f   },
 };
 static_assert(std::size(SHEETS) == (int)Vfx::COUNT, "one sheet per effect");
 

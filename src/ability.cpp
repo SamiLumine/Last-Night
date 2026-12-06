@@ -13,7 +13,8 @@ enum class AbilityShape {
     TARGET, // a circle on the thickest crowd
     PROJECTILE, // a circle that leaves the player and travels along the ground toward the nearest enemy
     CLONE,  // a ghost of the player rushes to the nearest enemy, then hits around itself where it stops
-    SELF    // hits nothing: a buff of the hero
+    SELF,   // hits nothing: a buff of the hero
+    CHAIN   // an arrow that leaps to the nearest foe not hit yet, one per tick, radius the longest leap
 };
 
 // What a hit does besides damage, knockback and slow
@@ -24,7 +25,8 @@ enum class AbilityEffect {
     STUN,     // the enemies hit are frozen for a while
     TIME_STOP, // longer than a stun, and the enemy shots in reach vanish
     PULL,     // a field that pulls toward its center at each hit and weakens as a taunt
-    FOCUS     // Eagle Eye: faster attacks and harder crits for a while
+    FOCUS,    // Eagle Eye: faster attacks and harder crits for a while
+    SHRED     // Arrow Rain: the foes hit lose part of their armor for a while
 };
 
 // An ability hits its area once, or repeatedly while it lasts
@@ -66,20 +68,21 @@ static constexpr Ability ABILITIES[] = {
     { "Fire Rain",   "Burns the thickest crowd",          WIZARD,             AbilityShape::TARGET, PlayerAnimState::ATTACK2, Color{ 255, 100, 40, 255 },  40.0f, 9.0f,  1.50f, 0.30f, 150.0f, 0.9f, 0.0f,    0.0f, 0.0f,    false, NONE, Vfx::METEOR },
     { "Frost Nova",  "Pushes back and slows all around",  WIZARD,             AbilityShape::AROUND, PlayerAnimState::LANDING, Color{ 140, 200, 255, 255 }, 30.0f, 10.0f, 0.40f, 1.00f, 280.0f, 0.6f, 900.0f,  3.0f, 0.0f,    false, NONE, Vfx::FROST_NOVA },
     { "Gravity Arrow", "A field that pulls foes in",        ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK2, Color{ 180, 110, 255, 255 }, 25.0f, 10.0f, 2.50f, 0.25f, 170.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::PULL, Vfx::GRAVITY_WELL },
-    { "Arrow Rain",  "Arrows over the thickest crowd",    ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK3, Color{ 235, 200, 120, 255 }, 32.0f, 9.0f,  1.50f, 0.25f, 170.0f, 0.8f, 0.0f,    0.0f, 0.0f,    false, NONE, Vfx::ARROW },
+    { "Arrow Rain",  "Arrows over the thickest crowd",    ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK3, Color{ 235, 200, 120, 255 }, 32.0f, 9.0f,  1.50f, 0.25f, 170.0f, 0.8f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::SHRED, Vfx::ARROW },
     { "Charge",      "Rush forward, sword first",         KNIGHT,             AbilityShape::AROUND, PlayerAnimState::DASH,    Color{ 210, 170, 100, 255 }, 20.0f, 5.0f,  0.35f, 0.10f, 120.0f, 1.0f, 600.0f,  0.0f, 1000.0f, true,  NONE, Vfx::SPEED_LINES },
     { "Taunt",       "Pulls, weakens, heals per foe",     KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK2, Color{ 230, 70, 60, 255 },   30.0f, 12.0f, 0.40f, 1.00f, 420.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TAUNT, Vfx::ROAR },
     { "Rampart",     "A barrier that absorbs damage",     KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK3, Color{ 255, 210, 90, 255 },  30.0f, 14.0f, 0.30f, 1.00f, 150.0f, 0.5f, 500.0f,  0.0f, 0.0f,    false, AbilityEffect::BARRIER, Vfx::GROUND_SLAM },
     { "Pommel Strike", "Stuns every enemy in front",      KNIGHT,             AbilityShape::BEAM,   PlayerAnimState::ATTACK2, Color{ 180, 195, 215, 255 }, 25.0f, 7.0f,  0.30f, 1.00f, 260.0f, 2.5f, 400.0f,  0.0f, 0.0f,    false, AbilityEffect::STUN, Vfx::THRUST },
     { "Time Stop",   "Freezes foes and shots around",     WIZARD,             AbilityShape::AROUND, PlayerAnimState::ATTACK1, Color{ 245, 215, 120, 255 }, 35.0f, 14.0f, 0.40f, 1.00f, 320.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TIME_STOP, Vfx::TIME_STOP },
     { "Eagle Eye",   "Shoots faster, crits harder",       ARCHER,             AbilityShape::SELF,   PlayerAnimState::ATTACK1, Color{ 255, 200, 80, 255 },  25.0f, 14.0f, 0.30f, 1.00f, 90.0f,  0.0f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::FOCUS, NO_VFX },
+    { "Storm Arrow", "Leaps from foe to foe",             ARCHER,             AbilityShape::CHAIN,  PlayerAnimState::ATTACK2, Color{ 150, 210, 255, 255 }, 25.0f, 7.0f,  1.00f, 0.08f, 300.0f, 1.0f, 0.0f,    0.0f, 0.0f,    false, NONE, Vfx::LIGHTNING_IMPACT },
 };
 static const int ABILITY_COUNT = (int)std::size(ABILITIES);
 static const int ARCANE_RAY = 4;
 static_assert(ABILITIES[ARCANE_RAY].heroes == WIZARD && ABILITIES[ARCANE_RAY].shape == AbilityShape::BEAM, "ARCANE_RAY must point to the wizard's ray");
 // In the order of ABILITIES. RPG Ability Icons Collection by frosty_rabbid, CC0, 24x24 pixels
 static const char* ICON_PATHS[] = { "dash", "wind-slash", "phantom-dance", "iaido", "arcane-ray", "fire-rain", "frost-nova",
-                                    "gravity-arrow", "arrow-rain", "charge", "taunt", "rampart", "pommel-strike", "time-stop", "eagle-eye" };
+                                    "gravity-arrow", "arrow-rain", "charge", "taunt", "rampart", "pommel-strike", "time-stop", "eagle-eye", "storm-arrow" };
 static_assert(std::size(ICON_PATHS) == std::size(ABILITIES), "one icon per ability");
 static Texture2D abilityIcons[ABILITY_COUNT] = {}; // empty until AbilityIconsLoad, as in the simulator
 
@@ -172,7 +175,8 @@ static bool InArea(const AbilityCast& cast, const Ability& ability, Vector2 play
         case AbilityShape::TARGET: return CheckCollisionCircles(cast.target, ability.radius, position, radius);
         case AbilityShape::PROJECTILE:
         case AbilityShape::CLONE:  return CheckCollisionCircles(cast.effect, ability.radius, position, radius);
-        case AbilityShape::SELF:   return false;
+        case AbilityShape::SELF:
+        case AbilityShape::CHAIN:  return false; // one foe at a time, picked by NextLink
         case AbilityShape::AROUND: break;
     }
     return CheckCollisionCircles(playerCenter, ability.radius, position, radius);
@@ -181,7 +185,7 @@ static bool InArea(const AbilityCast& cast, const Ability& ability, Vector2 play
 static const Color CLONE_TINT = { 190, 210, 255, 255 };
 
 // A tornado, a clone or a gravity field goes on alone: the hero only throws it
-static bool Leaves(const Ability& ability) { return ability.shape == AbilityShape::PROJECTILE || ability.shape == AbilityShape::CLONE || ability.effect == AbilityEffect::PULL; }
+static bool Leaves(const Ability& ability) { return ability.shape == AbilityShape::PROJECTILE || ability.shape == AbilityShape::CLONE || ability.shape == AbilityShape::CHAIN || ability.effect == AbilityEffect::PULL; }
 
 bool AbilityHoldsAttack(const Abilities& abilities)
 {
@@ -218,6 +222,7 @@ static void StartCast(AbilityCast& cast, AbilitySlot& slot, Player& player, cons
     if (ability.shape != AbilityShape::AROUND && ability.shape != AbilityShape::SELF) left = cast.target.x < cast.origin.x; // aimed spells face their target
     cast.effect = cast.origin;
     cast.arrival = -1.0f;
+    cast.links = 0;
 
     PlaySfx(Sfx::SPELL);
     player.PlayAction(ability.anim, left, Leaves(ability) ? std::min(ability.duration, ABILITY_THROW_TIME) : ability.duration);
@@ -225,6 +230,27 @@ static void StartCast(AbilityCast& cast, AbilitySlot& slot, Player& player, cons
     if (ability.invulnerable) player.MakeInvulnerable(ability.duration);
     if (ability.effect == AbilityEffect::BARRIER) player.RaiseBarrier(RAMPART_BARRIER * player.getStats().maxHealth, RAMPART_TIME);
     if (ability.effect == AbilityEffect::FOCUS) player.StartFocus(FOCUS_TIME * (1.0f + ABILITY_LEVEL_BONUS * (slot.level - 1))); // a level lasts longer, as others hit harder
+}
+
+// Storm Arrow: the nearest foe on screen not hit yet, in reach of the last one (of the archer for the first)
+static Enemy* NextLink(AbilityCast& cast, const Ability& ability, EnemyPool& enemies, Vector2 playerCenter)
+{
+    if (cast.links >= std::min(STORM_LINKS_MAX, STORM_LINKS + STORM_LINKS_PER_LEVEL * (cast.castingLevel - 1))) return nullptr;
+    const Vector2 from = cast.links > 0 ? cast.linkPoints[cast.links - 1] : playerCenter;
+    float nearest = cast.links > 0 ? ability.radius : ATTACK_RANGE;
+    int best = -1;
+
+    for (int i = 0; i < MAX_ENEMIES; i++) {
+        const Enemy& enemy = enemies.enemies[i];
+        bool onScreen = fabsf(enemy.position.x - playerCenter.x) <= GetScreenWidth() / 2.0f && enemy.position.y >= 0.0f && enemy.position.y <= GetScreenHeight();
+        if (!enemy.active || !onScreen || std::find(cast.linked, cast.linked + cast.links, i) != cast.linked + cast.links) continue;
+        float distance = Vector2Distance(from, enemy.position);
+        if (distance < nearest) { nearest = distance; best = i; }
+    }
+    if (best < 0) return nullptr;
+    cast.linked[cast.links] = best;
+    cast.linkPoints[cast.links++] = enemies.enemies[best].position;
+    return &enemies.enemies[best];
 }
 
 static void UpdateCast(AbilityCast& cast, Combat& combat, EnemyPool& enemies, Player& player, float dt)
@@ -259,9 +285,11 @@ static void UpdateCast(AbilityCast& cast, Combat& combat, EnemyPool& enemies, Pl
         float damage = base * ability.damage * (1.0f + ABILITY_LEVEL_BONUS * (cast.castingLevel - 1));
         if (player.getCharacter().passive == Passive::ARCANE_MASTERY) damage *= ARCANE_MASTERY_SPELLS;
         int pulled = 0, hit = 0;
+        const Enemy* link = ability.shape == AbilityShape::CHAIN ? NextLink(cast, ability, enemies, playerCenter) : nullptr;
+        if (ability.shape == AbilityShape::CHAIN && !link) cast.castTimer = 0.0f; // nobody left in reach: the arrow falls
 
         for (Enemy& enemy : enemies.enemies) {
-            if (!enemy.active || !InArea(cast, ability, playerCenter, enemy.position, enemy.radius)) continue;
+            if (!enemy.active || (link ? &enemy != link : !InArea(cast, ability, playerCenter, enemy.position, enemy.radius))) continue;
 
             enemy.knockback = (enemy.position.x < center.x ? -ability.knockback : ability.knockback) * enemy.stagger;
             enemy.slow = std::max(enemy.slow, ability.slow);
@@ -274,6 +302,7 @@ static void UpdateCast(AbilityCast& cast, Combat& combat, EnemyPool& enemies, Pl
                 enemy.knockback = (center.x - enemy.position.x) * GRAVITY_PULL * KNOCKBACK_DAMPING * enemy.stagger;
                 enemy.weaken = TAUNT_WEAKEN_TIME;
             }
+            if (ability.effect == AbilityEffect::SHRED) enemy.shred = SHRED_TIME; // before the hit, which already lands through the torn armor
             if (ability.effect == AbilityEffect::STUN) enemy.stun = std::max(enemy.stun, POMMEL_STRIKE_STUN * enemy.stagger);
             if (ability.effect == AbilityEffect::TIME_STOP) enemy.stun = std::max(enemy.stun, TIME_STOP_STUN * enemy.stagger);
             DamageEnemy(combat, player, enemy, damage, cast.overloaded);
@@ -331,6 +360,21 @@ void AbilitiesDrawBehind(const Abilities& abilities, const Player& player)
     VfxDraw(Vfx::POWER_AURA, feet, abilities.time, FOCUS_AURA_SCALE, 0.0f, false, WHITE, true);
 }
 
+// A jagged bolt between two points. The seed picks its shape: changing it each frame makes it flicker.
+static void DrawBolt(Vector2 from, Vector2 to, int seed, Color color)
+{
+    const int segments = std::max(2, (int)(Vector2Distance(from, to) / 24.0f));
+    const Vector2 normal = Vector2Normalize({ from.y - to.y, to.x - from.x });
+    Vector2 previous = from;
+    for (int i = 1; i <= segments; i++) {
+        float jitter = i == segments ? 0.0f : fmodf(sinf((seed * 31 + i) * 12.9898f) * 43758.5f, 1.0f) * 24.0f; // -24 to 24 pixels
+        Vector2 point = Vector2Add(Vector2Lerp(from, to, (float)i / segments), Vector2Scale(normal, jitter));
+        DrawLineEx(previous, point, 7.0f, color);
+        DrawLineEx(previous, point, 3.0f, Fade(WHITE, color.a / 255.0f));
+        previous = point;
+    }
+}
+
 static void DrawCast(const AbilityCast& cast, const Player& player)
 {
     if (cast.shown == NO_ABILITY) return;
@@ -360,6 +404,20 @@ static void DrawCast(const AbilityCast& cast, const Player& player)
                 DrawCircleV(center, ability.radius * progress, Fade(ability.color, 0.25f * (1.0f - progress)));
                 DrawRing(center, ability.radius * progress - 6.0f, ability.radius * progress, 0.0f, 360.0f, 48, Fade(ability.color, 1.0f - progress));
                 break;
+        }
+        return;
+    }
+
+    if (ability.shape == AbilityShape::CHAIN) { // a bolt for each leap, a spark on each foe hit
+        for (int i = 0; i < cast.links; i++) {
+            float local = t - i * ability.tickInterval;
+            if (local >= STORM_BOLT_TIME) continue;
+            Vector2 from = i > 0 ? cast.linkPoints[i - 1] : cast.origin;
+            DrawBolt(from, cast.linkPoints[i], i + (int)(t * 30.0f), Fade(ability.color, 1.0f - powf(local / STORM_BOLT_TIME, 3.0f))); // bright, then gone
+        }
+        for (int i = 0; i < cast.links; i++) {
+            float local = t - i * ability.tickInterval;
+            if (local < VfxLength(ability.vfx)) VfxDraw(ability.vfx, cast.linkPoints[i], local, ABILITY_VFX_SCALE, 0.0f, false, WHITE, true);
         }
         return;
     }
@@ -446,7 +504,8 @@ static void DrawCast(const AbilityCast& cast, const Player& player)
             VfxDraw(ability.vfx, at, t, scale, 0.0f, false, WHITE, false);
             break;
         }
-        case AbilityShape::SELF: break; // drawn without an effect
+        case AbilityShape::SELF:  // drawn without an effect
+        case AbilityShape::CHAIN: break; // drawn above
     }
 }
 

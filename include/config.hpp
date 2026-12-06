@@ -333,6 +333,14 @@ constexpr float GRAVITY_FLIGHT_TIME = 0.15f; // seconds the arrow is drawn flyin
 constexpr float FOCUS_TIME          = 5.0f;  // seconds Eagle Eye lasts at level 1, ABILITY_LEVEL_BONUS longer per level...
 constexpr float FOCUS_ATTACK_SPEED  = 0.4f;  // ...adding this share of attack speed...
 constexpr float FOCUS_CRIT_DAMAGE   = 0.5f;  // ...and this much crit damage (+50 points)
+// Storm Arrow, the archer's: leaps from foe to foe, one hit per tick of its table row
+constexpr int   STORM_LINKS         = 6;     // foes hit at level 1, the first included...
+constexpr int   STORM_LINKS_PER_LEVEL = 1;   // ...plus this per ability level
+constexpr int   STORM_LINKS_MAX     = 12;    // room kept for them
+constexpr float STORM_BOLT_TIME     = 0.3f;  // seconds a leap stays drawn
+// Arrow Rain shreds: the foes it hits lose part of their armor for a while
+constexpr float SHRED_ARMOR         = 0.5f;  // share of the enemy armor removed
+constexpr float SHRED_TIME          = 5.0f;  // seconds, renewed by each hit
 static_assert(GRAVITY_PULL < 1.0f, "the field pulls toward its center, not past it");
 
 // Damage numbers

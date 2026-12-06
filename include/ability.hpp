@@ -25,6 +25,9 @@ struct AbilityCast {
     Vector2 effect     = {}; // where a tornado or a clone is
     float   arrival    = -1.0f; // seconds into the cast when the clone stopped, negative while it rushes
     bool    overloaded = false; // earned a stack of Resonance: every hit is critical
+    int     links      = 0;     // Storm Arrow: foes hit so far, their slots in the pool and where they were
+    int     linked[STORM_LINKS_MAX] = {};
+    Vector2 linkPoints[STORM_LINKS_MAX] = {};
 
     // Last ability cast: its effect plays to the end, after the cast if it is longer
     int   shown     = NO_ABILITY;
