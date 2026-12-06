@@ -11,6 +11,7 @@ float EaseOutBack(float t);  // 0 to 1, overshoots a little before settling
 
 void DrawBackdrop(float time); // dims the game behind a menu, fading in
 // Centered on the screen at y. rays: golden rays turning behind it, for a reward.
+void DrawShadowedText(const char* text, int x, int y, int size, Color color); // readable over pictures
 void DrawMenuTitle(const char* text, float y, float size, Color color, float time, bool rays);
 // Moves card index of a menu along its intro. False while it has not appeared yet.
 bool CardIntro(Rectangle& box, int index, float time);

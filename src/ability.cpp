@@ -46,29 +46,6 @@ struct Ability {
     Vfx             vfx;          // drawn instead of the plain circle or line
 };
 
-enum class AbilityIcon {
-    DASH,
-    WIND_SLASH,
-    PHANTOM_DANCE,
-    IAIDO,
-    BEAM,
-    FIRE_RAIN,
-    FROST_NOVA,
-    PIERCING_ARROW,
-    ARROW_RAIN,
-    CHARGE,
-    TAUNT,
-    RAMPART,
-    POMMEL_STRIKE,
-    TIME_STOP
-};
-
-static const AbilityIcon ICONS[] = { AbilityIcon::DASH, AbilityIcon::WIND_SLASH, AbilityIcon::PHANTOM_DANCE, AbilityIcon::IAIDO,
-                                     AbilityIcon::BEAM, AbilityIcon::FIRE_RAIN, AbilityIcon::FROST_NOVA,
-                                     AbilityIcon::PIERCING_ARROW, AbilityIcon::ARROW_RAIN,
-                                     AbilityIcon::CHARGE, AbilityIcon::TAUNT, AbilityIcon::RAMPART, AbilityIcon::POMMEL_STRIKE,
-                                     AbilityIcon::TIME_STOP };
-
 static constexpr unsigned SWORDSMAN = HeroBit(Hero::SWORDSMAN);
 static constexpr unsigned WIZARD = HeroBit(Hero::WIZARD);
 static constexpr unsigned ARCHER = HeroBit(Hero::ARCHER);
@@ -96,7 +73,11 @@ static constexpr Ability ABILITIES[] = {
 static const int ABILITY_COUNT = (int)std::size(ABILITIES);
 static const int ARCANE_RAY = 4;
 static_assert(ABILITIES[ARCANE_RAY].heroes == WIZARD && ABILITIES[ARCANE_RAY].shape == AbilityShape::BEAM, "ARCANE_RAY must point to the wizard's ray");
-static_assert(std::size(ICONS) == std::size(ABILITIES), "one icon per ability");
+// In the order of ABILITIES. RPG Ability Icons Collection by frosty_rabbid, CC0, 24x24 pixels
+static const char* ICON_PATHS[] = { "dash", "wind-slash", "phantom-dance", "iaido", "arcane-ray", "fire-rain", "frost-nova",
+                                    "piercing-arrow", "arrow-rain", "charge", "taunt", "rampart", "pommel-strike", "time-stop" };
+static_assert(std::size(ICON_PATHS) == std::size(ABILITIES), "one icon per ability");
+static Texture2D icons[ABILITY_COUNT] = {}; // empty until AbilityIconsLoad, as in the simulator
 
 static constexpr int CountAbilities(unsigned hero)
 {
@@ -111,107 +92,21 @@ static_assert(CountAbilities(SWORDSMAN) >= UPGRADE_CHOICES && CountAbilities(WIZ
 static const int  SLOT_KEYS[ABILITY_SLOTS]   = { KEY_Q, KEY_W, KEY_E };
 static const char* SLOT_LABELS[ABILITY_SLOTS] = { "A", "Z", "E" };
 
-// Drawn in a square of the given size centered on center. Triangles are counterclockwise, as Raylib requires.
-static void DrawAbilityIcon(int ability, Vector2 center, float size, bool enabled)
+void AbilityIconsLoad()
 {
-    Color color = enabled ? ABILITIES[ability].color : DARKGRAY;
-    auto at = [&](float px, float py) { return Vector2{ center.x + (px - 0.5f) * size, center.y + (py - 0.5f) * size }; };
+    for (int i = 0; i < ABILITY_COUNT; i++) icons[i] = LoadTexture(TextFormat("assets/icons/%s.png", ICON_PATHS[i]));
+}
 
-    switch (ICONS[ability]) {
-        case AbilityIcon::DASH:
-            DrawLineEx(at(0.10f, 0.30f), at(0.55f, 0.30f), size * 0.07f, color);
-            DrawLineEx(at(0.05f, 0.50f), at(0.55f, 0.50f), size * 0.07f, color);
-            DrawLineEx(at(0.10f, 0.70f), at(0.55f, 0.70f), size * 0.07f, color);
-            DrawTriangle(at(0.55f, 0.15f), at(0.55f, 0.85f), at(0.95f, 0.50f), color);
-            break;
-        case AbilityIcon::WIND_SLASH: // a funnel of wind, wide at the top
-            for (int i = 0; i < 4; i++) {
-                float half = 0.40f - 0.09f * i;
-                float x = 0.50f + 0.04f * (i % 2 == 0 ? 1.0f : -1.0f);
-                DrawLineEx(at(x - half, 0.18f + 0.20f * i), at(x + half, 0.18f + 0.20f * i), size * 0.08f, color);
-            }
-            break;
-        case AbilityIcon::PHANTOM_DANCE: // crossed blades, and their faded ghost
-            DrawLineEx(at(0.30f, 0.15f), at(0.95f, 0.80f), size * 0.07f, Fade(color, 0.4f));
-            DrawLineEx(at(0.95f, 0.15f), at(0.30f, 0.80f), size * 0.07f, Fade(color, 0.4f));
-            DrawLineEx(at(0.05f, 0.20f), at(0.70f, 0.85f), size * 0.08f, color);
-            DrawLineEx(at(0.70f, 0.20f), at(0.05f, 0.85f), size * 0.08f, color);
-            break;
-        case AbilityIcon::IAIDO: // one long cut, with its flash
-            DrawLineEx(at(0.05f, 0.75f), at(0.95f, 0.25f), size * 0.05f, color);
-            DrawLineEx(at(0.25f, 0.64f), at(0.75f, 0.36f), size * 0.12f, color);
-            DrawCircleV(at(0.50f, 0.50f), size * 0.07f, Fade(WHITE, enabled ? 1.0f : 0.3f));
-            break;
-        case AbilityIcon::BEAM:
-            DrawLineEx(at(0.10f, 0.85f), at(0.95f, 0.15f), size * 0.16f, color);
-            DrawLineEx(at(0.10f, 0.85f), at(0.95f, 0.15f), size * 0.05f, Fade(WHITE, enabled ? 1.0f : 0.3f));
-            DrawCircleV(at(0.12f, 0.83f), size * 0.13f, color);
-            break;
-        case AbilityIcon::FIRE_RAIN:
-            for (int i = 0; i < 3; i++) {
-                float x = 0.25f + 0.25f * i;
-                float y = i == 1 ? 0.15f : 0.30f;
-                DrawLineEx(at(x + 0.10f, y), at(x, y + 0.45f), size * 0.06f, color);
-                DrawCircleV(at(x, y + 0.50f), size * 0.09f, color);
-            }
-            break;
-        case AbilityIcon::PIERCING_ARROW:
-            DrawLineEx(at(0.12f, 0.88f), at(0.80f, 0.20f), size * 0.07f, color);
-            DrawTriangle(at(0.92f, 0.08f), at(0.62f, 0.22f), at(0.78f, 0.38f), color);
-            DrawLineEx(at(0.10f, 0.74f), at(0.26f, 0.90f), size * 0.07f, color); // fletching
-            break;
-        case AbilityIcon::ARROW_RAIN:
-            for (int i = 0; i < 3; i++) {
-                float x = 0.22f + 0.28f * i;
-                float y = i == 1 ? 0.10f : 0.25f;
-                DrawLineEx(at(x, y), at(x, y + 0.45f), size * 0.06f, color);
-                DrawTriangle(at(x, y + 0.62f), at(x + 0.09f, y + 0.45f), at(x - 0.09f, y + 0.45f), color);
-            }
-            break;
-        case AbilityIcon::CHARGE: // a sword thrust forward, with speed lines
-            DrawLineEx(at(0.05f, 0.30f), at(0.30f, 0.30f), size * 0.06f, color);
-            DrawLineEx(at(0.05f, 0.70f), at(0.30f, 0.70f), size * 0.06f, color);
-            DrawLineEx(at(0.30f, 0.50f), at(0.85f, 0.50f), size * 0.10f, color);  // blade
-            DrawTriangle(at(0.85f, 0.43f), at(0.85f, 0.57f), at(0.97f, 0.50f), color);
-            DrawLineEx(at(0.32f, 0.28f), at(0.32f, 0.72f), size * 0.08f, color);  // guard
-            DrawLineEx(at(0.12f, 0.50f), at(0.32f, 0.50f), size * 0.08f, color);  // grip
-            break;
-        case AbilityIcon::TAUNT: // arrows pointing inward
-            for (int i = 0; i < 2; i++) {
-                float side = i == 0 ? 1.0f : -1.0f;
-                DrawLineEx(at(0.50f - 0.42f * side, 0.50f), at(0.50f - 0.18f * side, 0.50f), size * 0.08f, color);
-            }
-            DrawTriangle(at(0.30f, 0.32f), at(0.30f, 0.68f), at(0.42f, 0.50f), color);
-            DrawTriangle(at(0.70f, 0.68f), at(0.70f, 0.32f), at(0.58f, 0.50f), color);
-            DrawRing(at(0.50f, 0.50f), size * 0.40f, size * 0.46f, 0.0f, 360.0f, 32, color);
-            break;
-        case AbilityIcon::RAMPART: // a crenellated wall
-            DrawRectangleV(at(0.12f, 0.40f), { size * 0.76f, size * 0.48f }, color);
-            for (int i = 0; i < 3; i++) DrawRectangleV(at(0.12f + 0.29f * i, 0.18f), { size * 0.18f, size * 0.24f }, color);
-            break;
-        case AbilityIcon::POMMEL_STRIKE: // a sword hilt, pommel first, with stars
-            DrawLineEx(at(0.36f, 0.05f), at(0.36f, 0.45f), size * 0.08f, color);  // blade stub
-            DrawLineEx(at(0.12f, 0.48f), at(0.60f, 0.48f), size * 0.09f, color);  // guard
-            DrawLineEx(at(0.36f, 0.48f), at(0.36f, 0.78f), size * 0.10f, color);  // grip
-            DrawCircleV(at(0.36f, 0.85f), size * 0.10f, color);                  // pommel
-            DrawPoly(at(0.80f, 0.25f), 5, size * 0.11f, 0.0f, enabled ? YELLOW : DARKGRAY);
-            DrawPoly(at(0.78f, 0.62f), 5, size * 0.09f, 36.0f, enabled ? YELLOW : DARKGRAY);
-            break;
-        case AbilityIcon::TIME_STOP: // a clock face, its hands stopped
-            DrawRing(at(0.50f, 0.50f), size * 0.36f, size * 0.44f, 0.0f, 360.0f, 32, color);
-            for (int i = 0; i < 4; i++) DrawCircleV(at(0.50f + 0.28f * cosf(i * PI / 2.0f), 0.50f + 0.28f * sinf(i * PI / 2.0f)), size * 0.04f, color);
-            DrawLineEx(at(0.50f, 0.50f), at(0.50f, 0.24f), size * 0.07f, color);
-            DrawLineEx(at(0.50f, 0.50f), at(0.68f, 0.58f), size * 0.07f, color);
-            break;
-        case AbilityIcon::FROST_NOVA:
-            for (int i = 0; i < 3; i++) {
-                float angle = i * PI / 3.0f;
-                Vector2 d = { cosf(angle) * 0.42f, sinf(angle) * 0.42f };
-                DrawLineEx(at(0.50f - d.x, 0.50f - d.y), at(0.50f + d.x, 0.50f + d.y), size * 0.08f, color);
-            }
-            DrawCircleV(at(0.50f, 0.50f), size * 0.12f, color);
-            break;
-    }
+void AbilityIconsUnload()
+{
+    for (Texture2D& icon : icons) UnloadTexture(icon);
+}
+
+// scale: whole pixels per icon pixel, to keep the pixel art sharp. Greyed out when it cannot be cast
+static void DrawAbilityIcon(int ability, Vector2 center, int scale, bool enabled)
+{
+    const Texture2D& icon = icons[ability];
+    DrawTextureEx(icon, { floorf(center.x - icon.width * scale / 2.0f), floorf(center.y - icon.height * scale / 2.0f) }, 0.0f, (float)scale, enabled ? WHITE : GRAY);
 }
 
 static Vector2 Center(const Player& player)
@@ -543,12 +438,14 @@ void AbilitiesDrawHud(const Abilities& abilities, const Stats& stats)
             const Ability& ability = ABILITIES[slot.ability];
             bool affordable = stats.currentMana >= ability.manaCost;
 
-            DrawAbilityIcon(slot.ability, { box.x + size / 2.0f, box.y + 30.0f }, 34.0f, affordable);
-            DrawText(TextFormat("%d", slot.level), (int)box.x + 48, (int)box.y + 2, 20, WHITE);
+            DrawAbilityIcon(slot.ability, { box.x + size / 2.0f, box.y + 27.0f }, 2, affordable);
+            const char* level = TextFormat("%d", slot.level); // on a dark patch: some icons are light
+            DrawRectangle((int)box.x + 46, (int)box.y + 2, MeasureText(level, 20) + 4, 20, Fade(BLACK, 0.7f));
+            DrawText(level, (int)box.x + 48, (int)box.y + 2, 20, WHITE);
             // A long name loses the space between its letters, the font keeps its size to stay sharp
             float spacing = MeasureText(ability.name, 10) > size - 2.0f ? 0.0f : 1.0f;
             float nameWidth = MeasureTextEx(GetFontDefault(), ability.name, 10.0f, spacing).x;
-            DrawTextEx(GetFontDefault(), ability.name, { floorf(box.x + (size - nameWidth) / 2.0f), box.y + 51.0f }, 10.0f, spacing, WHITE);
+            DrawTextEx(GetFontDefault(), ability.name, { floorf(box.x + (size - nameWidth) / 2.0f), box.y + 52.0f }, 10.0f, spacing, WHITE);
 
             float ratio = slot.cooldown / (ability.cooldown * stats.abilityCooldown);
             DrawRectangleRec({ box.x, box.y, size, size * std::min(1.0f, ratio) }, Fade(BLACK, 0.7f));
@@ -558,7 +455,7 @@ void AbilitiesDrawHud(const Abilities& abilities, const Stats& stats)
         }
 
         DrawRectangleLinesEx(box, 2.0f, WHITE);
-        DrawText(SLOT_LABELS[i], (int)box.x + 6, (int)box.y + 2, 20, GOLD);
+        DrawShadowedText(SLOT_LABELS[i], (int)box.x + 6, (int)box.y + 2, 20, GOLD);
     }
 }
 
@@ -618,7 +515,7 @@ static bool MenuBox(int i, int ability, float time, Rectangle& box)
 
     DrawRectangleRec(box, Fade(DARKPURPLE, 0.85f));
     DrawRectangleLinesEx(box, 2.0f, WHITE);
-    DrawAbilityIcon(ability, { box.x + 44.0f, box.y + 40.0f }, 52.0f, true);
+    DrawAbilityIcon(ability, { box.x + 44.0f, box.y + 40.0f }, 3, true);
     return true;
 }
 

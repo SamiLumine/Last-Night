@@ -47,7 +47,7 @@ void DrawBackdrop(float time)
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f * EaseOutCubic(time / FADE_TIME)));
 }
 
-static void DrawShadowedText(const char* text, int x, int y, int size, Color color)
+void DrawShadowedText(const char* text, int x, int y, int size, Color color)
 {
     DrawText(text, x + size / 15 + 1, y + size / 15 + 1, size, Fade(BLACK, 0.7f * color.a / 255.0f));
     DrawText(text, x, y, size, color);
