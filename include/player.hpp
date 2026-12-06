@@ -20,7 +20,7 @@ enum class PlayerState {
     DEAD
 };
 
-enum class HealSource { REGEN, LIFE_STEAL, AURA, TAUNT, LEVEL, COUNT };
+enum class HealSource { REGEN, LIFE_STEAL, AURA, TAUNT, LEVEL, MANA, COUNT };
 
 // What happened over a run, shown on the game over screen
 struct RunTally {

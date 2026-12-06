@@ -162,6 +162,7 @@ void Player::SpendMana(float amount) {
     s.currentMana = std::max(0.0f, s.currentMana - amount);
     setStats(s);
     tally.manaSpent += amount;
+    if (character.passive == Passive::ARCANE_MASTERY) HealShown(amount * WIZARD_MANA_HEAL * s.maxHealth, HealSource::MANA);
 }
 
 int Player::XpForNextLevel() const {

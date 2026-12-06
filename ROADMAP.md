@@ -3,15 +3,15 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 57 est fusionné dans `main` (pull requests #37 et #38, 6 décembre 2026). L'étape 58 (**succès** : quarante succès difficiles, seuils réglés au simulateur, avec icônes, bannière en partie, écran Achievements de deux pages depuis le titre et la pause, sauvegarde dans `achievements.txt`) est validée en jeu et poussée sur la branche `achievements` (6 décembre 2026). Ensuite, le rééquilibrage des classes (point 4), qui lève le report de l'équilibrage (point 9). Prochaines étapes, dans l'ordre :
-1. Pull request de `achievements` vers `main`.
-2. Fusion de cette pull request par l'auteur.
-3. ~~Succès~~ : fait à l'étape 58 (liste et affichage validés par l'auteur le 6 décembre 2026).
-4. **Rééquilibrage des classes** (après les succès) : épéiste, mage, archère et chevalier, avec le simulateur (`.claude/tools/sim`) et les points « À rejouer » ; les points 6 (mage), 7 (soin du Knight) et 10 en font partie.
+Tout le travail jusqu'à l'étape 58 (succès) est fusionné dans `main` (pull request #39, 6 décembre 2026). L'étape 59 (**rééquilibrage des classes**, cible d'environ 12 min de survie médiane pour le robot moyen, choisie par l'auteur le 6 décembre 2026) est réglée au simulateur, validée en jeu et commitée sur la branche `class-balance` (6 décembre 2026). Prochaines étapes, dans l'ordre :
+1. Push et pull request de `class-balance` vers `main`.
+2. Revoir les seuils des succès avec le nouvel équilibrage (`GAMEPLAY.md`, section Succès).
+3. ~~Succès~~ : fait à l'étape 58.
+4. ~~Rééquilibrage des classes~~ : fait à l'étape 59 (épéiste, mage, archère, chevalier), avec les points 6, 7 et 8. Reste à juger en jouant, surtout les parties sans fin des héros de mêlée quand ils restent dans la foule.
 5. Codex, pistes non faites : montrer en partie le niveau des sorts appris, ajouter les stats de départ et la croissance (déjà sur les cartes de sélection).
-6. **Buff du mage** (décidé le 6 décembre 2026, à faire avec le rééquilibrage) : lui donner un moyen de se régénérer. Sa régénération de départ est tombée à 0,5 PV/s à l'étape 43, en échange d'Arcane Ward. Pistes à proposer : soin lié au mana dépensé, à la Résonance ou aux ennemis touchés par ses sorts.
-7. Soin du Knight : à rejuger en jouant. Pas de nerf pour l'instant (aura environ 1,05 PV/s, Taunt 1,0, régén 0,8, niveaux 0,4 ; runs bimodales).
-8. **Portée de l'attaque automatique du Knight** (demandée le 6 décembre 2026) : la réduire pour qu'elle colle au coup d'épée de son sprite animé. Aujourd'hui il partage la zone de l'épéiste (`MELEE_REACH` 150 px devant, `MELEE_BACK`, `MELEE_TOP`, `MELEE_BOTTOM` dans `config.hpp`), réglée sur le sprite de l'épéiste : lui donner sa propre portée, mesurée sur `knight.png`.
+6. ~~Buff du mage~~ : fait à l'étape 59, soin par mana dépensé (choix de l'auteur). (Décidé le 6 décembre 2026) : lui donner un moyen de se régénérer. Sa régénération de départ est tombée à 0,5 PV/s à l'étape 43, en échange d'Arcane Ward. Pistes à proposer : soin lié au mana dépensé, à la Résonance ou aux ennemis touchés par ses sorts.
+7. ~~Soin du Knight~~ : relevé à l'étape 59 (aura 0,45 % des PV max par ennemi et par seconde) pour compenser sa portée. Avant : Pas de nerf pour l'instant (aura environ 1,05 PV/s, Taunt 1,0, régén 0,8, niveaux 0,4 ; runs bimodales).
+8. ~~Portée de l'attaque automatique du Knight~~ : fait à l'étape 59, 90 px (`KNIGHT_MELEE_REACH`, 81 px mesurés sur son sprite). (Demandée le 6 décembre 2026) : la réduire pour qu'elle colle au coup d'épée de son sprite animé. Aujourd'hui il partage la zone de l'épéiste (`MELEE_REACH` 150 px devant, `MELEE_BACK`, `MELEE_TOP`, `MELEE_BOTTOM` dans `config.hpp`), réglée sur le sprite de l'épéiste : lui donner sa propre portée, mesurée sur `knight.png`.
 9. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026), levée le 6 décembre 2026 : l'équilibrage vient juste après les succès, y compris les points « À rejouer » et « À juger en jouant ».
 10. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
