@@ -42,7 +42,7 @@ static const Upgrade UPGRADES[] = {
         {} } },
     { "Agility", "agility", {
         { "move speed", &Stats::speed, 1.0f, UPGRADE_SPEED, 0.0f, NO_LIMIT, Display::RATIO },
-        { "dodge", &Stats::dodge, 1.0f, UPGRADE_DODGE, 0.0f, DODGE_MAX, Display::PERCENT } } },
+        { "dodge", &Stats::dodge, 1.0f, UPGRADE_DODGE, 0.0f, NO_LIMIT, Display::PERCENT } } },
     { "Vitality", "vitality", {
         { "max health", &Stats::maxHealth, 1.0f, UPGRADE_MAX_HEALTH, 0.0f, NO_LIMIT, Display::RATIO },
         { "health/s", &Stats::regen, 1.0f, UPGRADE_REGEN, 0.0f, NO_LIMIT, Display::FLAT } } },
@@ -53,7 +53,7 @@ static const Upgrade UPGRADES[] = {
         { "ability speed", &Stats::abilityCooldown, UPGRADE_COOLDOWN, 0.0f, COOLDOWN_MIN, NO_LIMIT, Display::INVERSE },
         { "mana regen", &Stats::manaRegen, 1.0f, UPGRADE_MANA_REGEN, 0.0f, NO_LIMIT, Display::RATIO } }, true },
     { "Precision", "precision", {
-        { "crit chance", &Stats::critChance, 1.0f, UPGRADE_CRIT_CHANCE, 0.0f, CRIT_CHANCE_MAX, Display::PERCENT },
+        { "crit chance", &Stats::critChance, 1.0f, UPGRADE_CRIT_CHANCE, 0.0f, NO_LIMIT, Display::PERCENT },
         { "crit damage", &Stats::critDamage, 1.0f, UPGRADE_CRIT_DAMAGE, 0.0f, NO_LIMIT, Display::PERCENT } } },
     { "Armor", "armor", {
         { "armor", &Stats::armor, 1.0f, UPGRADE_ARMOR, 0.0f, ARMOR_MAX, Display::PERCENT },
@@ -72,6 +72,10 @@ Stats ApplyUpgrade(int upgrade, Stats stats)
         if (!effect.field) continue;
         stats.*effect.field = std::clamp(stats.*effect.field * effect.factor + effect.add, effect.minimum, effect.maximum);
     }
+    // The caps of the hero
+    stats.dodge = std::min(stats.dodge, stats.dodgeMax);
+    stats.critChance = std::min(stats.critChance, stats.critChanceMax);
+    stats.critDamage = std::min(stats.critDamage, stats.critDamageMax);
 
     // Raising the max health also heals by the same amount
     stats.currentHealth += stats.maxHealth - oldMaxHealth;
@@ -119,7 +123,7 @@ static const char* UpgradeText(int upgrade, const Stats& stats, const Stats& bas
 {
     const Effect* effects = UPGRADES[upgrade].effects;
     const char* text = EffectText(effects[0], stats, base);
-    bool second = effects[1].field && (canRegen || effects[1].field != &Stats::regen);
+    bool second = effects[1].field && (canRegen || effects[1].field != &Stats::regen) && (stats.dodgeMax > 0.0f || effects[1].field != &Stats::dodge);
 
     return second ? TextFormat("%s, %s", text, EffectText(effects[1], stats, base)) : text;
 }

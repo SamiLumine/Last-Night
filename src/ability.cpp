@@ -58,21 +58,21 @@ static constexpr unsigned KNIGHT = HeroBit(Hero::KNIGHT);
 static constexpr AbilityEffect NONE = AbilityEffect::NONE;
 static constexpr Vfx NO_VFX = Vfx::NONE;
 static constexpr Ability ABILITIES[] = {
-    { "Dash",        "Rush forward, untouchable",         ARCHER,             AbilityShape::AROUND, PlayerAnimState::DASH,    SKYBLUE,                 20.0f, 4.0f,  0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  0.0f, 1100.0f, true,  NONE, Vfx::SPEED_LINES },
+    { "Dash",        "Rush forward, untouchable",         ARCHER,             AbilityShape::AROUND, PlayerAnimState::DASH,    SKYBLUE,                 16.0f, 4.0f,  0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  0.0f, 1100.0f, true,  NONE, Vfx::SPEED_LINES },
     { "Wind Slash",  "A tornado through the crowd",       SWORDSMAN,          AbilityShape::PROJECTILE, PlayerAnimState::ATTACK2, Color{ 170, 220, 235, 255 }, 30.0f, 6.0f, 1.20f, 0.20f, 70.0f, 1.0f, 250.0f, 0.0f, 450.0f, false, NONE, Vfx::TORNADO },
     { "Phantom Dance", "A ghost blade dances on a foe",   SWORDSMAN,          AbilityShape::CLONE,  PlayerAnimState::ATTACK3, Color{ 140, 150, 255, 255 }, 40.0f, 9.0f,  1.60f, 0.15f, 130.0f, 0.6f, 100.0f,  0.0f, 1400.0f, false, NONE, Vfx::BLADE_DANCE },
     { "Iaido",       "One draw, one cut through the line", SWORDSMAN,         AbilityShape::BEAM,   PlayerAnimState::ATTACK1, Color{ 235, 235, 255, 255 }, 30.0f, 7.0f,  0.30f, 1.00f, 450.0f, 3.0f, 200.0f,  0.0f, 1000.0f, true,  NONE, Vfx::QUICKDRAW },
     { "Arcane Ray",  "A ray through every enemy in line", WIZARD,             AbilityShape::BEAM,   PlayerAnimState::ATTACK3, Color{ 230, 90, 255, 255 },  30.0f, 6.0f,  0.60f, 0.20f, 700.0f, 1.2f, 150.0f,  0.0f, 0.0f,    false, NONE, Vfx::ARCANE_BEAM },
     { "Fire Rain",   "Burns the thickest crowd",          WIZARD,             AbilityShape::TARGET, PlayerAnimState::ATTACK2, Color{ 255, 100, 40, 255 },  40.0f, 9.0f,  1.50f, 0.30f, 150.0f, 0.9f, 0.0f,    0.0f, 0.0f,    false, NONE, Vfx::METEOR },
     { "Frost Nova",  "Pushes back and slows all around",  WIZARD,             AbilityShape::AROUND, PlayerAnimState::LANDING, Color{ 140, 200, 255, 255 }, 30.0f, 10.0f, 0.40f, 1.00f, 280.0f, 0.6f, 900.0f,  3.0f, 0.0f,    false, NONE, Vfx::FROST_NOVA },
-    { "Gravity Arrow", "A field that pulls foes in",        ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK2, Color{ 180, 110, 255, 255 }, 30.0f, 10.0f, 2.50f, 0.25f, 170.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::PULL, Vfx::GRAVITY_WELL },
-    { "Arrow Rain",  "Arrows over the thickest crowd",    ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK3, Color{ 235, 200, 120, 255 }, 40.0f, 9.0f,  1.50f, 0.25f, 170.0f, 0.8f, 0.0f,    0.0f, 0.0f,    false, NONE, Vfx::ARROW },
+    { "Gravity Arrow", "A field that pulls foes in",        ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK2, Color{ 180, 110, 255, 255 }, 25.0f, 10.0f, 2.50f, 0.25f, 170.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::PULL, Vfx::GRAVITY_WELL },
+    { "Arrow Rain",  "Arrows over the thickest crowd",    ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK3, Color{ 235, 200, 120, 255 }, 32.0f, 9.0f,  1.50f, 0.25f, 170.0f, 0.8f, 0.0f,    0.0f, 0.0f,    false, NONE, Vfx::ARROW },
     { "Charge",      "Rush forward, sword first",         KNIGHT,             AbilityShape::AROUND, PlayerAnimState::DASH,    Color{ 210, 170, 100, 255 }, 20.0f, 5.0f,  0.35f, 0.10f, 120.0f, 1.0f, 600.0f,  0.0f, 1000.0f, true,  NONE, Vfx::SPEED_LINES },
     { "Taunt",       "Pulls, weakens, heals per foe",     KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK2, Color{ 230, 70, 60, 255 },   30.0f, 12.0f, 0.40f, 1.00f, 420.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TAUNT, Vfx::ROAR },
     { "Rampart",     "A barrier that absorbs damage",     KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK3, Color{ 255, 210, 90, 255 },  30.0f, 14.0f, 0.30f, 1.00f, 150.0f, 0.5f, 500.0f,  0.0f, 0.0f,    false, AbilityEffect::BARRIER, Vfx::GROUND_SLAM },
     { "Pommel Strike", "Stuns every enemy in front",      KNIGHT,             AbilityShape::BEAM,   PlayerAnimState::ATTACK2, Color{ 180, 195, 215, 255 }, 25.0f, 7.0f,  0.30f, 1.00f, 260.0f, 2.5f, 400.0f,  0.0f, 0.0f,    false, AbilityEffect::STUN, Vfx::THRUST },
     { "Time Stop",   "Freezes foes and shots around",     WIZARD,             AbilityShape::AROUND, PlayerAnimState::ATTACK1, Color{ 245, 215, 120, 255 }, 35.0f, 14.0f, 0.40f, 1.00f, 320.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TIME_STOP, Vfx::TIME_STOP },
-    { "Eagle Eye",   "Shoots faster, crits harder",       ARCHER,             AbilityShape::SELF,   PlayerAnimState::ATTACK1, Color{ 255, 200, 80, 255 },  30.0f, 14.0f, 0.30f, 1.00f, 90.0f,  0.0f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::FOCUS, NO_VFX },
+    { "Eagle Eye",   "Shoots faster, crits harder",       ARCHER,             AbilityShape::SELF,   PlayerAnimState::ATTACK1, Color{ 255, 200, 80, 255 },  25.0f, 14.0f, 0.30f, 1.00f, 90.0f,  0.0f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::FOCUS, NO_VFX },
 };
 static const int ABILITY_COUNT = (int)std::size(ABILITIES);
 static const int ARCANE_RAY = 4;
@@ -128,9 +128,9 @@ static Vector2 BeamEnd(Vector2 origin, Vector2 target, float length)
     return Vector2Add(origin, Vector2Scale(Vector2Normalize(Vector2Subtract(target, origin)), length));
 }
 
-static Vector2 BeamEnd(const Abilities& abilities, const Ability& ability)
+static Vector2 BeamEnd(const AbilityCast& cast, const Ability& ability)
 {
-    return BeamEnd(abilities.origin, abilities.target, ability.radius);
+    return BeamEnd(cast.origin, cast.target, ability.radius);
 }
 
 // The enemy in reach where the ability hits the most: a line toward it, or a zone on it. Ties go to the nearest.
@@ -165,13 +165,13 @@ static Vector2 AimPoint(const EnemyPool& enemies, const Ability& ability, Vector
     return aim;
 }
 
-static bool InArea(const Abilities& abilities, const Ability& ability, Vector2 playerCenter, Vector2 position, float radius)
+static bool InArea(const AbilityCast& cast, const Ability& ability, Vector2 playerCenter, Vector2 position, float radius)
 {
     switch (ability.shape) {
-        case AbilityShape::BEAM:   return CheckCollisionCircleLine(position, radius + ABILITY_BEAM_WIDTH / 2.0f, abilities.origin, BeamEnd(abilities, ability));
-        case AbilityShape::TARGET: return CheckCollisionCircles(abilities.target, ability.radius, position, radius);
+        case AbilityShape::BEAM:   return CheckCollisionCircleLine(position, radius + ABILITY_BEAM_WIDTH / 2.0f, cast.origin, BeamEnd(cast, ability));
+        case AbilityShape::TARGET: return CheckCollisionCircles(cast.target, ability.radius, position, radius);
         case AbilityShape::PROJECTILE:
-        case AbilityShape::CLONE:  return CheckCollisionCircles(abilities.effect, ability.radius, position, radius);
+        case AbilityShape::CLONE:  return CheckCollisionCircles(cast.effect, ability.radius, position, radius);
         case AbilityShape::SELF:   return false;
         case AbilityShape::AROUND: break;
     }
@@ -185,37 +185,39 @@ static bool Leaves(const Ability& ability) { return ability.shape == AbilityShap
 
 bool AbilityHoldsAttack(const Abilities& abilities)
 {
-    if (abilities.casting == NO_ABILITY) return false;
-    const Ability& ability = ABILITIES[abilities.casting];
-    return !Leaves(ability) || ability.duration - abilities.castTimer < ABILITY_THROW_TIME;
+    return std::any_of(std::begin(abilities.casts), std::end(abilities.casts), [](const AbilityCast& cast) {
+        if (cast.casting == NO_ABILITY) return false;
+        const Ability& ability = ABILITIES[cast.casting];
+        return !Leaves(ability) || ability.duration - cast.castTimer < ABILITY_THROW_TIME;
+    });
 }
 
-static void Cast(Abilities& abilities, AbilitySlot& slot, Player& player, const EnemyPool& enemies)
+static void StartCast(AbilityCast& cast, AbilitySlot& slot, Player& player, const EnemyPool& enemies)
 {
     const Ability& ability = ABILITIES[slot.ability];
 
     int resonance = player.getResonance();
     player.SpendMana(ability.manaCost);
-    abilities.overloaded = player.getCharacter().passive == Passive::ARCANE_MASTERY && player.getResonance() > resonance;
+    cast.overloaded = player.getCharacter().passive == Passive::ARCANE_MASTERY && player.getResonance() > resonance;
     slot.cooldown = ability.cooldown * player.getStats().abilityCooldown;
 
-    abilities.casting = slot.ability;
-    abilities.shown = slot.ability;
-    abilities.shownTime = 0.0f;
-    abilities.castingLevel = slot.level;
-    abilities.castTimer = ability.duration;
-    abilities.tickTimer = 0.0f;
+    cast.casting = slot.ability;
+    cast.shown = slot.ability;
+    cast.shownTime = 0.0f;
+    cast.castingLevel = slot.level;
+    cast.castTimer = ability.duration;
+    cast.tickTimer = 0.0f;
 
     // The held arrow wins over the facing, which an attack animation may have turned toward its target
     bool left = player.isFacingLeft();
     bool sideHeld = IsKeyDown(KEY_LEFT) != IsKeyDown(KEY_RIGHT);
     if (sideHeld) left = IsKeyDown(KEY_LEFT);
 
-    abilities.origin = Center(player);
-    abilities.target = AimPoint(enemies, ability, abilities.origin, left, sideHeld);
-    if (ability.shape != AbilityShape::AROUND && ability.shape != AbilityShape::SELF) left = abilities.target.x < abilities.origin.x; // aimed spells face their target
-    abilities.effect = abilities.origin;
-    abilities.arrival = -1.0f;
+    cast.origin = Center(player);
+    cast.target = AimPoint(enemies, ability, cast.origin, left, sideHeld);
+    if (ability.shape != AbilityShape::AROUND && ability.shape != AbilityShape::SELF) left = cast.target.x < cast.origin.x; // aimed spells face their target
+    cast.effect = cast.origin;
+    cast.arrival = -1.0f;
 
     PlaySfx(Sfx::SPELL);
     player.PlayAction(ability.anim, left, Leaves(ability) ? std::min(ability.duration, ABILITY_THROW_TIME) : ability.duration);
@@ -225,51 +227,41 @@ static void Cast(Abilities& abilities, AbilitySlot& slot, Player& player, const 
     if (ability.effect == AbilityEffect::FOCUS) player.StartFocus(FOCUS_TIME * (1.0f + ABILITY_LEVEL_BONUS * (slot.level - 1))); // a level lasts longer, as others hit harder
 }
 
-void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, Player& player, float dt)
+static void UpdateCast(AbilityCast& cast, Combat& combat, EnemyPool& enemies, Player& player, float dt)
 {
-    abilities.shownTime += dt;
-    const float refund = player.TakeCooldownRefund(); // the archer's critical arrows
+    cast.shownTime += dt;
+    if (cast.casting == NO_ABILITY) return;
 
-    for (int i = 0; i < ABILITY_SLOTS; i++) {
-        AbilitySlot& slot = abilities.slots[i];
-        slot.cooldown = std::max(0.0f, slot.cooldown - dt - refund);
-
-        bool ready = slot.ability != NO_ABILITY && slot.cooldown <= 0.0f && abilities.casting == NO_ABILITY;
-        if (ready && IsKeyPressed(SLOT_KEYS[i]) && player.getStats().currentMana >= ABILITIES[slot.ability].manaCost) Cast(abilities, slot, player, enemies);
-    }
-
-    if (abilities.casting == NO_ABILITY) return;
-
-    const Ability& ability = ABILITIES[abilities.casting];
-    const float elapsed = ability.duration - abilities.castTimer;
+    const Ability& ability = ABILITIES[cast.casting];
+    const float elapsed = ability.duration - cast.castTimer;
 
     if (ability.shape == AbilityShape::PROJECTILE) { // along the ground, toward the side of the target
-        float direction = abilities.target.x < abilities.origin.x ? -1.0f : 1.0f;
-        abilities.effect.x = abilities.origin.x + direction * ability.speed * elapsed;
+        float direction = cast.target.x < cast.origin.x ? -1.0f : 1.0f;
+        cast.effect.x = cast.origin.x + direction * ability.speed * elapsed;
     }
-    if (ability.shape == AbilityShape::CLONE && abilities.arrival < 0.0f) { // rushes until it reaches its target or touches an enemy
-        abilities.effect = Vector2MoveTowards(abilities.effect, abilities.target, ability.speed * dt);
-        bool contact = Vector2Equals(abilities.effect, abilities.target) != 0;
+    if (ability.shape == AbilityShape::CLONE && cast.arrival < 0.0f) { // rushes until it reaches its target or touches an enemy
+        cast.effect = Vector2MoveTowards(cast.effect, cast.target, ability.speed * dt);
+        bool contact = Vector2Equals(cast.effect, cast.target) != 0;
         for (const Enemy& enemy : enemies.enemies) {
-            if (enemy.active && CheckCollisionCircles(abilities.effect, CLONE_REACH, enemy.position, enemy.radius)) contact = true;
+            if (enemy.active && CheckCollisionCircles(cast.effect, CLONE_REACH, enemy.position, enemy.radius)) contact = true;
         }
-        if (contact) abilities.arrival = elapsed;
+        if (contact) cast.arrival = elapsed;
     }
-    const bool hits = ability.shape != AbilityShape::CLONE || abilities.arrival >= 0.0f; // the clone only strikes once there
+    const bool hits = ability.shape != AbilityShape::CLONE || cast.arrival >= 0.0f; // the clone only strikes once there
 
-    if (hits && abilities.tickTimer <= 0.0f) {
-        abilities.tickTimer += ability.tickInterval;
+    if (hits && cast.tickTimer <= 0.0f) {
+        cast.tickTimer += ability.tickInterval;
 
         Vector2 playerCenter = Center(player);
-        Vector2 center = ability.shape == AbilityShape::TARGET ? abilities.target : Leaves(ability) ? abilities.effect : playerCenter; // pushed away from it
+        Vector2 center = ability.shape == AbilityShape::TARGET ? cast.target : Leaves(ability) ? cast.effect : playerCenter; // pushed away from it
         const Stats stats = player.getStats();
         float base = ability.effect == AbilityEffect::TAUNT ? EffectiveHealth(stats) : stats.attackDamage; // the taunt hits as hard as the knight holds
-        float damage = base * ability.damage * (1.0f + ABILITY_LEVEL_BONUS * (abilities.castingLevel - 1));
+        float damage = base * ability.damage * (1.0f + ABILITY_LEVEL_BONUS * (cast.castingLevel - 1));
         if (player.getCharacter().passive == Passive::ARCANE_MASTERY) damage *= ARCANE_MASTERY_SPELLS;
         int pulled = 0, hit = 0;
 
         for (Enemy& enemy : enemies.enemies) {
-            if (!enemy.active || !InArea(abilities, ability, playerCenter, enemy.position, enemy.radius)) continue;
+            if (!enemy.active || !InArea(cast, ability, playerCenter, enemy.position, enemy.radius)) continue;
 
             enemy.knockback = (enemy.position.x < center.x ? -ability.knockback : ability.knockback) * enemy.stagger;
             enemy.slow = std::max(enemy.slow, ability.slow);
@@ -284,22 +276,38 @@ void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, P
             }
             if (ability.effect == AbilityEffect::STUN) enemy.stun = std::max(enemy.stun, POMMEL_STRIKE_STUN * enemy.stagger);
             if (ability.effect == AbilityEffect::TIME_STOP) enemy.stun = std::max(enemy.stun, TIME_STOP_STUN * enemy.stagger);
-            DamageEnemy(combat, player, enemy, damage, abilities.overloaded);
+            DamageEnemy(combat, player, enemy, damage, cast.overloaded);
             hit++;
         }
         player.HealShown(std::min(pulled, TAUNT_HEAL_ENEMIES) * TAUNT_HEAL * stats.maxHealth, HealSource::TAUNT);
         if (ability.effect == AbilityEffect::TIME_STOP) {
             for (EnemyShot& shot : enemies.shots)
-                if (shot.active && InArea(abilities, ability, playerCenter, shot.position, ENEMY_SHOT_RADIUS)) shot.active = false;
+                if (shot.active && InArea(cast, ability, playerCenter, shot.position, ENEMY_SHOT_RADIUS)) shot.active = false;
         }
         // Arcane Ward: the more a spell hits on its first tick, the thicker. Each tick would refill it endlessly.
         if (player.getCharacter().passive == Passive::ARCANE_MASTERY && hit > 0 && elapsed <= 0.0f)
             player.AddBarrier(hit * ARCANE_WARD_PER_HIT * player.getLevel(), ARCANE_WARD_MAX * stats.maxHealth, ARCANE_WARD_TIME);
     }
 
-    if (hits) abilities.tickTimer -= dt;
-    abilities.castTimer -= dt;
-    if (abilities.castTimer <= 0.0f) abilities.casting = NO_ABILITY;
+    if (hits) cast.tickTimer -= dt;
+    cast.castTimer -= dt;
+    if (cast.castTimer <= 0.0f) cast.casting = NO_ABILITY;
+}
+
+void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, Player& player, float dt)
+{
+    abilities.time += dt;
+    const float refund = player.TakeCooldownRefund(); // the archer's critical arrows
+
+    for (int i = 0; i < ABILITY_SLOTS; i++) {
+        AbilitySlot& slot = abilities.slots[i];
+        AbilityCast& cast = abilities.casts[i];
+        slot.cooldown = std::max(0.0f, slot.cooldown - dt - refund);
+
+        bool ready = slot.ability != NO_ABILITY && slot.cooldown <= 0.0f && cast.casting == NO_ABILITY;
+        if (ready && IsKeyPressed(SLOT_KEYS[i]) && player.getStats().currentMana >= ABILITIES[slot.ability].manaCost) StartCast(cast, slot, player, enemies);
+        UpdateCast(cast, combat, enemies, player, dt);
+    }
 }
 
 // Drawing of the effects, in pixels and seconds
@@ -320,18 +328,18 @@ void AbilitiesDrawBehind(const Abilities& abilities, const Player& player)
     if (!player.isFocused()) return; // Eagle Eye: golden flames rise at the archer's feet while it lasts
     Rectangle box = player.getHitbox();
     Vector2 feet = { box.x + box.width / 2.0f, box.y + box.height - VfxGround(Vfx::POWER_AURA) * FOCUS_AURA_SCALE };
-    VfxDraw(Vfx::POWER_AURA, feet, abilities.shownTime, FOCUS_AURA_SCALE, 0.0f, false, WHITE, true);
+    VfxDraw(Vfx::POWER_AURA, feet, abilities.time, FOCUS_AURA_SCALE, 0.0f, false, WHITE, true);
 }
 
-void AbilitiesDraw(const Abilities& abilities, const Player& player)
+static void DrawCast(const AbilityCast& cast, const Player& player)
 {
-    if (abilities.shown == NO_ABILITY) return;
+    if (cast.shown == NO_ABILITY) return;
 
-    const Ability& ability = ABILITIES[abilities.shown];
-    const float t = abilities.shownTime;
-    const bool casting = abilities.casting == abilities.shown;
+    const Ability& ability = ABILITIES[cast.shown];
+    const float t = cast.shownTime;
+    const bool casting = cast.casting == cast.shown;
     const float progress = std::min(1.0f, t / ability.duration);
-    const bool left = abilities.target.x < abilities.origin.x;
+    const bool left = cast.target.x < cast.origin.x;
     const Vector2 center = Center(player);
 
     // Without an effect, a shape is drawn while it lasts
@@ -339,14 +347,14 @@ void AbilitiesDraw(const Abilities& abilities, const Player& player)
         if (!casting) return;
         switch (ability.shape) {
             case AbilityShape::BEAM: {
-                Vector2 end = BeamEnd(abilities, ability);
-                DrawLineEx(abilities.origin, end, ABILITY_BEAM_WIDTH * (1.0f - 0.5f * progress), Fade(ability.color, 0.8f * (1.0f - progress)));
-                DrawLineEx(abilities.origin, end, ABILITY_BEAM_WIDTH * 0.25f, Fade(WHITE, 1.0f - progress));
+                Vector2 end = BeamEnd(cast, ability);
+                DrawLineEx(cast.origin, end, ABILITY_BEAM_WIDTH * (1.0f - 0.5f * progress), Fade(ability.color, 0.8f * (1.0f - progress)));
+                DrawLineEx(cast.origin, end, ABILITY_BEAM_WIDTH * 0.25f, Fade(WHITE, 1.0f - progress));
                 break;
             }
             case AbilityShape::TARGET: // a lasting zone, pulsing with each hit
-                DrawCircleV(abilities.target, ability.radius, Fade(ability.color, 0.15f + 0.2f * abilities.tickTimer / ability.tickInterval));
-                DrawRing(abilities.target, ability.radius - 6.0f, ability.radius, 0.0f, 360.0f, 48, Fade(ability.color, 0.9f));
+                DrawCircleV(cast.target, ability.radius, Fade(ability.color, 0.15f + 0.2f * cast.tickTimer / ability.tickInterval));
+                DrawRing(cast.target, ability.radius - 6.0f, ability.radius, 0.0f, 360.0f, 48, Fade(ability.color, 0.9f));
                 break;
             default:
                 DrawCircleV(center, ability.radius * progress, Fade(ability.color, 0.25f * (1.0f - progress)));
@@ -359,67 +367,67 @@ void AbilitiesDraw(const Abilities& abilities, const Player& player)
     // An effect plays to its end, even after the last hit
     if (t >= std::max(ability.duration, VfxLength(ability.vfx))) return;
     const Vector2 size = VfxSize(ability.vfx);
-    const float fade = std::min(1.0f, abilities.castTimer / ABILITY_FADE_TIME); // a lasting effect fades out at its end
+    const float fade = std::min(1.0f, cast.castTimer / ABILITY_FADE_TIME); // a lasting effect fades out at its end
 
     switch (ability.shape) {
         case AbilityShape::PROJECTILE: // the effect stands on the ground line of the hero
-            if (casting) VfxDraw(ability.vfx, { abilities.effect.x, abilities.effect.y - ABILITY_PROJECTILE_LIFT }, t, ABILITY_VFX_SCALE, 0.0f, left, Fade(WHITE, fade), true);
+            if (casting) VfxDraw(ability.vfx, { cast.effect.x, cast.effect.y - ABILITY_PROJECTILE_LIFT }, t, ABILITY_VFX_SCALE, 0.0f, left, Fade(WHITE, fade), true);
             break;
         case AbilityShape::CLONE:
             if (!casting) break;
-            if (abilities.arrival < 0.0f) {
-                player.DrawGhost(abilities.effect, PlayerAnimState::DASH, t, left, Fade(CLONE_TINT, 0.7f));
+            if (cast.arrival < 0.0f) {
+                player.DrawGhost(cast.effect, PlayerAnimState::DASH, t, left, Fade(CLONE_TINT, 0.7f));
             }
             else { // alternates its two attacks while the blades dance around it
-                float dance = t - abilities.arrival;
+                float dance = t - cast.arrival;
                 PlayerAnimState anim = (int)(dance / CLONE_STRIKE_TIME) % 2 == 0 ? PlayerAnimState::ATTACK1 : PlayerAnimState::ATTACK2;
-                player.DrawGhost(abilities.effect, anim, fmodf(dance, CLONE_STRIKE_TIME), left, Fade(CLONE_TINT, 0.7f * fade));
-                VfxDraw(ability.vfx, abilities.effect, dance, ABILITY_VFX_SCALE, 0.0f, (int)(dance / CLONE_STRIKE_TIME) % 2 != 0, Fade(WHITE, fade), true);
+                player.DrawGhost(cast.effect, anim, fmodf(dance, CLONE_STRIKE_TIME), left, Fade(CLONE_TINT, 0.7f * fade));
+                VfxDraw(ability.vfx, cast.effect, dance, ABILITY_VFX_SCALE, 0.0f, (int)(dance / CLONE_STRIKE_TIME) % 2 != 0, Fade(WHITE, fade), true);
             }
             break;
         case AbilityShape::BEAM: {
-            Vector2 end = BeamEnd(abilities, ability);
+            Vector2 end = BeamEnd(cast, ability);
             if (ability.vfx == Vfx::ARROW) { // one arrow flies the line during the cast, its trail behind it
                 if (t >= ability.duration) break;
-                Vector2 tip = Vector2Lerp(abilities.origin, end, progress);
-                Vector2 direction = Vector2Normalize(Vector2Subtract(end, abilities.origin));
-                DrawLineEx(abilities.origin, tip, 6.0f, Fade(ability.color, 0.7f * (1.0f - progress)));
+                Vector2 tip = Vector2Lerp(cast.origin, end, progress);
+                Vector2 direction = Vector2Normalize(Vector2Subtract(end, cast.origin));
+                DrawLineEx(cast.origin, tip, 6.0f, Fade(ability.color, 0.7f * (1.0f - progress)));
                 Vector2 body = Vector2Subtract(tip, Vector2Scale(direction, size.x * ARROW_VFX_SCALE * 0.4f));
                 VfxDraw(ability.vfx, body, t, ARROW_VFX_SCALE, atan2f(direction.y, direction.x) * RAD2DEG, false, WHITE, true);
                 break;
             }
-            VfxDrawAlong(ability.vfx, abilities.origin, end, ABILITY_BEAM_WIDTH * 2.5f, t, WHITE);
+            VfxDrawAlong(ability.vfx, cast.origin, end, ABILITY_BEAM_WIDTH * 2.5f, t, WHITE);
             break;
         }
         case AbilityShape::TARGET:
-            if (casting) DrawRing(abilities.target, ability.radius - 3.0f, ability.radius, 0.0f, 360.0f, 48, Fade(ability.color, 0.5f * fade)); // the zone
+            if (casting) DrawRing(cast.target, ability.radius - 3.0f, ability.radius, 0.0f, 360.0f, 48, Fade(ability.color, 0.5f * fade)); // the zone
             if (ability.vfx == Vfx::METEOR) { // three meteors, one after the other, across the zone
                 float scale = ability.radius / 75.0f;
                 for (int i = 0; i < 3; i++) {
                     float local = (t - i * METEOR_DELAY) * METEOR_SPEEDUP;
                     if (local < 0.0f || local >= VfxLength(ability.vfx)) continue;
-                    Vector2 at = { abilities.target.x + (i - 1) * ability.radius * 0.6f, abilities.target.y - VfxGround(ability.vfx) * scale }; // the impact on the zone's height
+                    Vector2 at = { cast.target.x + (i - 1) * ability.radius * 0.6f, cast.target.y - VfxGround(ability.vfx) * scale }; // the impact on the zone's height
                     VfxDraw(ability.vfx, at, local, scale, 0.0f, i == 1, WHITE, false);
                 }
             }
             else if (ability.effect == AbilityEffect::PULL) { // the arrow flies to the zone, then a vortex turns around it
                 if (!casting) break;
                 if (t < GRAVITY_FLIGHT_TIME) {
-                    Vector2 direction = Vector2Normalize(Vector2Subtract(abilities.target, abilities.origin));
-                    Vector2 tip = Vector2Lerp(abilities.origin, abilities.target, t / GRAVITY_FLIGHT_TIME);
+                    Vector2 direction = Vector2Normalize(Vector2Subtract(cast.target, cast.origin));
+                    Vector2 tip = Vector2Lerp(cast.origin, cast.target, t / GRAVITY_FLIGHT_TIME);
                     VfxDraw(Vfx::ARROW, tip, t, ARROW_VFX_SCALE, atan2f(direction.y, direction.x) * RAD2DEG, false, WHITE, true);
                     break;
                 }
                 float open = std::min(1.0f, (t - GRAVITY_FLIGHT_TIME) / GRAVITY_OPEN_TIME); // the vortex grows from the arrow
                 float scale = open * 2.0f * ability.radius / GRAVITY_WELL_VISIBLE;
-                VfxDraw(ability.vfx, abilities.target, t, scale, 0.0f, false, Fade(WHITE, fade), true);
-                VfxDraw(Vfx::ARROW, abilities.target, t, ARROW_VFX_SCALE, 90.0f, false, Fade(WHITE, fade), true); // planted, pointing down
+                VfxDraw(ability.vfx, cast.target, t, scale, 0.0f, false, Fade(WHITE, fade), true);
+                VfxDraw(Vfx::ARROW, cast.target, t, ARROW_VFX_SCALE, 90.0f, false, Fade(WHITE, fade), true); // planted, pointing down
             }
             else if (casting) { // arrows falling on the zone while it lasts, pointing down
                 for (int i = 0; i < RAIN_ARROWS; i++) {
                     float phase = fmodf(t + i * 0.137f, RAIN_FALL_TIME) / RAIN_FALL_TIME;
-                    float x = abilities.target.x + (fmodf(i * 0.37f, 1.0f) - 0.5f) * 1.8f * ability.radius;
-                    float y = abilities.target.y + ability.radius * 0.3f - RAIN_HEIGHT * (1.0f - phase);
+                    float x = cast.target.x + (fmodf(i * 0.37f, 1.0f) - 0.5f) * 1.8f * ability.radius;
+                    float y = cast.target.y + ability.radius * 0.3f - RAIN_HEIGHT * (1.0f - phase);
                     VfxDraw(ability.vfx, { x, y }, t, ARROW_VFX_SCALE, 90.0f, false, Fade(WHITE, fade), true);
                 }
             }
@@ -440,6 +448,11 @@ void AbilitiesDraw(const Abilities& abilities, const Player& player)
         }
         case AbilityShape::SELF: break; // drawn without an effect
     }
+}
+
+void AbilitiesDraw(const Abilities& abilities, const Player& player)
+{
+    for (const AbilityCast& cast : abilities.casts) DrawCast(cast, player);
 }
 
 bool DrawLearnedAbilities(const Abilities& abilities, Vector2 corner)
