@@ -24,6 +24,7 @@ enum class Vfx {
     MANA_SHIELD,   // the wizard's Arcane Ward, a dome on the ground, loops
     GRAVITY_WELL,  // Gravity Arrow's field, a vortex, loops
     POWER_AURA,    // Eagle Eye, golden flames at the archer's feet, loops
+    LIGHTNING_IMPACT, // Storm Arrow, a spark on each foe it leaps to
     COUNT
 };
 

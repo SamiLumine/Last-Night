@@ -68,6 +68,7 @@ struct Enemy {
     float   slow;      // seconds left at reduced speed
     float   stun;      // seconds left frozen, harmless to the touch
     float   weaken;    // seconds left dealing less damage
+    float   shred;     // seconds left with less armor, Arrow Rain
     float   reload;    // seconds before the next shot, shooters only
     bool    moving;    // a shooter stands still between its two distances
     bool    active;

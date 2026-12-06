@@ -240,6 +240,7 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
         enemy.slow = std::max(0.0f, enemy.slow - dt);
         enemy.stun = std::max(0.0f, enemy.stun - dt);
         enemy.weaken = std::max(0.0f, enemy.weaken - dt);
+        enemy.shred = std::max(0.0f, enemy.shred - dt);
         enemy.position.x += enemy.knockback * dt;
         enemy.knockback *= std::max(0.0f, 1.0f - KNOCKBACK_DAMPING * dt);
         enemy.position.y = type.movement == Movement::FLY ? std::min(enemy.position.y, GroundY(world, enemy)) : GroundY(world, enemy);
@@ -275,6 +276,7 @@ void EnemiesUpdate(EnemyPool& pool, Player& player, const World& world, float ru
 
 static const Color SLOW_TINT  = { 140, 200, 255, 255 };
 static const Color STUN_TINT  = { 255, 230, 120, 255 };
+static const Color SHRED_TINT = { 255, 150, 110, 255 }; // armor torn by Arrow Rain
 static const Color ELITE_TINT = { 255, 215, 120, 255 }; // golden
 static const Color WINDUP_TINT = { 255, 150, 40, 255 }; // the boss flashes before its rush
 static const Color SPORE_DARK = { 110, 20, 40, 255 };
@@ -315,7 +317,7 @@ void EnemiesDraw(const EnemyPool& pool, const Texture2D textures[ENEMY_TYPE_COUN
 
         Color normal = enemy.rank == Rank::ELITE ? ELITE_TINT : WHITE;
         if (windup && (int)(animTime * 12.0f) % 2 == 0) normal = WINDUP_TINT;
-        Color tint = enemy.flash > 0.0f ? RED : !enemy.active ? normal : enemy.stun > 0.0f ? STUN_TINT : enemy.slow > 0.0f ? SLOW_TINT : normal;
+        Color tint = enemy.flash > 0.0f ? RED : !enemy.active ? normal : enemy.stun > 0.0f ? STUN_TINT : enemy.shred > 0.0f ? SHRED_TINT : enemy.slow > 0.0f ? SLOW_TINT : normal;
         if (!enemy.active) tint = Fade(tint, std::min(1.0f, enemy.dying / DEATH_FADE_TIME));
         DrawTexturePro(textures[enemy.type], src, dest, { 0.0f, 0.0f }, 0.0f, tint);
         if (enemy.active && enemy.stun > 0.0f) VfxDraw(Vfx::STUN_STARS, { enemy.position.x, enemy.position.y - enemy.radius - 14.0f }, animTime, 2.0f, 0.0f, false, WHITE, true);
