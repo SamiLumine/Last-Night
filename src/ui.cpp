@@ -358,3 +358,10 @@ int DrawWrapped(const char* text, float x, float y, float width, int fontSize, i
     if (draw) DrawText(line, (int)x, (int)y + lines * lineHeight, fontSize, color);
     return lines + 1;
 }
+
+void DrawPadlock(Vector2 center)
+{
+    DrawRing({ center.x, center.y - 6.0f }, 7.0f, 10.0f, 180.0f, 360.0f, 16, GRAY);
+    DrawRectangleRec({ center.x - 13.0f, center.y - 6.0f, 26.0f, 20.0f }, GRAY);
+    DrawCircleV({ center.x, center.y + 2.0f }, 3.0f, BLACK);
+}

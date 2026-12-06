@@ -124,6 +124,13 @@ void Player::CountHit(float damage, float landed, bool kill) {
     if (kill && character.passive == Passive::BLOODTHIRST) rage = std::min(RAGE_MAX, rage + 1);
 }
 
+void Player::CountKill(bool elite, bool boss, bool summoner) {
+    tally.elites += elite;
+    tally.bosses += boss;
+    tally.summoners += summoner;
+    tally.flightKills += glideTimer > 0.0f;
+}
+
 void Player::PlayAction(PlayerAnimState anim, bool left, float duration) {
     facingLeft = left;
     actionTimer = duration;

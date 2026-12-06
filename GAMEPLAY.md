@@ -14,6 +14,7 @@ Dernière mise à jour : étape 28 (le cimetière de nuit).
 5. [Compétences actives](#compétences-actives)
 6. [Progression](#progression)
    - [Coffres et objets](#coffres-et-objets)
+   - [Succès](#succès)
 7. [Mobs](#mobs)
 8. [Vagues](#vagues)
 9. [Monde et affichage](#monde-et-affichage)
@@ -25,14 +26,15 @@ Dernière mise à jour : étape 28 (le cimetière de nuit).
 - Une **run** commence avec 100 PV et 100 de mana, au niveau 1, sans ennemi ni compétence (sauf le mage, qui a déjà Arcane Ray). Elle n'a pas de fin prévue, mais les ennemis se renforcent sans limite : le but est de tenir longtemps.
 - Le **chronomètre** tourne tant que la partie est en cours. Il s'arrête pendant tous les choix et au game over.
 - **Défaite** : les PV tombent à 0. Le temps survécu s'affiche, `R` relance une run.
-- **Rien n'est conservé** entre deux runs : niveau, stats, compétences, ennemis et cristaux repartent de zéro. Seul le **meilleur temps** de chaque héros reste, même après avoir fermé le jeu.
+- **Rien n'est conservé** entre deux runs : niveau, stats, compétences, ennemis et cristaux repartent de zéro. Seuls le **meilleur temps** de chaque héros et les **succès** restent, même après avoir fermé le jeu.
 - **Meilleur temps** : enregistré à la mort, s'il bat le précédent (une run abandonnée par `R`, `C` ou `Q` depuis la pause ne compte pas). L'écran de choix l'affiche en doré sur la carte du héros ; le game over affiche « New record! » ou le record à battre. Il est gardé dans `records.txt`, à côté de l'exécutable : supprimer ce fichier remet les records à zéro.
 - Pendant un choix (amélioration, compétence, remplacement, objet), **tout est figé** : joueur, ennemis, projectiles, cristaux, recharges, chronomètre.
 
 | État | Ce qui se passe | Sortie |
 |---|---|---|
-| Écran titre | Au lancement : nom du jeu sur le décor qui défile, boutons Play, Codex et Quit | `↑` `↓` puis `Entrée` ; `Échap` : quitter |
+| Écran titre | Au lancement : nom du jeu sur le décor qui défile, boutons Play, Codex, Achievements et Quit | `↑` `↓` puis `Entrée` ; `Échap` : quitter |
 | Codex | Depuis l'écran titre ou la pause (bouton Codex) : le passif et les sorts de chaque héros, détaillés | `←` `→` ou `1` à `4` : héros ; `Échap` : retour à l'écran d'où il a été ouvert |
+| Succès | Depuis l'écran titre ou la pause (bouton Achievements) : les 40 succès, débloqués ou non, sur deux pages | `←` `→` : page ; `Échap` : retour à l'écran d'où il a été ouvert |
 | Partie en cours | Tout bouge | PV à 0 → game over ; coffre touché ou XP suffisante → choix |
 | Sélection | Après l'écran titre et après `C` : choix du personnage | `←` `→` puis `Entrée`, ou directement `1` à `4` ; `Échap` : retour au titre |
 | Choix d'amélioration | Jeu figé, 3 propositions | Touche `1`, `2` ou `3` |
@@ -59,14 +61,14 @@ Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qu
 | `F1` | Afficher ou masquer les repères de débogage |
 | `Entrée` | Valider le bouton ou la carte en surbrillance (écran titre, choix du héros, pause, game over) |
 | `↑` `↓` | Déplacer la surbrillance des boutons, à l'écran titre et en pause |
-| `Échap` | Mettre en pause ou reprendre pendant la partie ; revenir à l'écran titre depuis le choix du héros ; quitter le Codex ; quitter depuis l'écran titre |
+| `Échap` | Mettre en pause ou reprendre pendant la partie ; revenir à l'écran titre depuis le choix du héros ; quitter le Codex et les succès ; quitter depuis l'écran titre |
 | `Q` | Quitter, depuis la pause ou le game over (position physique d'un clavier AZERTY) |
 | `M` | Couper ou remettre le son, à tout moment (position physique d'un clavier AZERTY) ; le volume choisi est gardé |
-| `←` `→` | Baisser ou monter le volume par pas de 10 %, en pause ; déplacer la surbrillance au choix du héros et au game over ; changer de héros dans le Codex |
+| `←` `→` | Baisser ou monter le volume par pas de 10 %, en pause ; déplacer la surbrillance au choix du héros et au game over ; changer de héros dans le Codex, de page dans les succès |
 
 L'attaque de base est automatique, il n'y a pas de touche.
 
-**Pause** : le jeu, le chronomètre et la musique s'arrêtent sous un voile sombre (étape 50). À gauche, cinq boutons (Resume, Codex, Restart, Change hero, Quit ; tous sauf Codex ont leur touche écrite à droite) et la barre de volume en dix segments, avec « Muted » en rouge quand le son est coupé. À droite, le résumé de la partie : le héros animé, sa classe, son niveau, le temps, les kills, son passif, puis ses sorts, ses améliorations et ses objets gardés (Bouclier, Pierre à aiguiser) avec leurs niveaux ou leur nombre. `Échap` ne met en pause que pendant le jeu lui-même, pas dans les menus de niveau ni après la mort.
+**Pause** : le jeu, le chronomètre et la musique s'arrêtent sous un voile sombre (étape 50). À gauche, six boutons (Resume, Codex, Achievements, Restart, Change hero, Quit ; tous sauf Codex et Achievements ont leur touche écrite à droite) et la barre de volume en dix segments, avec « Muted » en rouge quand le son est coupé. À droite, le résumé de la partie : le héros animé, sa classe, son niveau, le temps, les kills, son passif, puis ses sorts, ses améliorations et ses objets gardés (Bouclier, Pierre à aiguiser) avec leurs niveaux ou leur nombre. `Échap` ne met en pause que pendant le jeu lui-même, pas dans les menus de niveau ni après la mort.
 
 **Codex** (étape 54) : une page qui explique en détail le passif et les sorts de chaque héros, ouverte par le bouton Codex de l'écran titre ou de la pause ; la partie reste figée derrière. Quatre onglets en haut, un par héros (`←` `→` ou `1` à `4`) ; il s'ouvre sur le héros de la dernière partie. À gauche : le héros animé, sa classe, ses plafonds (esquive, chance et dégâts critiques), puis son passif en entier avec ses chiffres. À droite, chaque sort de sa réserve : icône, nom, phrase courte, une ligne bleue (mana, recharge, dégâts et nombre d'impacts, zone), puis ce qu'il fait et ce qu'apporte un niveau (+40 % de dégâts, ou de durée pour Eagle Eye, Retribution, Invisibility et Wings, les deux pour Crimson Moon, +1 ennemi pour Storm Arrow). Les dégâts sont en part de ceux de l'attaque, ou de la robustesse (PV max / (1 − armure)) pour Blade Dance, la Taunt et Earthbreaker ; ceux du mage sont à doubler par Arcane Mastery, ce que dit son passif. **Tous les chiffres sont lus dans le code** (table des compétences et `config.hpp`) : un réglage change aussi la page. `Échap` revient à l'écran d'où il a été ouvert, sur le bouton Codex.
 
@@ -343,6 +345,53 @@ Chaque **élite** et chaque **boss** laisse un **coffre** en mourant, en plus de
 Le menu tire 3 objets différents parmi les 5, au hasard. L'Aimant (ramasser tous les cristaux de la carte) a été retiré à l'étape 48.
 
 Simulation à l'étape 36, avec l'Aimant (survie médiane bon / moyen / faible, objet pris au hasard) : épéiste 361 / 631 / 900 s (347 / 616 / 900 sans coffres), mage 563 / 416 / 357 s (514 / 381 / 330), archère 519 / 442 / 369 s (438 / 415 / 360).
+
+### Succès
+
+Étape 58. Quarante succès, chacun avec son icône, gardés d'un lancement à l'autre. Ils se débloquent **pendant la partie**, dès que la condition est atteinte, même si la run est ensuite abandonnée : une bannière glisse sous le chronomètre (icône, « Achievement unlocked », nom) pendant 3 s (`ACH_BANNER_TIME`) avec le son de montée de niveau ; plusieurs succès d'un coup passent l'un après l'autre.
+
+Ils sont voulus **difficiles** : chaque seuil a été réglé au simulateur pour rester hors de portée de la plupart des parties. Sur 60 parties par héros et par robot (bon / moyen), en comptant chaque partie seule : pour l'épéiste, le mage et le chevalier, aucun succès ne dépasse 25 % des parties (Bloodthirsty 25 %, Warlord's Fall et Silence the Summoner 21 % pour le mage), la plupart restent à 0 %. L'archère, la plus forte aujourd'hui, en débloque plus : Archer Veteran, Slayer, Warlord's Fall, Silence the Summoner, Ascended et Timeless dans 65 à 73 % des parties, Transcendent dans 51 à 56 %, Archer Master dans 33 à 46 %. Aucun robot n'atteint Last Night, Purist, Ascetic ni Devastator (le robot lance ses sorts et ramasse les coffres sans choisir). Les seuils seront à revoir après le rééquilibrage des classes.
+
+| Succès | Condition | Constante |
+|---|---|---|
+| Swordsman Veteran, Wizard Veteran, Archer Veteran, Knight Veteran | Survivre 10 min avec ce héros | `ACH_VETERAN_TIME` |
+| Swordsman Master, Wizard Master, Archer Master, Knight Master | Survivre 15 min avec ce héros | `ACH_MASTER_TIME` |
+| Last Night | Survivre 20 min avec n'importe quel héros | `ACH_LAST_NIGHT_TIME` |
+| Untouchable | Survivre les 4 premières minutes sans perdre de PV | `ACH_UNTOUCHED_TIME` |
+| Purist | Survivre les 5 premières minutes sans lancer de sort | `ACH_PURIST_TIME` |
+| Ascetic | Survivre 10 min sans ouvrir de coffre | `ACH_ASCETIC_TIME` |
+| Slayer | 2 000 ennemis tués dans une run | `ACH_RUN_KILLS` |
+| Massacre | 4 000 ennemis tués dans une run | `ACH_MASSACRE_KILLS` |
+| Exterminator | 25 000 ennemis tués, toutes runs cumulées | `ACH_TOTAL_KILLS` |
+| Annihilator | 100 000 ennemis tués, toutes runs cumulées | `ACH_ALL_KILLS` |
+| Warlord's Fall | Tuer le Goblin Warlord | |
+| Warlord Slayer | Tuer 2 Goblin Warlords dans une run | `ACH_WARLORDS` |
+| Silence the Summoner | Tuer 25 Evil Wizards dans une run | `ACH_RUN_SUMMONERS` |
+| Witch Hunter | 1 000 Evil Wizards tués, toutes runs cumulées | `ACH_SUMMONERS` |
+| Elite Hunter | 100 élites tuées, toutes runs cumulées | `ACH_ELITES` |
+| Giant Slayer | 8 élites tuées dans une run | `ACH_RUN_ELITES` |
+| Treasure Hunter | 50 coffres ouverts, toutes runs cumulées | `ACH_CHESTS` |
+| Close Call | Tomber sous 10 % des PV, puis remonter à fond dans la même run | `ACH_CLOSE_CALL` |
+| Bloodthirsty | Remplir la Rage de l'épéiste : 1 000 charges | `RAGE_MAX` |
+| Resonant | 50 charges de Résonance avec le mage | `ACH_RESONANCE` |
+| Sky Hunter | 1 000 ennemis tués pendant le vol de l'archère (Wings), toutes runs cumulées | `ACH_FLIGHT_KILLS` |
+| Unbreakable | Remplir la Retribution du chevalier : 10 coups encaissés | `RETRIBUTION_MAX` |
+| Ascended | Atteindre le niveau 50 | `ACH_LEVEL` |
+| Transcendent | Atteindre le niveau 100 | `ACH_HIGH_LEVEL` |
+| Spell Master | Un sort au niveau 5 | `ACH_SPELL_LEVEL` |
+| Archmage | Un sort au niveau 8 | `ACH_ARCHMAGE_LEVEL` |
+| Full Arsenal | Les trois sorts au niveau 3 ou plus en même temps | `ACH_ARSENAL_LEVEL` |
+| Timeless | Descendre la recharge des sorts à son plancher (×0,4) | `COOLDOWN_MIN` |
+| Bulwark | Garder 3 Boucliers en même temps | `ACH_KEPT_ITEMS` |
+| Razor's Edge | Garder 3 Pierres à aiguiser en même temps | `ACH_KEPT_ITEMS` |
+| Devastator | Infliger 10 000 dégâts en un seul coup | `ACH_BIG_HIT` |
+| Devoted | Jouer 100 runs | `ACH_RUNS` |
+| Night Owl | Survivre 600 min, toutes runs cumulées | `ACH_PLAY_MINUTES` |
+| Collector | Débloquer les 39 autres | |
+
+**Écran des succès** : ouvert par le bouton Achievements de l'écran titre ou de la pause, la partie reste figée derrière. Deux pages de vingt cartes (4 colonnes, 5 lignes, une ligne par thème), `←` `→` pour changer de page, avec le compte débloqué en haut à droite. Une carte débloquée montre son icône en couleur, un cadre doré et sa date ; une carte verrouillée montre l'icône grisée sous un cadenas. Les succès cumulés (Exterminator, Annihilator, Witch Hunter, Elite Hunter, Sky Hunter, Treasure Hunter, Devoted, Night Owl, Collector) ont une barre de progression, qui compte aussi la run en cours.
+
+**Sauvegarde** : `achievements.txt`, à côté de l'exécutable, garde les compteurs cumulés (ennemis, élites, ennemis tués en vol, coffres, Evil Wizards, runs, secondes survécues) et la date de chaque succès débloqué. Les compteurs d'une run s'y ajoutent quand elle se termine : mort, `R`, `C` ou fermeture du jeu. Supprimer ce fichier remet les succès à zéro.
 
 ## Mobs
 
@@ -629,7 +678,7 @@ Rien de cette liste n'est dans le jeu.
 - **Personnages** : d'autres personnages, chacun avec son passif.
 - **Joueur** : nouveaux mouvements.
 - **Compétences** : beaucoup d'autres.
-- Sauvegarde d'autre chose que le meilleur temps (le volume repart à 100 % à chaque lancement).
+- Sauvegarde d'autre chose que le meilleur temps et les succès (le volume repart à 100 % à chaque lancement).
 
 ## Tenir ce document à jour
 
@@ -700,3 +749,4 @@ Rien de cette liste n'est dans le jeu.
 | 55 | Mobilité : le Dash de l'archère la soulève à 160 px et la fait planer 3 s, hors d'atteinte des ennemis au sol (35 mana, 15 s au lieu de 16 et 4) ; le mage gagne Invisibility (50 mana, 30 s ; invulnérable 3 s, les ennemis visent là où il a disparu). Effets `blink-out` et `updraft` de PVFX Foundry, icône 74 du pack. Le Codex les décrit. Simulation, survie médiane (robot bon / moyen / faible) : mage 320 / 287 / 259 s (323 / 289 / 250 à l'étape 51), archère 786 / 731 / 709 s (740 / 699 / 735 à l'étape 52), dans le bruit ; le robot ne profite ni du vol ni de la fuite |
 | 56 | Nouveaux sorts, cinq par héros : l'épéiste gagne Crimson Moon (35 mana, 10 s ; une entaille rouge à 250 % sur un demi-cercle de 260 px, puis vol de vie doublé 5 s) et Counter Stance (25 mana, 12 s ; 1,5 s de garde qui pare tous les coups, chacun rendu par une riposte à 150 % sur 180 px) ; le chevalier gagne Earthbreaker (30 mana, 12 s ; trois touffes de pics sur 450 px de sol, 25 % de sa robustesse, étourdissement de 1,5 s). Deux nouvelles formes de zone, le demi-cercle et la bande de sol. Effets `scythe-reap`, `parry` et `earth-spike` de PVFX Foundry, icônes 49 à 51 du pack. Le Codex les décrit. Simulation, survie médiane (robot bon / moyen / faible) : épéiste 321 / 353 / 231 s (309 / 273 / 208 à l'étape 51), chevalier 241 / 188 / 144 s (259 / 187 / 146 à l'étape 53) ; la variance de l'épéiste est forte (10 % à 90 % : 165 à 889 s pour le robot faible), le chevalier ne bouge pas. Équilibrage reporté à la fin |
 | 57 | Archère : Wings remplace le Dash (35 mana, 15 s). Plus de ruée : elle monte à la verticale à 240 px (160 avec l'ancien Dash) et vole 3,5 s, et pendant le vol chaque tir part sur les 3 ennemis les plus proches, une flèche chacun. Deux ailes battent sur son dos (White wing de twiswist, CC0, animée par rotation), halo et plumes au décollage (`angel-feathers`, PVFX Foundry) ; la colonne de vent `updraft` et les traînées `speed-lines`, plus utilisées, quittent le jeu. Vérifié en jeu : pendant le vol, chacun des 11 tirs d'une partie test lance 3 flèches, au sol une seule. Simulation, survie médiane de l'archère (robot bon / moyen / faible) : 819 / 851 / 880 s, 31 à 45 % de parties à 900 s (786 / 731 / 709 à l'étape 55) : un peu mieux, à revoir avec le rééquilibrage |
+| 58 | Succès : quarante succès avec une icône chacun (icônes du pack RPG Ability Icons), débloqués en partie avec une bannière sous le chronomètre, et un écran Achievements de deux pages ouvert depuis l'écran titre et la pause (6 boutons en pause, 4 à l'écran titre). Survie par héros (10 et 15 min) et toutes classes, défis (sans dégâts, sans sort, sans coffre, remonter de 10 % des PV), ennemis, boss, invocateurs et élites dans une run et cumulés, passif de chaque héros au maximum, niveaux 50 et 100, sorts montés, recharge au plancher, objets gardés, gros coup, runs et temps joués. Seuils réglés au simulateur pour être difficiles. Sauvegarde dans `achievements.txt` (compteurs cumulés et date de chaque succès). Pas de changement de gameplay |

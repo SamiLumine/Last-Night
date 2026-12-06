@@ -705,14 +705,6 @@ bool DrawLearnedAbilities(const Abilities& abilities, Vector2 corner)
     return x > corner.x;
 }
 
-// An empty slot, until an ability is learned there
-static void DrawPadlock(Vector2 center)
-{
-    DrawRing({ center.x, center.y - 6.0f }, 7.0f, 10.0f, 180.0f, 360.0f, 16, GRAY);
-    DrawRectangleRec({ center.x - 13.0f, center.y - 6.0f, 26.0f, 20.0f }, GRAY);
-    DrawCircleV({ center.x, center.y + 2.0f }, 3.0f, BLACK);
-}
-
 // Still going: the cast itself, or what it left on the hero (Eagle Eye, Retribution, the Taunt's thorns, Rampart's barrier)
 static bool SlotActive(const Abilities& abilities, int i, const Player& player)
 {

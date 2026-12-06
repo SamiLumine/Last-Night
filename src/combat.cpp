@@ -122,6 +122,7 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage, boo
     if (enemy.health <= 0.0f) {
         enemy.active = false;
         enemy.dying = ENEMY_DEATH_TIME; // only drawn from now on
+        player.CountKill(enemy.rank == Rank::ELITE, enemy.rank == Rank::BOSS, ENEMY_TYPES[enemy.type].movement == Movement::SUMMON);
         if (enemy.xp > 0) DropGem(combat, enemy.position, enemy.xp); // summoned bats leave nothing
         if (enemy.rank != Rank::NORMAL) DropChest(combat, enemy.position);
     }
