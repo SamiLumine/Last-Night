@@ -17,7 +17,9 @@ enum class AbilityShape {
     CLONE,  // a ghost of the player rushes to the nearest enemy, then hits around itself where it stops
     SELF,   // hits nothing: a buff of the hero
     CHAIN,  // an arrow that leaps to the nearest foe not hit yet, one per tick, radius the longest leap
-    BLADES  // two blades hovering at the hero's sides, each hits a circle around itself
+    BLADES, // two blades hovering at the hero's sides, each hits a circle around itself
+    CRESCENT, // a half circle on the side that holds the most foes
+    FISSURE // a strip of ground on the side that holds the most foes, radius long
 };
 
 // What a hit does besides damage, knockback and slow
@@ -30,8 +32,11 @@ enum class AbilityEffect {
     PULL,     // a field that pulls toward its center at each hit and weakens as a taunt
     FOCUS,    // Eagle Eye: faster attacks and harder crits for a while
     SHRED,    // Arrow Rain: the foes hit lose part of their armor for a while
-    GLIDE,    // the archer's Dash: she rises with it, then glides
-    INVISIBLE // the wizard is untouchable and the foes lose him, for a while
+    GLIDE,    // the archer's Wings: she rises straight up, flies, and each shot is a volley
+    INVISIBLE, // the wizard is untouchable and the foes lose him, for a while
+    BLOOD_MOON, // Crimson Moon: the swordsman's life steal grows for a while
+    COUNTER,  // the swordsman parries every hit for a while, each parry strikes back around him
+    QUAKE     // Earthbreaker: stuns the foes hit
 };
 
 // An ability hits its area once, or repeatedly while it lasts
@@ -65,7 +70,7 @@ static constexpr unsigned KNIGHT = HeroBit(Hero::KNIGHT);
 static constexpr AbilityEffect NONE = AbilityEffect::NONE;
 static constexpr Vfx NO_VFX = Vfx::NONE;
 static constexpr Ability ABILITIES[] = {
-    { "Dash",        "Rush up, then glide",               ARCHER,             AbilityShape::AROUND, PlayerAnimState::DASH,    SKYBLUE,                 35.0f, 15.0f, 0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  0.0f, 1100.0f, true,  AbilityEffect::GLIDE, Vfx::SPEED_LINES },
+    { "Wings",       "Flies, each shot hits 3 foes",      ARCHER,             AbilityShape::SELF,   PlayerAnimState::ATTACK1, SKYBLUE,                 35.0f, 15.0f, 0.30f, 1.00f, 90.0f,  0.0f, 0.0f,    0.0f, 0.0f,    true,  AbilityEffect::GLIDE, Vfx::ANGEL_FEATHERS },
     { "Wind Slash",  "A tornado through the crowd",       SWORDSMAN,          AbilityShape::PROJECTILE, PlayerAnimState::ATTACK2, Color{ 170, 220, 235, 255 }, 30.0f, 6.0f, 1.20f, 0.20f, 70.0f, 1.0f, 250.0f, 0.0f, 450.0f, false, NONE, Vfx::TORNADO },
     { "Phantom Dance", "A ghost blade dances on a foe",   SWORDSMAN,          AbilityShape::CLONE,  PlayerAnimState::ATTACK3, Color{ 140, 150, 255, 255 }, 40.0f, 9.0f,  1.60f, 0.15f, 130.0f, 0.6f, 100.0f,  0.0f, 1400.0f, false, NONE, Vfx::BLADE_DANCE },
     { "Iaido",       "One draw, one cut through the line", SWORDSMAN,         AbilityShape::BEAM,   PlayerAnimState::ATTACK1, Color{ 235, 235, 255, 255 }, 30.0f, 7.0f,  0.30f, 1.00f, 450.0f, 3.0f, 200.0f,  0.0f, 1000.0f, true,  NONE, Vfx::QUICKDRAW },
@@ -82,18 +87,25 @@ static constexpr Ability ABILITIES[] = {
     { "Eagle Eye",   "Shoots faster, crits harder",       ARCHER,             AbilityShape::SELF,   PlayerAnimState::ATTACK1, Color{ 255, 200, 80, 255 },  25.0f, 14.0f, 0.30f, 1.00f, 90.0f,  0.0f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::FOCUS, NO_VFX },
     { "Storm Arrow", "Leaps from foe to foe",             ARCHER,             AbilityShape::CHAIN,  PlayerAnimState::ATTACK2, Color{ 150, 210, 255, 255 }, 25.0f, 7.0f,  1.00f, 0.08f, 300.0f, 1.0f, 0.0f,    0.0f, 0.0f,    false, NONE, Vfx::LIGHTNING_IMPACT },
     { "Invisibility", "Vanishes, untouchable",            WIZARD,             AbilityShape::SELF,   PlayerAnimState::ATTACK1, Color{ 190, 120, 255, 255 }, 50.0f, 30.0f, 0.30f, 1.00f, 90.0f,  0.0f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::INVISIBLE, Vfx::BLINK_OUT },
+    { "Crimson Moon", "A red cut, then more life steal",  SWORDSMAN,          AbilityShape::CRESCENT, PlayerAnimState::ATTACK2, Color{ 220, 40, 60, 255 }, 35.0f, 10.0f, 0.40f, 1.00f, 260.0f, 2.5f, 350.0f, 0.0f, 0.0f,    false, AbilityEffect::BLOOD_MOON, Vfx::SCYTHE_REAP },
+    { "Counter Stance", "Parries hits, strikes back",    SWORDSMAN,          AbilityShape::SELF,   PlayerAnimState::ATTACK1, Color{ 210, 225, 255, 255 }, 25.0f, 12.0f, 0.30f, 1.00f, 180.0f, 1.5f, 300.0f,  0.0f, 0.0f,    false, AbilityEffect::COUNTER, Vfx::PARRY },
+    { "Earthbreaker", "Spikes stun along the ground",    KNIGHT,             AbilityShape::FISSURE, PlayerAnimState::ATTACK3, Color{ 170, 130, 90, 255 }, 30.0f, 12.0f, 0.50f, 1.00f, 450.0f, 0.25f, 0.0f,  0.0f, 0.0f,    false, AbilityEffect::QUAKE, Vfx::EARTH_SPIKE },
 };
 static const int ABILITY_COUNT = (int)std::size(ABILITIES);
 static const int ARCANE_RAY = 4;
 static_assert(ABILITIES[ARCANE_RAY].heroes == WIZARD && ABILITIES[ARCANE_RAY].shape == AbilityShape::BEAM, "ARCANE_RAY must point to the wizard's ray");
 // In the order of ABILITIES. RPG Ability Icons Collection by frosty_rabbid, CC0, 24x24 pixels
 static const char* ICON_PATHS[] = { "dash", "wind-slash", "phantom-dance", "iaido", "arcane-ray", "fire-rain", "frost-nova",
-                                    "gravity-arrow", "arrow-rain", "blade-dance", "taunt", "rampart", "retribution", "time-stop", "eagle-eye", "storm-arrow", "invisibility" };
+                                    "gravity-arrow", "arrow-rain", "blade-dance", "taunt", "rampart", "retribution", "time-stop", "eagle-eye", "storm-arrow", "invisibility",
+                                    "crimson-moon", "counter-stance", "earthbreaker" };
 static_assert(std::size(ICON_PATHS) == std::size(ABILITIES), "one icon per ability");
 static Texture2D abilityIcons[ABILITY_COUNT] = {}; // empty until AbilityIconsLoad, as in the simulator
 // Blade Dance's sword: Idylwild's Arsenal, CC0, 32x32 pixels, tip to the top right
 static Texture2D swordTexture = {};
 static const Vector2 SWORD_GUARD = { 10.5f, 20.5f }; // its guard, in its pixels
+// The archer's wing, flying with Wings: White wing by twiswist, CC0, the large one of the top left 32x32 cell, root at the bottom left
+static Texture2D wingTexture = {};
+static const Vector2 WING_ROOT = { 3.0f, 28.0f };
 
 static constexpr int CountAbilities(unsigned hero)
 {
@@ -112,12 +124,14 @@ void AbilityIconsLoad()
 {
     for (int i = 0; i < ABILITY_COUNT; i++) abilityIcons[i] = LoadIcon(ICON_PATHS[i]);
     swordTexture = LoadTexture("assets/sprite-sheets/sword.png");
+    wingTexture = LoadTexture("assets/sprite-sheets/wing.png");
 }
 
 void AbilityIconsUnload()
 {
     for (Texture2D& icon : abilityIcons) UnloadTexture(icon);
     UnloadTexture(swordTexture);
+    UnloadTexture(wingTexture);
 }
 
 // scale: whole pixels per icon pixel, to keep the pixel art sharp. Greyed out when it cannot be cast
@@ -147,6 +161,8 @@ static Vector2 BeamEnd(const AbilityCast& cast, const Ability& ability)
     return BeamEnd(cast.origin, cast.target, ability.radius);
 }
 
+static bool InArea(const AbilityCast& cast, const Ability& ability, Vector2 playerCenter, Vector2 position, float radius);
+
 // The enemy in reach where the ability hits the most: a line toward it, or a zone on it. Ties go to the nearest.
 // A held arrow keeps the aim on its side. Without an enemy, a point ahead of the player.
 static Vector2 AimPoint(const EnemyPool& enemies, const Ability& ability, Vector2 origin, bool left, bool sideHeld)
@@ -161,14 +177,11 @@ static Vector2 AimPoint(const EnemyPool& enemies, const Ability& ability, Vector
         if (sideHeld && (candidate.position.x < origin.x) != left) continue;
 
         int count = 0; // other shapes only need a direction: the nearest wins
-        if (ability.shape == AbilityShape::BEAM || ability.shape == AbilityShape::TARGET) {
-            Vector2 end = BeamEnd(origin, candidate.position, ability.radius);
-            for (const Enemy& other : enemies.enemies) {
-                if (!other.active) continue;
-                count += ability.shape == AbilityShape::BEAM
-                    ? CheckCollisionCircleLine(other.position, other.radius + ABILITY_BEAM_WIDTH / 2.0f, origin, end)
-                    : CheckCollisionCircles(candidate.position, ability.radius, other.position, other.radius);
-            }
+        if (ability.shape == AbilityShape::BEAM || ability.shape == AbilityShape::TARGET || ability.shape == AbilityShape::CRESCENT || ability.shape == AbilityShape::FISSURE) {
+            AbilityCast aimed;
+            aimed.origin = origin;
+            aimed.target = candidate.position;
+            for (const Enemy& other : enemies.enemies) count += other.active && InArea(aimed, ability, origin, other.position, other.radius);
         }
         if (count > most || (count == most && distance < nearest)) {
             most = count;
@@ -179,9 +192,14 @@ static Vector2 AimPoint(const EnemyPool& enemies, const Ability& ability, Vector
     return aim;
 }
 
+static float Side(const AbilityCast& cast) { return cast.target.x < cast.origin.x ? -1.0f : 1.0f; }
+
 static bool InArea(const AbilityCast& cast, const Ability& ability, Vector2 playerCenter, Vector2 position, float radius)
 {
+    const float ahead = (position.x - cast.origin.x) * Side(cast); // toward the target, from where it was cast
     switch (ability.shape) {
+        case AbilityShape::CRESCENT: return ahead >= -radius && CheckCollisionCircles(cast.origin, ability.radius, position, radius);
+        case AbilityShape::FISSURE:  return ahead >= -radius && ahead <= ability.radius + radius && fabsf(position.y - cast.origin.y) <= EARTHBREAKER_HEIGHT + radius;
         case AbilityShape::BEAM:   return CheckCollisionCircleLine(position, radius + ABILITY_BEAM_WIDTH / 2.0f, cast.origin, BeamEnd(cast, ability));
         case AbilityShape::TARGET: return CheckCollisionCircles(cast.target, ability.radius, position, radius);
         case AbilityShape::PROJECTILE:
@@ -196,6 +214,9 @@ static bool InArea(const AbilityCast& cast, const Ability& ability, Vector2 play
 }
 
 static const Color CLONE_TINT = { 190, 210, 255, 255 };
+
+// The knight's blades, Taunt and Earthbreaker hit as hard as he holds: on his toughness, not his attack
+static bool OnToughness(const Ability& ability) { return ability.effect == AbilityEffect::TAUNT || ability.shape == AbilityShape::BLADES || ability.shape == AbilityShape::FISSURE; }
 
 // A tornado, a clone or a gravity field goes on alone: the hero only throws it
 static bool Leaves(const Ability& ability) { return ability.shape == AbilityShape::PROJECTILE || ability.shape == AbilityShape::CLONE || ability.shape == AbilityShape::CHAIN || ability.shape == AbilityShape::BLADES || ability.effect == AbilityEffect::PULL; }
@@ -246,7 +267,9 @@ static void StartCast(AbilityCast& cast, AbilitySlot& slot, Player& player, cons
     if (ability.effect == AbilityEffect::RETRIBUTION) player.StartRetribution(RETRIBUTION_TIME * (1.0f + ABILITY_LEVEL_BONUS * (slot.level - 1)));
     if (ability.effect == AbilityEffect::FOCUS) player.StartFocus(FOCUS_TIME * (1.0f + ABILITY_LEVEL_BONUS * (slot.level - 1))); // a level lasts longer, as others hit harder
     if (ability.effect == AbilityEffect::INVISIBLE) player.StartInvisibility(INVISIBILITY_TIME * (1.0f + ABILITY_LEVEL_BONUS * (slot.level - 1)));
-    if (ability.effect == AbilityEffect::GLIDE) player.StartGlide(ability.duration + GLIDE_TIME);
+    if (ability.effect == AbilityEffect::GLIDE) player.StartGlide(GLIDE_TIME * (1.0f + ABILITY_LEVEL_BONUS * (slot.level - 1)));
+    if (ability.effect == AbilityEffect::BLOOD_MOON) player.StartBloodMoon(BLOOD_MOON_TIME * (1.0f + ABILITY_LEVEL_BONUS * (slot.level - 1)));
+    if (ability.effect == AbilityEffect::COUNTER) player.StartCounter(COUNTER_TIME);
 }
 
 // Storm Arrow: the nearest foe on screen not hit yet, in reach of the last one (of the archer for the first)
@@ -298,7 +321,7 @@ static void UpdateCast(AbilityCast& cast, Combat& combat, EnemyPool& enemies, Pl
         Vector2 playerCenter = Center(player);
         Vector2 center = ability.shape == AbilityShape::TARGET ? cast.target : Leaves(ability) ? cast.effect : playerCenter; // pushed away from it
         const Stats stats = player.getStats();
-        float base = ability.effect == AbilityEffect::TAUNT || ability.shape == AbilityShape::BLADES ? EffectiveHealth(stats) : stats.attackDamage; // they hit as hard as the knight holds
+        float base = OnToughness(ability) ? EffectiveHealth(stats) : stats.attackDamage;
         float damage = base * ability.damage * (1.0f + ABILITY_LEVEL_BONUS * (cast.castingLevel - 1));
         if (player.getCharacter().passive == Passive::ARCANE_MASTERY) damage *= ARCANE_MASTERY_SPELLS;
         int pulled = 0, hit = 0;
@@ -321,6 +344,7 @@ static void UpdateCast(AbilityCast& cast, Combat& combat, EnemyPool& enemies, Pl
             }
             if (ability.effect == AbilityEffect::SHRED) enemy.shred = SHRED_TIME; // before the hit, which already lands through the torn armor
             if (ability.effect == AbilityEffect::TIME_STOP) enemy.stun = std::max(enemy.stun, TIME_STOP_STUN * enemy.stagger);
+            if (ability.effect == AbilityEffect::QUAKE) enemy.stun = std::max(enemy.stun, EARTHBREAKER_STUN * enemy.stagger);
             DamageEnemy(combat, player, enemy, damage, cast.overloaded);
             hit++;
         }
@@ -339,6 +363,22 @@ static void UpdateCast(AbilityCast& cast, Combat& combat, EnemyPool& enemies, Pl
     if (cast.castTimer <= 0.0f) cast.casting = NO_ABILITY;
 }
 
+// Counter Stance: a parried hit strikes back the foes around him, and plays the parry again
+static void Riposte(AbilityCast& cast, const AbilitySlot& slot, Combat& combat, EnemyPool& enemies, Player& player)
+{
+    const Ability& ability = ABILITIES[slot.ability];
+    if (ability.effect != AbilityEffect::COUNTER || player.TakeCounters() == 0) return; // one parry at most per frame: each starts the invulnerability
+    const Vector2 center = Center(player);
+    const float damage = player.getStats().attackDamage * ability.damage * (1.0f + ABILITY_LEVEL_BONUS * (slot.level - 1));
+    for (Enemy& enemy : enemies.enemies) {
+        if (!enemy.active || !CheckCollisionCircles(center, ability.radius, enemy.position, enemy.radius)) continue;
+        enemy.knockback = (enemy.position.x < center.x ? -ability.knockback : ability.knockback) * enemy.stagger;
+        DamageEnemy(combat, player, enemy, damage, false);
+    }
+    cast.shown = slot.ability;
+    cast.shownTime = 0.0f;
+}
+
 void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, Player& player, float dt)
 {
     abilities.time += dt;
@@ -352,12 +392,12 @@ void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, P
         bool ready = slot.ability != NO_ABILITY && slot.cooldown <= 0.0f && cast.casting == NO_ABILITY;
         if (ready && IsKeyPressed(SLOT_KEYS[i]) && player.getStats().currentMana >= ABILITIES[slot.ability].manaCost) StartCast(cast, slot, player, enemies);
         UpdateCast(cast, combat, enemies, player, dt);
+        if (slot.ability != NO_ABILITY) Riposte(cast, slot, combat, enemies, player);
     }
 }
 
 // Drawing of the effects, in pixels and seconds
 static const float ABILITY_VFX_MAX_SCALE = 4.0f;  // an effect around the hero grows with the radius, up to this
-static const float DASH_LINES_SCALE      = 2.5f;
 static const float ARROW_VFX_SCALE       = 2.5f;
 static const float METEOR_DELAY          = 0.25f; // between two meteors
 static const float METEOR_SPEEDUP        = 1.5f;  // a meteor plays faster than its sheet, to fit three in the rain
@@ -381,6 +421,24 @@ static const float THORN_GROW_TIME       = 0.2f;  // seconds to come out, and to
 static const Color THORN_LIGHT           = { 205, 212, 225, 255 }; // the lit face of a spike
 static const Color THORN_DARK            = { 70, 76, 92, 255 };
 static const Color THORN_SHELL           = { 40, 44, 58, 255 };
+static const float SCYTHE_SCALE          = 4.5f;  // Crimson Moon's cut, from a small sheet
+static const Color BLOOD_TINT            = { 255, 70, 80, 255 }; // turns the violet cut red
+static const int   SPIKE_CLUSTERS        = 3;     // Earthbreaker's spikes along its line, one after the other
+static const float SPIKE_SCALE           = 1.5f;
+static const float SPIKE_DELAY           = 0.08f; // seconds between two clusters
+static const Color STANCE_STEEL          = { 210, 225, 255, 255 };
+static const float WING_SCALE            = 3.0f;  // screen pixels per pixel of the wing sprite
+static const float WING_FLAP_SPEED       = 14.0f; // radians per second of the beat
+static const float WING_FLAP_ANGLE       = 25.0f; // degrees up and down
+static const Color WING_FAR_TINT         = { 170, 175, 200, 255 }; // the wing behind her body, in its shadow
+
+// One wing on the archer's back, turned around its root. back: -1 when it spreads to the left of the screen
+static void DrawWing(Vector2 root, float back, float angle, Color tint)
+{
+    const float size = 32.0f * WING_SCALE;
+    const Vector2 pivot = { (back < 0.0f ? 32.0f - WING_ROOT.x : WING_ROOT.x) * WING_SCALE, WING_ROOT.y * WING_SCALE };
+    DrawTexturePro(wingTexture, { 0.0f, 0.0f, back < 0.0f ? -32.0f : 32.0f, 32.0f }, { root.x, root.y, size, size }, pivot, back * angle, tint); // a negative width mirrors it
+}
 
 // The Taunt's thorns: a shell of steel spikes around the knight's body. They spring out, breathe while they last, then sink back.
 static void DrawThornShell(const Player& player, float time)
@@ -411,9 +469,12 @@ void AbilitiesDrawBehind(const Abilities& abilities, const Player& player)
 {
     const Rectangle box = player.getHitbox();
     const Vector2 center = Center(player);
-    if (player.isGliding()) { // the glide: wind rising under the archer, from about the ground to her feet
-        const float scale = GLIDE_HEIGHT / VfxSize(Vfx::UPDRAFT).y;
-        VfxDraw(Vfx::UPDRAFT, { center.x, box.y + box.height + GLIDE_HEIGHT / 2.0f }, abilities.time, scale, 0.0f, false, Fade(WHITE, 0.8f), true);
+    if (player.isGliding()) { // Wings: two wings beat on the archer's back, the far one darker and a little ahead in the beat
+        const float back = player.isFacingLeft() ? 1.0f : -1.0f;
+        const Vector2 root = { center.x + back * 6.0f, box.y + box.height * 0.35f };
+        const float beat = sinf(abilities.time * WING_FLAP_SPEED);
+        DrawWing({ root.x - back * 8.0f, root.y }, back, WING_FLAP_ANGLE * sinf(abilities.time * WING_FLAP_SPEED + 0.6f) - 10.0f, WING_FAR_TINT);
+        DrawWing(root, back, WING_FLAP_ANGLE * beat, WHITE);
     }
     if (player.isFocused()) { // Eagle Eye: golden flames rise at the archer's feet while it lasts
         Vector2 feet = { center.x, box.y + box.height - VfxGround(Vfx::POWER_AURA) * FOCUS_AURA_SCALE };
@@ -432,6 +493,15 @@ void AbilitiesDrawBehind(const Abilities& abilities, const Player& player)
         }
     }
     if (player.hasThorns()) DrawThornShell(player, abilities.time);
+    if (player.isCountering()) { // Counter Stance: a ring of steel turning around the swordsman
+        const float r = box.height * 0.6f + 3.0f * sinf(abilities.time * 12.0f);
+        DrawRing(center, r - 3.0f, r, abilities.time * 400.0f, abilities.time * 400.0f + 300.0f, 32, Fade(STANCE_STEEL, 0.8f));
+    }
+    if (player.hasBloodMoon()) { // Crimson Moon: a small red moon over his head while the life steal lasts
+        const Vector2 moon = { center.x, box.y - 22.0f };
+        DrawCircleV(moon, 13.0f, Fade(BLOOD_TINT, 0.25f + 0.1f * sinf(abilities.time * 5.0f)));
+        DrawRing(moon, 5.0f, 10.0f, 200.0f, 340.0f, 16, BLOOD_TINT);
+    }
 }
 
 // Blade Dance's sword, turned around its guard to point along angle (radians)
@@ -584,12 +654,6 @@ static void DrawCast(const AbilityCast& cast, const Player& player)
             }
             break;
         case AbilityShape::AROUND: {
-            if (ability.speed > 0.0f) { // a dash: lines streaming behind the hero while it lasts
-                if (t >= ability.duration) break;
-                bool facing = player.isFacingLeft();
-                VfxDraw(ability.vfx, { center.x + (facing ? 40.0f : -40.0f), center.y }, t, DASH_LINES_SCALE, 0.0f, facing, WHITE, true);
-                break;
-            }
             // Grows with the radius; a ground effect stands on the hero's feet
             float scale = std::min(ABILITY_VFX_MAX_SCALE, 2.0f * ability.radius / size.x);
             Rectangle box = player.getHitbox();
@@ -604,6 +668,22 @@ static void DrawCast(const AbilityCast& cast, const Player& player)
             break;
         }
         case AbilityShape::CHAIN: break; // drawn above
+        case AbilityShape::CRESCENT: { // the half circle flashes red, the cut sweeps it
+            const float a0 = left ? 90.0f : -90.0f;
+            if (casting) DrawCircleSector(cast.origin, ability.radius, a0, a0 + 180.0f, 32, Fade(ability.color, 0.25f * (1.0f - progress)));
+            if (casting) DrawRing(cast.origin, ability.radius - 8.0f, ability.radius, a0, a0 + 180.0f, 32, Fade(ability.color, 0.8f * (1.0f - progress)));
+            VfxDraw(ability.vfx, { cast.origin.x + (left ? -0.4f : 0.4f) * ability.radius, cast.origin.y - 20.0f }, t, SCYTHE_SCALE, 0.0f, left, BLOOD_TINT, false);
+            break;
+        }
+        case AbilityShape::FISSURE: { // clusters of spikes rise one after the other on the ground, away from him
+            const float feet = cast.origin.y + player.getHitbox().height / 2.0f - VfxGround(ability.vfx) * SPIKE_SCALE;
+            for (int i = 0; i < SPIKE_CLUSTERS; i++) {
+                const float local = t - i * SPIKE_DELAY;
+                const float x = cast.origin.x + (left ? -1.0f : 1.0f) * (i + 0.5f) * ability.radius / SPIKE_CLUSTERS;
+                if (local >= 0.0f) VfxDraw(ability.vfx, { x, feet }, local, SPIKE_SCALE, 0.0f, i % 2 != 0, WHITE, false);
+            }
+            break;
+        }
     }
 }
 
@@ -646,6 +726,8 @@ static bool SlotActive(const Abilities& abilities, int i, const Player& player)
         case AbilityEffect::BARRIER:     return player.hasBarrier();
         case AbilityEffect::INVISIBLE:   return player.isInvisible();
         case AbilityEffect::GLIDE:       return player.isGliding();
+        case AbilityEffect::BLOOD_MOON:  return player.hasBloodMoon();
+        case AbilityEffect::COUNTER:     return player.isCountering();
         default:                         return false;
     }
 }
@@ -821,16 +903,16 @@ const char* AbilityName(int ability)
 }
 
 // The codex: every ability of a hero, its numbers read from the table and the constants
-static_assert(std::size(ABILITIES) == 17, "a new ability needs its text in AbilityDetails");
+static_assert(std::size(ABILITIES) == 20, "a new ability needs its text in AbilityDetails");
 
 static void AbilityDetails(int index, char* out, size_t size)
 {
     const Ability& a = ABILITIES[index];
     switch (index) {
-        case 0: // Dash
-            snprintf(out, size, "Rushes forward about %.0f px, untouchable, hitting and pushing back the foes on the way, and rises up to %.0f px above the ground. "
-                                "She then glides for %.0f s: she moves and shoots, out of reach of the foes on the ground, not of flyers and spores.",
-                     a.speed * a.duration, GLIDE_HEIGHT, GLIDE_TIME);
+        case 0: // Wings
+            snprintf(out, size, "Wings spread on her back: she rises straight up to %.0f px above the ground and flies for %.1f s, out of reach of the foes on the ground, not of flyers and spores. "
+                                "She moves freely, and each of her shots fires %d arrows at the %d nearest foes.",
+                     GLIDE_HEIGHT, GLIDE_TIME, FLIGHT_TARGETS, FLIGHT_TARGETS);
             return;
         case 1: // Wind Slash
             snprintf(out, size, "A tornado runs along the ground at %.0f px/s for %.1f s, hitting and pushing back what it crosses. He attacks again after %.1f s.",
@@ -893,6 +975,17 @@ static void AbilityDetails(int index, char* out, size_t size)
             snprintf(out, size, "Hits the nearest foe, then leaps to the nearest one not hit yet, %.0f px away at most: %d foes. Only foes on screen count. She shoots again at once.",
                      a.radius, STORM_LINKS);
             return;
+        case 17: // Crimson Moon
+            snprintf(out, size, "A red cut sweeps the half circle on the side that holds the most foes, pushing them back. Then for %.0f s his life steal is x%.0f.",
+                     BLOOD_MOON_TIME, BLOOD_MOON_STEAL);
+            return;
+        case 18: // Counter Stance
+            snprintf(out, size, "For %.1f s he parries every hit: none hurts him, and each one strikes back the foes within %.0f px, pushing them away.", COUNTER_TIME, a.radius);
+            return;
+        case 19: // Earthbreaker
+            snprintf(out, size, "Spikes rise on the side with the most foes and stun those within %.0f px of his height for up to %.1f s, less if they resist knockback.",
+                     EARTHBREAKER_HEIGHT, EARTHBREAKER_STUN);
+            return;
     }
     if (size > 0) out[0] = '\0';
 }
@@ -900,7 +993,7 @@ static void AbilityDetails(int index, char* out, size_t size)
 // Mana, cooldown, damage and area, in one line
 static void AbilityStats(const Ability& a, char* out, size_t size)
 {
-    const char* base = a.effect == AbilityEffect::TAUNT || a.shape == AbilityShape::BLADES ? "toughness" : "damage"; // as in AbilitiesUpdate
+    const char* base = OnToughness(a) ? "toughness" : "damage";
     const float ratio = a.damage * 100.0f;
     const int hits = a.tickInterval < a.duration ? (int)(a.duration / a.tickInterval + 0.5f) : 1;
     char damage[64] = "no damage";
@@ -920,6 +1013,8 @@ static void AbilityStats(const Ability& a, char* out, size_t size)
         case AbilityShape::SELF:       snprintf(area, sizeof area, "on self"); break;
         case AbilityShape::CHAIN:      snprintf(area, sizeof area, "leaps of %.0f px", a.radius); break;
         case AbilityShape::BLADES:     snprintf(area, sizeof area, "two circles of %.0f px", a.radius); break;
+        case AbilityShape::CRESCENT:   snprintf(area, sizeof area, "half circle of %.0f px, aimed", a.radius); break;
+        case AbilityShape::FISSURE:    snprintf(area, sizeof area, "a %.0f px strip of ground", a.radius); break;
     }
     snprintf(out, size, "%.0f mana    %g s cooldown    %s    %s", a.manaCost, a.cooldown, damage, area);
 }
@@ -928,7 +1023,8 @@ static void AbilityStats(const Ability& a, char* out, size_t size)
 static void AbilityPerLevel(const Ability& a, char* out, size_t size)
 {
     const float bonus = ABILITY_LEVEL_BONUS * 100.0f;
-    if (a.effect == AbilityEffect::FOCUS || a.effect == AbilityEffect::RETRIBUTION || a.effect == AbilityEffect::INVISIBLE) snprintf(out, size, "Each level: +%.0f%% duration.", bonus);
+    if (a.effect == AbilityEffect::FOCUS || a.effect == AbilityEffect::RETRIBUTION || a.effect == AbilityEffect::INVISIBLE || a.effect == AbilityEffect::GLIDE) snprintf(out, size, "Each level: +%.0f%% duration.", bonus);
+    else if (a.effect == AbilityEffect::BLOOD_MOON) snprintf(out, size, "Each level: +%.0f%% damage and life steal duration.", bonus);
     else if (a.shape == AbilityShape::CHAIN) snprintf(out, size, "Each level: +%.0f%% damage and +%d foe, %d at most.", bonus, STORM_LINKS_PER_LEVEL, STORM_LINKS_MAX);
     else snprintf(out, size, "Each level: +%.0f%% damage.", bonus);
 }

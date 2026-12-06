@@ -34,6 +34,9 @@ void Player::Reset(const Character& c, Texture2D tex, Vector2 pos) {
     thornsTimer = 0.0f;
     invisibleTimer = 0.0f;
     glideTimer = 0.0f;
+    bloodMoonTimer = 0.0f;
+    counterTimer = 0.0f;
+    counters = 0;
     cooldownRefund = 0.0f;
     level = 1;
     isGrounded = false;
@@ -54,6 +57,12 @@ void Player::Reset(const Character& c, Texture2D tex, Vector2 pos) {
 
 void Player::TakeDamage(float amount) {
     if (!isAlive() || invulnTimer > 0.0f) return;
+    if (counterTimer > 0.0f) { // Counter Stance: parried, struck back by the abilities' update
+        invulnTimer = getStats().invulnTime;
+        counters++;
+        tally.avoided++;
+        return;
+    }
 
     // A dodge also starts the invulnerability, or a lasting contact would hit on the next frame
     invulnTimer = getStats().invulnTime;
@@ -99,7 +108,7 @@ void Player::HealShown(float amount, HealSource source) {
 void Player::OnHit(float dealt) {
     switch (character.passive) {
         case Passive::BLOODTHIRST:
-            HealShown(dealt * LIFE_STEAL, HealSource::LIFE_STEAL);
+            HealShown(dealt * LIFE_STEAL * (bloodMoonTimer > 0.0f ? BLOOD_MOON_STEAL : 1.0f), HealSource::LIFE_STEAL);
             break;
         case Passive::EXPLOSIVE_ARROWS:
         case Passive::ARCANE_MASTERY:
@@ -183,6 +192,8 @@ void Player::Update(const World& world, float dt) {
     thornsTimer = std::max(0.0f, thornsTimer - dt);
     invisibleTimer = std::max(0.0f, invisibleTimer - dt);
     glideTimer = std::max(0.0f, glideTimer - dt);
+    bloodMoonTimer = std::max(0.0f, bloodMoonTimer - dt);
+    counterTimer = std::max(0.0f, counterTimer - dt);
 
     if (IsKeyPressed(KEY_LEFT_SHIFT) && sprintCooldown <= 0.0f) {
         sprintTimer = SPRINT_TIME;
@@ -407,11 +418,11 @@ void Player::UpdateMovement(const World& world, float dt) {
         isGrounded = false;
     }
 
-    // The glide: she rises with the dash up to its height, then hangs in the air
+    // The flight: she rises straight up to its height, then hangs in the air
     const bool gliding = glideTimer > 0.0f && isAlive();
     if (gliding) {
         const Rectangle box = getHitbox();
-        vel.y = dashTimer > 0.0f && world.ground.y - (box.y + box.height) < GLIDE_HEIGHT ? -GLIDE_LIFT_SPEED : 0.0f;
+        vel.y = world.ground.y - (box.y + box.height) < GLIDE_HEIGHT ? -GLIDE_LIFT_SPEED : 0.0f;
     }
 
     // gravity

@@ -3,15 +3,17 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 54 est fusionné dans `main` (pull request #36, 6 décembre 2026). L'étape 55 (mobilité : le Dash de l'archère la fait planer, le mage gagne Invisibility) est validée en jeu et poussée sur la branche `mobility` (6 décembre 2026). Prochaines étapes, dans l'ordre (demandes de l'auteur du 6 décembre 2026) :
-1. Pull request de `mobility` vers `main`.
-2. **De nouveaux sorts pour équilibrer leur nombre par héros** (décidé le 6 décembre 2026) : aujourd'hui épéiste 3, chevalier 4, mage 5, archère 5. Il manque donc deux sorts à l'épéiste et un au chevalier pour arriver à cinq chacun ; les idées sont à proposer à l'auteur avant de coder.
-3. Codex, pistes non faites : montrer en partie le niveau des sorts appris, ajouter les stats de départ et la croissance (déjà sur les cartes de sélection).
-4. **Buff du mage** (décidé le 6 décembre 2026, pour la prochaine session) : lui donner un moyen de se régénérer. Sa régénération de départ est tombée à 0,5 PV/s à l'étape 43, en échange d'Arcane Ward. Pistes à proposer : soin lié au mana dépensé, à la Résonance ou aux ennemis touchés par ses sorts.
-5. Soin du Knight : à rejuger en jouant. Pas de nerf pour l'instant (aura environ 1,05 PV/s, Taunt 1,0, régén 0,8, niveaux 0,4 ; runs bimodales).
-6. **Portée de l'attaque automatique du Knight** (demandée le 6 décembre 2026) : la réduire pour qu'elle colle au coup d'épée de son sprite animé. Aujourd'hui il partage la zone de l'épéiste (`MELEE_REACH` 150 px devant, `MELEE_BACK`, `MELEE_TOP`, `MELEE_BOTTOM` dans `config.hpp`), réglée sur le sprite de l'épéiste : lui donner sa propre portée, mesurée sur `knight.png`.
-7. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026) : l'équilibrage, y compris les points « À rejouer » et « À juger en jouant », est reporté à la fin.
-8. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
+Tout le travail jusqu'à l'étape 54 est fusionné dans `main` (pull request #36, 6 décembre 2026). L'étape 55 (mobilité : le Dash de l'archère la fait planer, le mage gagne Invisibility) est validée en jeu et poussée sur la branche `mobility` (6 décembre 2026) ; sa pull request #37 est ouverte, pas encore fusionnée. L'étape 56 (nouveaux sorts : Crimson Moon et Counter Stance pour l'épéiste, Earthbreaker pour le chevalier, cinq sorts par héros) et l'étape 57 (Wings : le Dash de l'archère devient un vol vertical à 240 px avec des ailes, chaque tir en vol touche 3 ennemis) sont validées en jeu et poussées sur la branche `new-spells`, partie de `mobility` (6 décembre 2026). **Prochaine session : les succès** (décidé par l'auteur le 6 décembre 2026, point 3), puis le rééquilibrage des classes (point 4), qui lève le report de l'équilibrage (point 9). Prochaines étapes, dans l'ordre :
+1. Fusion de la pull request #37 (`mobility` vers `main`).
+2. Pull request de `new-spells` vers `main`, après la fusion de #37.
+3. **Succès** (prochaine session, demandés le 6 décembre 2026) : une nouvelle fonctionnalité, avec sa **sauvegarde** sur disque (aujourd'hui seul le meilleur temps est gardé) et une **icône** par succès. La liste des succès et leur affichage sont à proposer à l'auteur avant de coder.
+4. **Rééquilibrage des classes** (après les succès) : épéiste, mage, archère et chevalier, avec le simulateur (`.claude/tools/sim`) et les points « À rejouer » ; les points 6 (mage), 7 (soin du Knight) et 10 en font partie.
+5. Codex, pistes non faites : montrer en partie le niveau des sorts appris, ajouter les stats de départ et la croissance (déjà sur les cartes de sélection).
+6. **Buff du mage** (décidé le 6 décembre 2026, à faire avec le rééquilibrage) : lui donner un moyen de se régénérer. Sa régénération de départ est tombée à 0,5 PV/s à l'étape 43, en échange d'Arcane Ward. Pistes à proposer : soin lié au mana dépensé, à la Résonance ou aux ennemis touchés par ses sorts.
+7. Soin du Knight : à rejuger en jouant. Pas de nerf pour l'instant (aura environ 1,05 PV/s, Taunt 1,0, régén 0,8, niveaux 0,4 ; runs bimodales).
+8. **Portée de l'attaque automatique du Knight** (demandée le 6 décembre 2026) : la réduire pour qu'elle colle au coup d'épée de son sprite animé. Aujourd'hui il partage la zone de l'épéiste (`MELEE_REACH` 150 px devant, `MELEE_BACK`, `MELEE_TOP`, `MELEE_BOTTOM` dans `config.hpp`), réglée sur le sprite de l'épéiste : lui donner sa propre portée, mesurée sur `knight.png`.
+9. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026), levée le 6 décembre 2026 : l'équilibrage vient juste après les succès, y compris les points « À rejouer » et « À juger en jouant ».
+10. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
 Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
 

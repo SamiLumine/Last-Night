@@ -9,7 +9,6 @@ enum class Vfx {
     QUICKDRAW,     // Iaido, stretched along its line
     BLADE_DANCE,   // Phantom Dance, loops over the clone
     STUN_STARS,    // over a stunned enemy, loops
-    SPEED_LINES,   // Dash and Charge, behind the hero
     ARCANE_BEAM,   // Arcane Ray, stretched along its line
     METEOR,        // Fire Rain, a few falling on the zone
     FROST_NOVA,    // Frost Nova, on the ground
@@ -27,7 +26,10 @@ enum class Vfx {
     LIGHTNING_IMPACT, // Storm Arrow, a spark on each foe it leaps to
     BLOOD_NOVA,    // Retribution, a red burst when cast
     BLINK_OUT,     // Invisibility, the wizard vanishes in a violet flash, on the ground
-    UPDRAFT,       // the archer's glide, wind holding her up, loops
+    ANGEL_FEATHERS, // Wings: a halo and golden feathers as the archer takes off
+    SCYTHE_REAP,   // Crimson Moon's cut, tinted red
+    PARRY,         // Counter Stance, on the stance and each parry
+    EARTH_SPIKE,   // Earthbreaker, one cluster of spikes on the ground
     COUNT
 };
 
