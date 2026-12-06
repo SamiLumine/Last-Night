@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 58 (succès) est fusionné dans `main` (pull request #39, 6 décembre 2026). L'étape 59 (**rééquilibrage des classes**, cible d'environ 12 min de survie médiane pour le robot moyen, choisie par l'auteur le 6 décembre 2026) est réglée au simulateur, validée en jeu et poussée sur la branche `class-balance` (6 décembre 2026). Prochaines étapes, dans l'ordre :
-1. Pull request de `class-balance` vers `main`, puis sa fusion par l'auteur.
+Tout le travail jusqu'à l'étape 59 (rééquilibrage des classes) est fusionné dans `main` (pull request #40, 6 décembre 2026). L'auteur juge le jeu complet pour une première version (6 décembre 2026). L'étape 60 (**écran Credits** depuis l'écran titre, signature « Made by SamiLumine & Claude », passifs qui tiennent sur les cartes de héros) est validée en jeu et poussée sur la branche `polish` (6 décembre 2026). Prochaines étapes, dans l'ordre :
+1. Pull request de `polish` vers `main`, puis sa fusion par l'auteur.
 2. Revoir les seuils des succès avec le nouvel équilibrage (`GAMEPLAY.md`, section Succès).
 3. ~~Succès~~ : fait à l'étape 58.
 4. ~~Rééquilibrage des classes~~ : fait à l'étape 59 (épéiste, mage, archère, chevalier), avec les points 6, 7 et 8. Reste à juger en jouant, surtout les parties sans fin des héros de mêlée quand ils restent dans la foule.
