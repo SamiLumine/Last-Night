@@ -94,7 +94,7 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage, boo
 {
     const Stats stats = player.getStats();
     bool crit = critical || GetRandomValue(0, 999) < (int)(stats.critChance * 1000.0f);
-    if (crit) damage *= stats.critDamage;
+    if (crit) damage *= player.CritDamage();
     if (player.getCharacter().passive == Passive::ARCANE_MASTERY) damage *= 1.0f + ARCANE_RESONANCE_DAMAGE * player.getResonance();
     damage *= 1.0f + RAGE_DAMAGE * player.getRage(); // the swordsman's Bloodthirst, 0 for the others
     if (enemy.rank != Rank::NORMAL) damage *= 1.0f + WHETSTONE_DAMAGE * player.getWhetstones();
@@ -222,7 +222,10 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
             projectile.active = false;
             bool crit = DamageEnemy(combat, player, enemy, stats.attackDamage);
             Passive passive = player.getCharacter().passive;
-            if (crit && passive == Passive::EXPLOSIVE_ARROWS) ExplodeArrow(combat, enemies, player, enemy);
+            if (crit && passive == Passive::EXPLOSIVE_ARROWS) {
+                ExplodeArrow(combat, enemies, player, enemy);
+                player.RefundCooldowns(ARCHER_CRIT_COOLDOWN);
+            }
             if (passive == Passive::ARCANE_MASTERY) player.RestoreMana(ARCANE_MASTERY_MANA);
         }
     }

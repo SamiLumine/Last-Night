@@ -40,6 +40,7 @@ bool AbilityHoldsAttack(const Abilities& abilities);
 // Casts with the A / Z / E keys, then applies the hits of the current ability
 void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, Player& player, float dt);
 void AbilitiesDraw(const Abilities& abilities, const Player& player);
+void AbilitiesDrawBehind(const Abilities& abilities, const Player& player); // before the hero: Eagle Eye's flames
 void AbilitiesDrawHud(const Abilities& abilities, const Stats& stats);
 void AbilityIconsLoad();
 void AbilityIconsUnload();

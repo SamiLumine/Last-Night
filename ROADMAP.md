@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 47 est fusionné dans `main` (pull request #29, 6 décembre 2026). L'étape 48 (icônes des améliorations, du sprint et des objets ; Élixir, Pierre à aiguiser et Sablier à la place de l'Aimant) est validée en jeu et poussée sur la branche `upgrade-icons` (6 décembre 2026). Prochaines étapes :
-1. Pull request de `upgrade-icons` vers `main`.
+Tout le travail jusqu'à l'étape 48 est fusionné dans `main` (pull request #30, 6 décembre 2026). L'étape 49 (sorts de l'archère : Gravity Arrow, Eagle Eye, critiques qui raccourcissent ses recharges) est validée en jeu et poussée sur la branche `archer-spells` (6 décembre 2026). Prochaines étapes :
+1. Pull request de `archer-spells` vers `main`.
 2. Soin du Knight : à rejuger en jouant. Pas de nerf pour l'instant (aura environ 1,05 PV/s, Taunt 1,0, régén 0,8, niveaux 0,4 ; runs bimodales).
 3. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026) : l'équilibrage, y compris les points « À rejouer » et « À juger en jouant », est reporté à la fin.
 4. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
@@ -73,6 +73,7 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [x] Ressenti et puissance validés en jouant (en simulation, elles ajoutent 6 à 13 % de survie)
 - [x] Icônes de compétences dessinées en code, comme celles des améliorations
 - [x] Icônes des compétences et des passifs remplacées par des images en pixel art (étape 47) : [RPG Ability Icons Collection](https://frosty-rabbid.itch.io/rpg-ability-icons) de frosty_rabbid (CC0, 100 icônes 24×24, 18 utilisées). **À juger en jouant** : le choix de chaque icône
+- [x] Refonte des sorts de l'archère (étape 49, à la demande) : Gravity Arrow remplace Piercing Arrow (champ qui attire les ennemis, « un taunt à distance »), Eagle Eye (+40 % de vitesse d'attaque, +50 points de dégâts critiques, 5 s), et un passif de critique propre à elle : chaque flèche critique raccourcit ses recharges de 0,2 s. Forces choisies par l'auteur. Effets animés PVFX Foundry : vortex `gravity-well`, flammes `power-up-aura` dessinées derrière l'archère. Icône d'Armor dessinée pour le jeu (bouclier d'acier à croix dorée), aucune image du pack ne convenant. **À juger en jouant** : le champ se pose aussi en l'air quand il vise une chauve-souris seule, comme Arrow Rain ; la force de l'attraction, l'intérêt d'Eagle Eye, la règle d'un seul sort à la fois (Eagle Eye ne peut pas être lancé pendant le champ de 2,5 s)
 - [x] Icônes des améliorations, du sprint et des objets du coffre en pixel art, même pack (étape 48, 32 icônes utilisées en tout). Le Sablier utilise un cadran runique : le seul sablier du pack sert déjà à Time Stop
 - [x] Une réserve de compétences par héros (champ `heroes`), trois formes de zone (autour, rayon, ciblée) et le ralentissement
 - [x] Sorts du mage essayés en jouant et validés le 3 décembre 2026 (le simulateur ne les départage pas : son robot ne lance ses sorts qu'au hasard)
