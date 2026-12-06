@@ -22,7 +22,7 @@ enum class AbilityEffect {
     NONE,
     TAUNT,   // pulls toward the knight, the enemies hit deal less damage for a while
     BARRIER, // the cast raises a barrier that absorbs damage
-    STUN,     // the enemies hit are frozen for a while
+    RETRIBUTION, // the knight hits harder with each hit he takes, for a while
     TIME_STOP, // longer than a stun, and the enemy shots in reach vanish
     PULL,     // a field that pulls toward its center at each hit and weakens as a taunt
     FOCUS,    // Eagle Eye: faster attacks and harder crits for a while
@@ -70,9 +70,9 @@ static constexpr Ability ABILITIES[] = {
     { "Gravity Arrow", "A field that pulls foes in",        ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK2, Color{ 180, 110, 255, 255 }, 25.0f, 10.0f, 2.50f, 0.25f, 170.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::PULL, Vfx::GRAVITY_WELL },
     { "Arrow Rain",  "Arrows over the thickest crowd",    ARCHER,             AbilityShape::TARGET, PlayerAnimState::ATTACK3, Color{ 235, 200, 120, 255 }, 32.0f, 9.0f,  1.50f, 0.25f, 170.0f, 0.8f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::SHRED, Vfx::ARROW },
     { "Charge",      "Rush forward, sword first",         KNIGHT,             AbilityShape::AROUND, PlayerAnimState::DASH,    Color{ 210, 170, 100, 255 }, 20.0f, 5.0f,  0.35f, 0.10f, 120.0f, 1.0f, 600.0f,  0.0f, 1000.0f, true,  NONE, Vfx::SPEED_LINES },
-    { "Taunt",       "Pulls, weakens, heals per foe",     KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK2, Color{ 230, 70, 60, 255 },   30.0f, 12.0f, 0.40f, 1.00f, 420.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TAUNT, Vfx::ROAR },
+    { "Taunt",       "Pulls, weakens, heals; thorns",     KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK2, Color{ 230, 70, 60, 255 },   30.0f, 12.0f, 0.40f, 1.00f, 420.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TAUNT, Vfx::ROAR },
     { "Rampart",     "A barrier that absorbs damage",     KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK3, Color{ 255, 210, 90, 255 },  30.0f, 14.0f, 0.30f, 1.00f, 150.0f, 0.5f, 500.0f,  0.0f, 0.0f,    false, AbilityEffect::BARRIER, Vfx::GROUND_SLAM },
-    { "Pommel Strike", "Stuns every enemy in front",      KNIGHT,             AbilityShape::BEAM,   PlayerAnimState::ATTACK2, Color{ 180, 195, 215, 255 }, 25.0f, 7.0f,  0.30f, 1.00f, 260.0f, 2.5f, 400.0f,  0.0f, 0.0f,    false, AbilityEffect::STUN, Vfx::THRUST },
+    { "Retribution", "Each hit taken adds damage",        KNIGHT,             AbilityShape::SELF,   PlayerAnimState::ATTACK1, Color{ 230, 60, 40, 255 },   25.0f, 14.0f, 0.30f, 1.00f, 90.0f,  0.0f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::RETRIBUTION, NO_VFX },
     { "Time Stop",   "Freezes foes and shots around",     WIZARD,             AbilityShape::AROUND, PlayerAnimState::ATTACK1, Color{ 245, 215, 120, 255 }, 35.0f, 14.0f, 0.40f, 1.00f, 320.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TIME_STOP, Vfx::TIME_STOP },
     { "Eagle Eye",   "Shoots faster, crits harder",       ARCHER,             AbilityShape::SELF,   PlayerAnimState::ATTACK1, Color{ 255, 200, 80, 255 },  25.0f, 14.0f, 0.30f, 1.00f, 90.0f,  0.0f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::FOCUS, NO_VFX },
     { "Storm Arrow", "Leaps from foe to foe",             ARCHER,             AbilityShape::CHAIN,  PlayerAnimState::ATTACK2, Color{ 150, 210, 255, 255 }, 25.0f, 7.0f,  1.00f, 0.08f, 300.0f, 1.0f, 0.0f,    0.0f, 0.0f,    false, NONE, Vfx::LIGHTNING_IMPACT },
@@ -82,7 +82,7 @@ static const int ARCANE_RAY = 4;
 static_assert(ABILITIES[ARCANE_RAY].heroes == WIZARD && ABILITIES[ARCANE_RAY].shape == AbilityShape::BEAM, "ARCANE_RAY must point to the wizard's ray");
 // In the order of ABILITIES. RPG Ability Icons Collection by frosty_rabbid, CC0, 24x24 pixels
 static const char* ICON_PATHS[] = { "dash", "wind-slash", "phantom-dance", "iaido", "arcane-ray", "fire-rain", "frost-nova",
-                                    "gravity-arrow", "arrow-rain", "charge", "taunt", "rampart", "pommel-strike", "time-stop", "eagle-eye", "storm-arrow" };
+                                    "gravity-arrow", "arrow-rain", "charge", "taunt", "rampart", "retribution", "time-stop", "eagle-eye", "storm-arrow" };
 static_assert(std::size(ICON_PATHS) == std::size(ABILITIES), "one icon per ability");
 static Texture2D abilityIcons[ABILITY_COUNT] = {}; // empty until AbilityIconsLoad, as in the simulator
 
@@ -229,6 +229,8 @@ static void StartCast(AbilityCast& cast, AbilitySlot& slot, Player& player, cons
     if (ability.speed > 0.0f && !Leaves(ability)) player.Dash(ability.speed, ability.duration);
     if (ability.invulnerable) player.MakeInvulnerable(ability.duration);
     if (ability.effect == AbilityEffect::BARRIER) player.RaiseBarrier(RAMPART_BARRIER * player.getStats().maxHealth, RAMPART_TIME);
+    if (ability.effect == AbilityEffect::TAUNT) player.StartThorns(THORNS_TIME);
+    if (ability.effect == AbilityEffect::RETRIBUTION) player.StartRetribution(RETRIBUTION_TIME * (1.0f + ABILITY_LEVEL_BONUS * (slot.level - 1)));
     if (ability.effect == AbilityEffect::FOCUS) player.StartFocus(FOCUS_TIME * (1.0f + ABILITY_LEVEL_BONUS * (slot.level - 1))); // a level lasts longer, as others hit harder
 }
 
@@ -303,7 +305,6 @@ static void UpdateCast(AbilityCast& cast, Combat& combat, EnemyPool& enemies, Pl
                 enemy.weaken = TAUNT_WEAKEN_TIME;
             }
             if (ability.effect == AbilityEffect::SHRED) enemy.shred = SHRED_TIME; // before the hit, which already lands through the torn armor
-            if (ability.effect == AbilityEffect::STUN) enemy.stun = std::max(enemy.stun, POMMEL_STRIKE_STUN * enemy.stagger);
             if (ability.effect == AbilityEffect::TIME_STOP) enemy.stun = std::max(enemy.stun, TIME_STOP_STUN * enemy.stagger);
             DamageEnemy(combat, player, enemy, damage, cast.overloaded);
             hit++;
@@ -351,13 +352,34 @@ static const float RAIN_HEIGHT           = 300.0f;
 static const float GRAVITY_WELL_VISIBLE  = 78.0f;  // pixels: the vortex's arms in its frame, scaled to fill the field
 static const float GRAVITY_OPEN_TIME     = 0.25f; // seconds the vortex takes to open after the arrow lands
 static const float FOCUS_AURA_SCALE      = 2.5f;
+static const float RAGE_AURA_SCALE       = 2.2f;
+static const float RAGE_AURA_GROWTH      = 0.12f; // per hit taken
+static const Color RAGE_AURA_TINT        = { 255, 110, 90, 255 };
+static const int   THORN_SPIKES          = 14;
+static const float THORN_LENGTH          = 22.0f;
+static const Color THORN_COLOR           = { 200, 210, 225, 230 };
 
 void AbilitiesDrawBehind(const Abilities& abilities, const Player& player)
 {
-    if (!player.isFocused()) return; // Eagle Eye: golden flames rise at the archer's feet while it lasts
-    Rectangle box = player.getHitbox();
-    Vector2 feet = { box.x + box.width / 2.0f, box.y + box.height - VfxGround(Vfx::POWER_AURA) * FOCUS_AURA_SCALE };
-    VfxDraw(Vfx::POWER_AURA, feet, abilities.time, FOCUS_AURA_SCALE, 0.0f, false, WHITE, true);
+    const Rectangle box = player.getHitbox();
+    const Vector2 center = Center(player);
+    if (player.isFocused()) { // Eagle Eye: golden flames rise at the archer's feet while it lasts
+        Vector2 feet = { center.x, box.y + box.height - VfxGround(Vfx::POWER_AURA) * FOCUS_AURA_SCALE };
+        VfxDraw(Vfx::POWER_AURA, feet, abilities.time, FOCUS_AURA_SCALE, 0.0f, false, WHITE, true);
+    }
+    if (player.isRetributing()) { // Retribution: red flames, taller with each hit taken
+        float scale = RAGE_AURA_SCALE + RAGE_AURA_GROWTH * player.getRetribution();
+        Vector2 feet = { center.x, box.y + box.height - VfxGround(Vfx::RAGE_AURA) * scale };
+        VfxDraw(Vfx::RAGE_AURA, feet, abilities.time, scale, 0.0f, false, RAGE_AURA_TINT, true);
+    }
+    if (player.hasThorns()) { // the Taunt's thorns: steel spikes turning around the knight
+        const float radius = std::max(box.width, box.height) * 0.6f;
+        for (int i = 0; i < THORN_SPIKES; i++) {
+            float angle = i * 2.0f * PI / THORN_SPIKES + abilities.time * 0.6f;
+            auto at = [&](float a, float r) { return Vector2{ center.x + cosf(a) * r, center.y + sinf(a) * r }; };
+            DrawTriangle(at(angle, radius + THORN_LENGTH), at(angle - 0.12f, radius), at(angle + 0.12f, radius), THORN_COLOR); // counter-clockwise on screen
+        }
+    }
 }
 
 // A jagged bolt between two points. The seed picks its shape: changing it each frame makes it flicker.

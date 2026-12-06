@@ -63,6 +63,9 @@ private:
     RunTally        tally;
     int             rage = 0;           // Bloodthirst: one stack per kill, up to RAGE_MAX
     float           focusTimer = 0.0f;  // seconds of Eagle Eye left
+    float           retributionTimer = 0.0f; // seconds of the knight's Retribution left...
+    int             retribution = 0;    // ...and the hits taken since it started
+    float           thornsTimer = 0.0f; // seconds of the Taunt's thorns left
     float           cooldownRefund = 0.0f; // seconds the abilities' cooldowns lose at their next update, the archer's critical arrows
     PlayerState     state;      // logic state
     PlayerAnimState animState;  // rendering state
@@ -104,6 +107,12 @@ public:
     inline float CritDamage() const { return getStats().critDamage + (focusTimer > 0.0f ? FOCUS_CRIT_DAMAGE : 0.0f); } // with Eagle Eye
     inline void StartFocus(float time) { focusTimer = time; }
     inline bool isFocused() const { return focusTimer > 0.0f; }
+    inline void StartRetribution(float time) { retributionTimer = time; retribution = 0; }
+    inline bool isRetributing() const { return retributionTimer > 0.0f; }
+    inline int getRetribution() const { return retribution; }
+    inline float RetributionBonus() const { return retributionTimer > 0.0f ? 1.0f + RETRIBUTION_PER_HIT * retribution : 1.0f; } // all his damage
+    inline void StartThorns(float time) { thornsTimer = time; }
+    inline bool hasThorns() const { return thornsTimer > 0.0f; }
     inline void RefundCooldowns(float seconds) { cooldownRefund += seconds; }
     inline float TakeCooldownRefund() { float refund = cooldownRefund; cooldownRefund = 0.0f; return refund; }
     // Share of the enemy armor ignored: the archer's Explosive Arrows, grows with the level

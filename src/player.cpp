@@ -29,6 +29,9 @@ void Player::Reset(const Character& c, Texture2D tex, Vector2 pos) {
     sprintTimer = 0.0f;
     sprintCooldown = 0.0f;
     focusTimer = 0.0f;
+    retributionTimer = 0.0f;
+    retribution = 0;
+    thornsTimer = 0.0f;
     cooldownRefund = 0.0f;
     level = 1;
     isGrounded = false;
@@ -62,6 +65,7 @@ void Player::TakeDamage(float amount) {
 
     Stats s = getStats();
     if (GetRandomValue(0, 999) < (int)(std::min(s.dodge, DodgeCap()) * 1000.0f)) { tally.avoided++; return; }
+    if (retributionTimer > 0.0f) retribution = std::min(RETRIBUTION_MAX, retribution + 1); // a hit taken, even into the barrier
 
     float damage = amount * (1.0f - s.armor);
     float absorbed = std::min(barrier, damage);
@@ -173,6 +177,8 @@ void Player::Update(const World& world, float dt) {
     sprintTimer = std::max(0.0f, sprintTimer - dt);
     sprintCooldown = std::max(0.0f, sprintCooldown - dt);
     focusTimer = std::max(0.0f, focusTimer - dt);
+    retributionTimer = std::max(0.0f, retributionTimer - dt);
+    thornsTimer = std::max(0.0f, thornsTimer - dt);
 
     if (IsKeyPressed(KEY_LEFT_SHIFT) && sprintCooldown <= 0.0f) {
         sprintTimer = SPRINT_TIME;
