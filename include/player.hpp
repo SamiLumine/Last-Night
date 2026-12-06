@@ -93,9 +93,11 @@ public:
     inline bool hasBarrier() const { return barrier > 0.0f; }
     inline float getBarrier() const { return barrier; }
     inline int getRage() const { return rage; }
-    // The passive's stacks shown beside its badge: Rage or Resonance
-    inline int getPassiveStacks() const { return character.passive == Passive::BLOODTHIRST ? rage : getResonance(); }
+    // What the passive grows with, for its badge and the stats panel: Rage, Resonance, or the archer's level for her armor pierce
+    inline int getPassiveStacks() const { return character.passive == Passive::BLOODTHIRST ? rage : character.passive == Passive::EXPLOSIVE_ARROWS ? level : getResonance(); }
     float AttackInterval() const; // seconds between two attacks, with the Rage
+    // Share of the enemy armor ignored: the archer's Explosive Arrows, grows with the level
+    inline float ArmorPierce() const { return character.passive == Passive::EXPLOSIVE_ARROWS ? std::min(ARCHER_PIERCE_MAX, ARCHER_PIERCE_PER_LEVEL * level) : 0.0f; }
     inline float DodgeCap() const { return DODGE_MAX - RAGE_DODGE_CAP * rage; } // lowered by the Rage
     inline int getResonance() const { return (int)(tally.manaSpent / ARCANE_RESONANCE_MANA); } // stacks earned so far
     void RestoreMana(float amount);

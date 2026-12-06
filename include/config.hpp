@@ -64,6 +64,9 @@ constexpr float ARCHER_GROWTH_DODGE      = 0.005f; // she dodges more as she gro
 constexpr float ARCHER_SHOT_TIME         = 0.3f;  // seconds, the draw and release animation
 constexpr float EXPLOSIVE_ARROW_DAMAGE   = 1.0f;  // ratio of the attack damage, passive of the archer
 constexpr float EXPLOSIVE_ARROW_RADIUS   = 110.0f;
+constexpr float ARCHER_PIERCE_PER_LEVEL  = 0.01f; // share of the enemy armor her hits ignore, per level; not the late damage reduction
+constexpr float ARCHER_PIERCE_MAX        = 0.15f; // reached at level 15. 30% made a fifth of her simulated runs endless
+static_assert(ARCHER_PIERCE_MAX <= 1.0f, "armor cannot be pierced more than whole");
 constexpr float EXPLOSION_TIME           = 0.5f;  // seconds, drawing only
 // Wizard: a spell caster, its bolts mostly feed its mana
 constexpr float WIZARD_MAX_HEALTH        = 90.0f;  // a caster stands its ground longer than the archer
