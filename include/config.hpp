@@ -238,6 +238,9 @@ constexpr float CHEST_SIZE        = 48.0f;  // pixels, width of the box
 constexpr float BOMB_DAMAGE       = 10.0f;  // ratio of the attack damage, to every enemy on screen
 constexpr float BOMB_FLASH_TIME   = 0.3f;   // seconds, drawing only
 constexpr float SHIELD_COOLDOWN   = 20.0f;  // seconds between two blocked hits, divided by the shields owned
+constexpr float ELIXIR_HEALTH     = 0.15f;  // share of the max health added, and healed, by each elixir
+constexpr float WHETSTONE_DAMAGE  = 0.2f;   // damage added against elites and bosses by each whetstone
+constexpr float HOURGLASS_COOLDOWN = 0.85f; // ability cooldown multiplier of each hourglass, down to COOLDOWN_MIN
 
 static_assert(BAT_UNLOCK == 0.0f, "the first type must be there from the start");
 static_assert(EYE_SPEED * (1.0f + ENEMY_SPEED_VARIATION) < SWORDSMAN_SPEED, "fleeing must stay possible");

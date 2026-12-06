@@ -72,7 +72,7 @@ static void DrawTitle(float time)
 }
 
 // Same size and row as the ability slots, just left of them
-static void DrawSprintHud(const Player& player)
+static void DrawSprintHud(const Player& player, const Texture2D& icon)
 {
     const float size = 64.0f;
     const float slots = ABILITY_SLOTS * size + (ABILITY_SLOTS - 1) * 10.0f;
@@ -81,17 +81,13 @@ static void DrawSprintHud(const Player& player)
     const Color color = player.isSprinting() ? GOLD : (ready ? WHITE : GRAY);
 
     DrawRectangleRec(box, Fade(BLACK, 0.6f));
-    for (int i = 0; i < 3; i++) { // speed lines
-        float y = box.y + 20.0f + i * 10.0f;
-        DrawLineEx({ box.x + 12.0f + i * 4.0f, y }, { box.x + 44.0f, y }, 3.0f, color);
-    }
-    DrawTriangle({ box.x + 44.0f, box.y + 14.0f }, { box.x + 44.0f, box.y + 46.0f }, { box.x + 56.0f, box.y + 30.0f }, color);
-    DrawText("Sprint", (int)(box.x + (size - MeasureText("Sprint", 10)) / 2.0f), (int)box.y + 51, 10, WHITE);
+    DrawPixelIcon(icon, { box.x + size / 2.0f, box.y + 27.0f }, 2, color); // as the ability icons
+    DrawText("Sprint", (int)(box.x + (size - MeasureText("Sprint", 10)) / 2.0f), (int)box.y + 52, 10, WHITE);
 
     float ratio = player.getSprintCooldown() / player.SprintCooldownTotal();
     DrawRectangleRec({ box.x, box.y, size, size * std::min(1.0f, ratio) }, Fade(BLACK, 0.7f));
     DrawRectangleLinesEx(box, 2.0f, WHITE);
-    DrawText("Shift", (int)box.x + 4, (int)box.y + 2, 12, GOLD);
+    DrawShadowedText("Shift", (int)box.x + 4, (int)box.y + 2, 12, GOLD);
 }
 
 // Next chest or level when there is one waiting, else back to the game
@@ -137,6 +133,9 @@ int main()
     VfxLoad();
     AbilityIconsLoad();
     PassiveIconsLoad();
+    UpgradeIconsLoad();
+    ItemIconsLoad();
+    Texture2D sprintIcon = LoadIcon("sprint");
 
     float best[CHARACTER_COUNT];
     LoadRecords(best);
@@ -360,7 +359,7 @@ int main()
                 DrawPassive(player.getCharacter(), player.getPassiveStacks());
                 DrawTakenUpgrades(run);
                 AbilitiesDrawHud(abilities, player.getStats());
-                DrawSprintHud(player);
+                DrawSprintHud(player, sprintIcon);
                 DrawBossHud(enemies);
                 DrawTextCentered(clock, 20, 40, WHITE);
                 const char* kills = TextFormat("%d kills", player.getTally().kills);
@@ -423,6 +422,9 @@ int main()
     VfxUnload();
     AbilityIconsUnload();
     PassiveIconsUnload();
+    UpgradeIconsUnload();
+    ItemIconsUnload();
+    UnloadTexture(sprintIcon);
     BackgroundUnload(layers, LAYER_COUNT);
     AudioUnload();
 

@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 46 est fusionné dans `main` (pull request #28, 6 décembre 2026). L'étape 47 (icônes des compétences et des passifs en pixel art) est validée en jeu et poussée sur la branche `icon-art` (6 décembre 2026). Prochaines étapes :
-1. Pull request de `icon-art` vers `main`.
+Tout le travail jusqu'à l'étape 47 est fusionné dans `main` (pull request #29, 6 décembre 2026). L'étape 48 (icônes des améliorations, du sprint et des objets ; Élixir, Pierre à aiguiser et Sablier à la place de l'Aimant) est validée en jeu et poussée sur la branche `upgrade-icons` (6 décembre 2026). Prochaines étapes :
+1. Pull request de `upgrade-icons` vers `main`.
 2. Soin du Knight : à rejuger en jouant. Pas de nerf pour l'instant (aura environ 1,05 PV/s, Taunt 1,0, régén 0,8, niveaux 0,4 ; runs bimodales).
 3. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026) : l'équilibrage, y compris les points « À rejouer » et « À juger en jouant », est reporté à la fin.
 4. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
@@ -72,7 +72,8 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [x] 4 compétences : Dash, Whirlwind, Flurry, Shockwave (une ligne de tableau chacune dans `src/ability.cpp`)
 - [x] Ressenti et puissance validés en jouant (en simulation, elles ajoutent 6 à 13 % de survie)
 - [x] Icônes de compétences dessinées en code, comme celles des améliorations
-- [x] Icônes des compétences et des passifs remplacées par des images en pixel art (étape 47) : [RPG Ability Icons Collection](https://frosty-rabbid.itch.io/rpg-ability-icons) de frosty_rabbid (CC0, 100 icônes 24×24, 18 utilisées). Restent dessinées en code : la case du sprint et les icônes des améliorations. **À juger en jouant** : le choix de chaque icône
+- [x] Icônes des compétences et des passifs remplacées par des images en pixel art (étape 47) : [RPG Ability Icons Collection](https://frosty-rabbid.itch.io/rpg-ability-icons) de frosty_rabbid (CC0, 100 icônes 24×24, 18 utilisées). **À juger en jouant** : le choix de chaque icône
+- [x] Icônes des améliorations, du sprint et des objets du coffre en pixel art, même pack (étape 48, 32 icônes utilisées en tout). Le Sablier utilise un cadran runique : le seul sablier du pack sert déjà à Time Stop
 - [x] Une réserve de compétences par héros (champ `heroes`), trois formes de zone (autour, rayon, ciblée) et le ralentissement
 - [x] Sorts du mage essayés en jouant et validés le 3 décembre 2026 (le simulateur ne les départage pas : son robot ne lance ses sorts qu'au hasard)
 - [x] Sorts du samouraï (étape 39, à la demande) : Wind Slash (tornade, nouvelle forme projectile), Phantom Dance (clone, nouvelle forme), Iaido (dégainé avec ruée). Ils remplacent Dash, Whirlwind, Flurry et Shockwave. Effets animés de [PVFX Foundry](https://nerijs.itch.io/pvfx-foundry) (CC0, 353 effets, étiqueté « AI Assisted » par son auteur). Simulation : 496 / 654 / 900 s (avant 399 / 671 / 900). **À juger en jouant**
@@ -109,7 +110,8 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [x] Volume réglable en pause, `←` `→` par pas de 10 % (étape 45)
 - [ ] Sauvegarde d'autre chose que le meilleur temps (volume compris)
 - [x] Coffres et objets (étape 36, à la demande) : chaque élite et chaque boss laisse un coffre ; le toucher fige le jeu et propose 3 objets. Aimant (tous les cristaux), Bombe (10 × les dégâts à tout l'écran), Bouclier (bloque un coup toutes les 20 s, divisées par le nombre de boucliers). Choix des objets et du menu par l'auteur. **À juger en jouant** : visibilité du coffre, intérêt de chaque objet
-- [ ] D'autres objets : seulement 3 pour l'instant, le menu les propose tous. Pistes : potion (soin), objets passifs (vitesse de ramassage, dégâts contre les élites), une icône des objets gardés dans le HUD
+- [x] D'autres objets (étape 48, à la demande : « remplacer l'aimant par autre chose de plus utile ») : l'Aimant part ; Élixir (+15 % de PV max, soignés), Pierre à aiguiser (+20 % de dégâts contre élites et boss, cumulable), Sablier (recharges ×0,85). Le menu tire 3 objets parmi 5. **À juger en jouant** : l'intérêt de chaque objet
+- [ ] Une icône des objets gardés (Bouclier, Pierre à aiguiser) dans le HUD
 - [x] Sprint et animation de mort (étape 25, à la demande : « une compétence que tout le monde a, avec un cooldown réduit par Agility »). `Maj gauche` : ×1,6 pendant 1,5 s, recharge de 8 s, −0,6 s par Agility, 3 s au minimum ; case dans le HUD. À la mort, l'animation dure 1,2 s avant l'écran de game over, qui s'assombrit progressivement. **À juger en jouant** : durée et recharge du sprint. Le pilote de test ne peut pas envoyer `Maj` (voir le README des outils)
 - [x] Animation de coup reçu (étape 26) pour les trois héros, 0,3 s, visuelle seulement. Le clignotement cachait la moitié de l'animation : il atténue maintenant le héros (35 % d'opacité). **À juger en jouant** : lisibilité au milieu des ennemis
 - [ ] Séparer les ennemis entre eux, si leur nombre augmente : grille spatiale (voir les pistes du document technique)

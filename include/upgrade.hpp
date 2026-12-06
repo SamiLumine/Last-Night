@@ -10,6 +10,9 @@ void RollUpgrades(Run& run, const Stats& stats, bool hasAbility);
 // Returns the stats once the upgrade is taken
 Stats ApplyUpgrade(int upgrade, Stats stats);
 
+void UpgradeIconsLoad();
+void UpgradeIconsUnload();
+
 // Icons of the upgrades chosen so far, with their level
 void DrawTakenUpgrades(const Run& run);
 

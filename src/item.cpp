@@ -8,14 +8,28 @@
 struct ItemInfo {
     const char* name;
     Color       color; // of the menu box
+    const char* icon;  // in assets/icons/
 };
 
 static const ItemInfo ITEMS[] = {
-    { "Magnet", { 120, 30, 30, 255 } },
-    { "Bomb",   { 60, 60, 70, 255 } },
-    { "Shield", { 30, 90, 130, 255 } },
+    { "Bomb",      { 60, 60, 70, 255 },   "bomb" },
+    { "Shield",    { 30, 90, 130, 255 },  "shield" },
+    { "Elixir",    { 30, 110, 60, 255 },  "elixir" },
+    { "Whetstone", { 120, 30, 30, 255 },  "whetstone" },
+    { "Hourglass", { 90, 70, 30, 255 },   "hourglass" },
 };
 static_assert(std::size(ITEMS) == ITEM_COUNT, "one line per item");
+static Texture2D itemIcons[ITEM_COUNT] = {}; // empty until ItemIconsLoad, as in the simulator
+
+void ItemIconsLoad()
+{
+    for (int i = 0; i < ITEM_COUNT; i++) itemIcons[i] = LoadIcon(ITEMS[i].icon);
+}
+
+void ItemIconsUnload()
+{
+    for (Texture2D& icon : itemIcons) UnloadTexture(icon);
+}
 static_assert(ITEM_COUNT >= UPGRADE_CHOICES, "not enough items to choose from");
 
 void RollItems(Run& run)
@@ -32,14 +46,6 @@ void RollItems(Run& run)
 void ApplyItem(Item item, Combat& combat, EnemyPool& enemies, Player& player)
 {
     switch (item) {
-        case Item::MAGNET:
-            for (Gem& gem : combat.gems) {
-                if (!gem.active) continue;
-                gem.active = false;
-                player.AddXp((float)gem.xp);
-            }
-            PlaySfx(Sfx::PICKUP);
-            break;
         case Item::BOMB: {
             // The camera follows the player: the screen spans half its width on each side
             Rectangle box = player.getHitbox();
@@ -57,35 +63,23 @@ void ApplyItem(Item item, Combat& combat, EnemyPool& enemies, Player& player)
         case Item::SHIELD:
             player.AddShield();
             break;
-        case Item::COUNT:
+        case Item::ELIXIR: {
+            Stats stats = player.getStats();
+            float gain = stats.maxHealth * ELIXIR_HEALTH;
+            stats.maxHealth += gain;
+            stats.currentHealth += gain; // as a Vitality upgrade
+            player.setStats(stats);
             break;
-    }
-}
-
-// Drawn in a square of the given size centered on center
-static void DrawItemIcon(Item item, Vector2 center, float size)
-{
-    auto at = [&](float px, float py) { return Vector2{ center.x + (px - 0.5f) * size, center.y + (py - 0.5f) * size }; };
-
-    switch (item) {
-        case Item::MAGNET:
-            DrawRing(at(0.50f, 0.45f), size * 0.20f, size * 0.38f, 0.0f, 180.0f, 24, RED);
-            DrawRectangleV(at(0.12f, 0.20f), { size * 0.18f, size * 0.25f }, RED);
-            DrawRectangleV(at(0.70f, 0.20f), { size * 0.18f, size * 0.25f }, RED);
-            DrawRectangleV(at(0.12f, 0.08f), { size * 0.18f, size * 0.12f }, LIGHTGRAY);
-            DrawRectangleV(at(0.70f, 0.08f), { size * 0.18f, size * 0.12f }, LIGHTGRAY);
+        }
+        case Item::WHETSTONE:
+            player.AddWhetstone();
             break;
-        case Item::BOMB:
-            DrawCircleV(at(0.45f, 0.58f), size * 0.34f, BLACK);
-            DrawCircleV(at(0.35f, 0.48f), size * 0.08f, GRAY);
-            DrawLineEx(at(0.62f, 0.30f), at(0.78f, 0.14f), size * 0.07f, BEIGE);
-            DrawCircleV(at(0.80f, 0.12f), size * 0.08f, ORANGE);
+        case Item::HOURGLASS: {
+            Stats stats = player.getStats();
+            stats.abilityCooldown = std::max(COOLDOWN_MIN, stats.abilityCooldown * HOURGLASS_COOLDOWN);
+            player.setStats(stats);
             break;
-        case Item::SHIELD:
-            DrawCircleV(at(0.50f, 0.50f), size * 0.40f, Fade(SKYBLUE, 0.35f));
-            DrawRing(at(0.50f, 0.50f), size * 0.34f, size * 0.42f, 0.0f, 360.0f, 32, SKYBLUE);
-            DrawCircleV(at(0.38f, 0.36f), size * 0.08f, WHITE);
-            break;
+        }
         case Item::COUNT:
             break;
     }
@@ -94,12 +88,20 @@ static void DrawItemIcon(Item item, Vector2 center, float size)
 static const char* ItemText(Item item, const Player& player)
 {
     switch (item) {
-        case Item::MAGNET: return "Collects every crystal on the ground";
         case Item::BOMB:   return TextFormat("Hits every enemy on screen for %.0f damage", player.getStats().attackDamage * BOMB_DAMAGE);
         case Item::SHIELD: {
             int owned = player.getShields();
             if (owned == 0) return TextFormat("Blocks a whole hit every %.0f s", SHIELD_COOLDOWN);
             return TextFormat("Blocks a whole hit every %.1f s instead of %.1f s", SHIELD_COOLDOWN / (owned + 1), SHIELD_COOLDOWN / owned);
+        }
+        case Item::ELIXIR:
+            return TextFormat("+%.0f max health, healed at once", player.getStats().maxHealth * ELIXIR_HEALTH);
+        case Item::WHETSTONE:
+            return TextFormat("+%.0f%% damage to elites and bosses (+%.0f%% in all)", WHETSTONE_DAMAGE * 100.0f, WHETSTONE_DAMAGE * (player.getWhetstones() + 1) * 100.0f);
+        case Item::HOURGLASS: {
+            float cooldown = player.getStats().abilityCooldown;
+            if (cooldown <= COOLDOWN_MIN) return "Ability cooldowns are already at their shortest";
+            return TextFormat("Ability cooldowns -%.0f%%", (1.0f - std::max(COOLDOWN_MIN, cooldown * HOURGLASS_COOLDOWN) / cooldown) * 100.0f);
         }
         case Item::COUNT: break;
     }
@@ -121,7 +123,7 @@ void DrawItemMenu(const Run& run, const Player& player, float time)
 
         DrawRectangleRec(box, Fade(ITEMS[(int)item].color, 0.85f));
         DrawRectangleLinesEx(box, 2.0f, GOLD);
-        DrawItemIcon(item, { box.x + 44.0f, box.y + height / 2.0f }, height - 24.0f);
+        DrawPixelIcon(itemIcons[(int)item], { box.x + 44.0f, box.y + height / 2.0f }, 3, WHITE);
         DrawText(TextFormat("[%d]  %s", i + 1, ITEMS[(int)item].name), (int)box.x + 90, (int)box.y + 10, 30, WHITE);
         DrawText(ItemText(item, player), (int)box.x + 90, (int)box.y + 48, 20, LIGHTGRAY);
         DrawCardShine(box, i, time);

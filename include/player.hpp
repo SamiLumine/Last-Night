@@ -53,6 +53,7 @@ private:
     float           sprintCooldown = 0.0f; // seconds before the next sprint
     float           invulnTimer = 0.0f; // seconds of invulnerability left
     int             shields = 0;        // Shield items found in chests
+    int             whetstones = 0;     // Whetstone items found in chests
     float           shieldTimer = 0.0f; // seconds before the shield blocks again
     float           barrier = 0.0f;      // damage absorbed before the health, Rampart
     float           barrierTimer = 0.0f; // seconds before the barrier fades
@@ -87,6 +88,8 @@ public:
     void SpendMana(float amount);
     inline void AddShield() { shields++; }
     inline int getShields() const { return shields; }
+    inline void AddWhetstone() { whetstones++; }
+    inline int getWhetstones() const { return whetstones; }
     inline void RaiseBarrier(float amount, float time) { barrier = std::max(barrier, amount); barrierFull = amount; barrierTimer = time; }
     // Adds up to the cap, the timer starts again: the wizard's Arcane Ward
     inline void AddBarrier(float amount, float cap, float time) { barrier = std::max(barrier, std::min(cap, barrier + amount)); barrierFull = cap; barrierTimer = time; }

@@ -278,8 +278,6 @@ Coût d'un niveau : `XP_BASE + XP_GROWTH × (niveau − 1)`, soit 2 de plus à c
 |---|---|---|---|---|---|---|---|---|---|
 | XP requise | 5 | 7 | 9 | 11 | 13 | 15 | 17 | 19 | 21 |
 | Total | 5 | 12 | 21 | 32 | 45 | 60 | 77 | 96 | 117 |
-| 46 | Archère : pénétration d'armure, 1 % de l'armure des monstres ignorée par niveau, jusqu'à 15 % (sans traverser la réduction des dégâts finaux). Simulation, survie médiane (robot bon / moyen / faible) : 642 / 652 / 638 s (598 / 561 / 538 avant). Essayés aussi : 1 % par niveau jusqu'à 30 %, 706 / 705 / 695 s et 17 à 20 % de parties à 900 s ; 2 % jusqu'à 50 %, 864 / 843 / 734 s |
-| 47 | Icônes des 14 compétences et des 4 passifs refaites en pixel art, avec le pack CC0 RPG Ability Icons Collection de frosty_rabbid, au lieu de formes dessinées en code. Le niveau d'une compétence s'affiche sur un fond sombre. Aucun chiffre de jeu ne change |
 
 Le gain d'XP (Wisdom) multiplie l'XP de chaque cristal.
 
@@ -302,7 +300,7 @@ L'XP en trop est conservée. Si elle suffit pour plusieurs niveaux, les choix s'
 
 Ability Haste n'est proposée qu'à partir de la première compétence, donc dès le début pour le mage.
 
-À l'écran, chaque amélioration prise est une **icône** avec son niveau (épée, éclair, flèches, cœur, étoile, orbe, viseur). Le détail en pourcentage, par rapport au départ, n'apparaît que dans le menu de niveau.
+À l'écran, chaque amélioration prise est une **icône** en pixel art (×2) avec son niveau sur un fond sombre ; ×3 dans le menu de niveau. Le détail en pourcentage, par rapport au départ, n'apparaît que dans le menu de niveau.
 
 Équilibrage (simulation, 7 améliorations, avant Armor, compétences et vol de vie compris) : renoncer à une amélioration change la survie de −13 % à +9 %, sauf Ability Haste (+36 % sans elle, mais le robot lance ses compétences au hasard : à vérifier en jouant). Tout miser sur une seule coûte de 8 à 18 %. **Varier paie.**
 
@@ -314,13 +312,15 @@ Chaque **élite** et chaque **boss** laisse un **coffre** en mourant, en plus de
 
 | Objet | Effet | Constante |
 |---|---|---|
-| Aimant (Magnet) | Immédiat : ramasse tous les cristaux au sol, partout sur la carte | |
+| Élixir (Elixir) | Immédiat : +15 % de PV max, et soigne d'autant, comme Vitality | `ELIXIR_HEALTH` |
 | Bombe (Bomb) | Immédiat : frappe chaque ennemi à l'écran pour 10 × les dégâts d'attaque, armure et réduction finale comprises, avec un flash blanc de 0,3 s. Le boss y survit ; ses coups peuvent être critiques et soignent l'épéiste comme les autres | `BOMB_DAMAGE`, `BOMB_FLASH_TIME` |
 | Bouclier (Shield) | Gardé toute la partie : bloque **entièrement** un coup, puis se recharge 20 s. Chaque bouclier en plus divise l'attente : 10 s avec deux, 6,7 s avec trois. Prêt, il entoure le héros d'une bulle bleue. Il passe avant l'esquive, et le coup bloqué déclenche l'invulnérabilité habituelle | `SHIELD_COOLDOWN` |
+| Pierre à aiguiser (Whetstone) | Gardée toute la partie : +20 % de dégâts contre les élites et les boss, attaques et compétences. Chaque pierre en plus ajoute 20 points : +40 % avec deux | `WHETSTONE_DAMAGE` |
+| Sablier (Hourglass) | Immédiat : recharges des compétences ×0,85, jusqu'au même plancher qu'Ability Haste (×0,4) : arrivées à ce plancher, Ability Haste n'est plus proposée | `HOURGLASS_COOLDOWN`, `COOLDOWN_MIN` |
 
-Il n'y a que 3 objets pour l'instant : le menu les propose donc tous, dans un ordre au hasard.
+Le menu tire 3 objets différents parmi les 5, au hasard. L'Aimant (ramasser tous les cristaux de la carte) a été retiré à l'étape 48.
 
-Simulation (survie médiane bon / moyen / faible, objet pris au hasard) : épéiste 361 / 631 / 900 s (347 / 616 / 900 sans coffres), mage 563 / 416 / 357 s (514 / 381 / 330), archère 519 / 442 / 369 s (438 / 415 / 360).
+Simulation à l'étape 36, avec l'Aimant (survie médiane bon / moyen / faible, objet pris au hasard) : épéiste 361 / 631 / 900 s (347 / 616 / 900 sans coffres), mage 563 / 416 / 357 s (514 / 381 / 330), archère 519 / 442 / 369 s (438 / 415 / 360).
 
 ## Mobs
 
@@ -550,7 +550,7 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 ## Monde et affichage
 
 - Sol plat et infini, caméra centrée sur le joueur horizontalement. Décor : un **cimetière de nuit** sous une lune rose, en 4 couches de parallaxe : ciel et lune (5 % de la vitesse du joueur), montagnes (20 %), cimetière (50 %), et une bande d'herbe et de terre qui défile avec le sol (100 %). L'herbe est à la hauteur du sol du jeu. Voir `readme.md` pour l'auteur.
-- **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements : icône de la compétence (grisée si le mana manque), niveau sur un fond sombre, nom, recharge qui se vide. Les icônes des compétences et des passifs sont des images en pixel art (étape 47, pack CC0 de frosty_rabbid, voir `readme.md`), agrandies ×2 dans les emplacements et sur le badge du passif, ×3 dans le menu des compétences, pour garder des pixels nets. À leur gauche, toujours affiché : la case du sprint (`Shift`, flèche blanche, dorée pendant le sprint, grise et voilée pendant la recharge). **En haut au centre** : chronomètre (mm:ss, puis h:mm:ss après une heure), suivi du **nombre d'ennemis tués**.
+- **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements : icône de la compétence (grisée si le mana manque), niveau sur un fond sombre, nom, recharge qui se vide. Les icônes des compétences et des passifs sont des images en pixel art (étape 47, pack CC0 de frosty_rabbid, voir `readme.md`), agrandies ×2 dans les emplacements et sur le badge du passif, ×3 dans le menu des compétences, pour garder des pixels nets. À leur gauche, toujours affiché : la case du sprint (`Shift`, icône en pixel art, dorée pendant le sprint, grise et voilée pendant la recharge). Les améliorations, le sprint et les objets du coffre utilisent le même pack depuis l'étape 48. **En haut au centre** : chronomètre (mm:ss, puis h:mm:ss après une heure), suivi du **nombre d'ennemis tués**.
 - **Dégâts** : un nombre s'envole de chaque ennemi touché. Les coups rapprochés (0,4 s) sur un même ennemi s'additionnent et le nombre grossit. **Seul le critique a une couleur** (orange, avec « ! ») ; un coup qui tue est un peu plus gros. 48 nombres au maximum, les plus anciens cèdent leur place (`MAX_POPUPS`, `POPUP_*`). Avant l'étape 11, l'orange signalait 3 coups fusionnés et le doré un coup fatal, ce qui ressemblait à des critiques.
 - **Panneau de stats** : toutes les stats et la valeur du passif, en colonne à droite. Affiché pendant les choix (niveau, compétence, remplacement), sinon en maintenant `TAB`.
 - **Ennemi touché** : teinté en rouge pendant 0,12 s (`ENEMY_FLASH_TIME`).
@@ -666,3 +666,6 @@ Rien de cette liste n'est dans le jeu.
 | 43 | Compteur de kills sous le chronomètre et récapitulatif de fin de partie (dégâts, soins par source, etc.). Mage : Time Stop (fige et efface les tirs autour de lui) remplace le Dash ; Arcane Ward, un bouclier par ennemi touché × niveau (plafond 10 % des PV max) ; régénération 0,5 PV/s au lieu de 2. Le bouclier (Arcane Ward ou Rampart) s'affiche dans la barre de PV. Un héros à 0 PV ne régénère plus avant que sa mort soit constatée. Simulation, survie médiane (robot bon / moyen / faible) : mage 776 / 611 / 818 s ; vers 10 min, environ 1 000 kills pour le samouraï, 1 900 pour le mage |
 | 44 | Épéiste : le passif devient Bloodthirst, vol de vie à 0,85 % (1,25 % avant) et Rage, une charge par kill jusqu'à 1 000 : +25 % de dégâts, +15 % de vitesse d'attaque, +10 % de vitesse à 1 000, avec sa jauge à côté du badge. Archère : +0,5 point d'esquive par niveau. Simulation, survie médiane (robot bon / moyen / faible) : épéiste 454 / 765 / 900 s (503 / 734 / 900 avant), archère 598 / 561 / 538 s (584 / 481 / 443 avant). Une Rage à +50 % de dégâts, avec 1,25 % de vol de vie, rendait l'épéiste presque sans fin (666 / 900 / 900 s) |
 | 45 | Régénération de départ affichée sur les cartes de choix du héros (mage 0,5 PV/s, archère 2 PV/s) ; volume réglable en pause avec `←` `→`, par pas de 10 %, et `M` qui coupe le son sans perdre ce réglage. Épéiste : la Rage abaisse le plafond d'esquive, de 80 % à 60 % à 1 000 charges. Simulation, survie médiane de l'épéiste (robot bon / moyen / faible) : 427 / 532 / 769 s (454 / 765 / 900 avant) ; parties à 900 s : 1 / 20 / 42 % (8 / 37 / 57 % avant). Un plafond à 70 % donnait 438 / 640 / 900 s |
+| 46 | Archère : pénétration d'armure, 1 % de l'armure des monstres ignorée par niveau, jusqu'à 15 % (sans traverser la réduction des dégâts finaux). Simulation, survie médiane (robot bon / moyen / faible) : 642 / 652 / 638 s (598 / 561 / 538 avant). Essayés aussi : 1 % par niveau jusqu'à 30 %, 706 / 705 / 695 s et 17 à 20 % de parties à 900 s ; 2 % jusqu'à 50 %, 864 / 843 / 734 s |
+| 47 | Icônes des 14 compétences et des 4 passifs refaites en pixel art, avec le pack CC0 RPG Ability Icons Collection de frosty_rabbid, au lieu de formes dessinées en code. Le niveau d'une compétence s'affiche sur un fond sombre. Aucun chiffre de jeu ne change |
+| 48 | Icônes des 8 améliorations, du sprint et des objets en pixel art (même pack CC0). L'Aimant quitte les coffres, remplacé par l'Élixir (+15 % de PV max, soignés), la Pierre à aiguiser (+20 % de dégâts contre élites et boss, cumulable) et le Sablier (recharges des compétences ×0,85). Simulation, survie médiane (robot bon / moyen / faible) : épéiste 414 / 565 / 578 s, mage 756 / 754 / 380 s, archère 665 / 587 / 552 s, chevalier 471 / 549 / 199 s, dans le bruit des mesures précédentes |
