@@ -16,7 +16,7 @@
   <a href="#credits">Credits</a>
 </p>
 
-![A wizard freezes the crowd with Time Stop](docs/screenshots/fight.png)
+![A wizard and his first three spells face the bats of the night](docs/screenshots/fight.png)
 
 ## About
 
