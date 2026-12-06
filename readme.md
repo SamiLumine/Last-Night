@@ -159,3 +159,7 @@ The music (`assets/music/title.qoa`, `level1.qoa`, `level2.qoa`, `level3.qoa`, `
 The background (`assets/cemetery/`) comes from [GothicVania Cemetery Pack](https://opengameart.org/content/gothicvania-cemetery-pack) by Luis Zuno ([ansimuz](https://www.patreon.com/ansimuz)). The page lists it as CC0, while the license file in the pack says CC-BY 3.0: this credit covers both. `sky.png`, `mountains.png` and `graveyard.png` are the pack's background layers, unchanged; `ground.png` is a strip cut from its tileset. The game icon (`assets/icon.png`, `res/icon.ico`) is the moon of `sky.png`, cut out and tinted red.
 
 The game is built with [raylib](https://www.raylib.com/) by Ramon Santamaria and contributors, under the zlib license.
+
+## License
+
+The source code is under the [MIT license](LICENSE). The art, sound effects and music keep the licenses of their authors, listed above. To report a security problem, see [SECURITY.md](SECURITY.md).
