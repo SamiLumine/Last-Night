@@ -262,7 +262,7 @@ Tous les 10 niveaux (`ABILITY_LEVELS`), après l'amélioration habituelle, 3 com
 
 ### Modèle pour une nouvelle compétence
 
-Une ligne à ajouter au tableau `ABILITIES` de `src/ability.cpp` (forme, animation, couleur, mana, recharge, durée, intervalle, rayon, dégâts, recul, ralentissement, vitesse de la ruée, de la tornade ou du clone, invulnérabilité, effet : aucun, attirer et affaiblir, barrière, étourdir ou arrêt du temps, et effet animé : sa planche dans `src/vfx.cpp`), son icône dans `ICONS` **à la même position** et dans `DrawAbilityIcon`, puis une ligne ci-dessus.
+Une ligne à ajouter au tableau `ABILITIES` de `src/ability.cpp` (forme, animation, couleur, mana, recharge, durée, intervalle, rayon, dégâts, recul, ralentissement, vitesse de la ruée, de la tornade ou du clone, invulnérabilité, effet : aucun, attirer et affaiblir, barrière, étourdir ou arrêt du temps, et effet animé : sa planche dans `src/vfx.cpp`), son icône dans `assets/icons/` et son nom de fichier dans `ICON_PATHS` **à la même position**, puis une ligne ci-dessus.
 
 ## Progression
 
@@ -279,6 +279,7 @@ Coût d'un niveau : `XP_BASE + XP_GROWTH × (niveau − 1)`, soit 2 de plus à c
 | XP requise | 5 | 7 | 9 | 11 | 13 | 15 | 17 | 19 | 21 |
 | Total | 5 | 12 | 21 | 32 | 45 | 60 | 77 | 96 | 117 |
 | 46 | Archère : pénétration d'armure, 1 % de l'armure des monstres ignorée par niveau, jusqu'à 15 % (sans traverser la réduction des dégâts finaux). Simulation, survie médiane (robot bon / moyen / faible) : 642 / 652 / 638 s (598 / 561 / 538 avant). Essayés aussi : 1 % par niveau jusqu'à 30 %, 706 / 705 / 695 s et 17 à 20 % de parties à 900 s ; 2 % jusqu'à 50 %, 864 / 843 / 734 s |
+| 47 | Icônes des 14 compétences et des 4 passifs refaites en pixel art, avec le pack CC0 RPG Ability Icons Collection de frosty_rabbid, au lieu de formes dessinées en code. Le niveau d'une compétence s'affiche sur un fond sombre. Aucun chiffre de jeu ne change |
 
 Le gain d'XP (Wisdom) multiplie l'XP de chaque cristal.
 
@@ -549,7 +550,7 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 ## Monde et affichage
 
 - Sol plat et infini, caméra centrée sur le joueur horizontalement. Décor : un **cimetière de nuit** sous une lune rose, en 4 couches de parallaxe : ciel et lune (5 % de la vitesse du joueur), montagnes (20 %), cimetière (50 %), et une bande d'herbe et de terre qui défile avec le sol (100 %). L'herbe est à la hauteur du sol du jeu. Voir `readme.md` pour l'auteur.
-- **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements : icône de la compétence (grise si le mana manque), niveau, recharge qui se vide. À leur gauche, toujours affiché : la case du sprint (`Shift`, flèche blanche, dorée pendant le sprint, grise et voilée pendant la recharge). **En haut au centre** : chronomètre (mm:ss, puis h:mm:ss après une heure), suivi du **nombre d'ennemis tués**.
+- **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements : icône de la compétence (grisée si le mana manque), niveau sur un fond sombre, nom, recharge qui se vide. Les icônes des compétences et des passifs sont des images en pixel art (étape 47, pack CC0 de frosty_rabbid, voir `readme.md`), agrandies ×2 dans les emplacements et sur le badge du passif, ×3 dans le menu des compétences, pour garder des pixels nets. À leur gauche, toujours affiché : la case du sprint (`Shift`, flèche blanche, dorée pendant le sprint, grise et voilée pendant la recharge). **En haut au centre** : chronomètre (mm:ss, puis h:mm:ss après une heure), suivi du **nombre d'ennemis tués**.
 - **Dégâts** : un nombre s'envole de chaque ennemi touché. Les coups rapprochés (0,4 s) sur un même ennemi s'additionnent et le nombre grossit. **Seul le critique a une couleur** (orange, avec « ! ») ; un coup qui tue est un peu plus gros. 48 nombres au maximum, les plus anciens cèdent leur place (`MAX_POPUPS`, `POPUP_*`). Avant l'étape 11, l'orange signalait 3 coups fusionnés et le doré un coup fatal, ce qui ressemblait à des critiques.
 - **Panneau de stats** : toutes les stats et la valeur du passif, en colonne à droite. Affiché pendant les choix (niveau, compétence, remplacement), sinon en maintenant `TAB`.
 - **Ennemi touché** : teinté en rouge pendant 0,12 s (`ENEMY_FLASH_TIME`).

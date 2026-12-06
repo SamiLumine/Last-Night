@@ -135,6 +135,8 @@ int main()
     Texture2D enemyTextures[ENEMY_TYPE_COUNT];
     for (int i = 0; i < ENEMY_TYPE_COUNT; i++) enemyTextures[i] = LoadTexture(ENEMY_TYPES[i].sprite);
     VfxLoad();
+    AbilityIconsLoad();
+    PassiveIconsLoad();
 
     float best[CHARACTER_COUNT];
     LoadRecords(best);
@@ -419,6 +421,8 @@ int main()
     for (Texture2D texture : enemyTextures) UnloadTexture(texture);
     UnloadTexture(arrowTexture);
     VfxUnload();
+    AbilityIconsUnload();
+    PassiveIconsUnload();
     BackgroundUnload(layers, LAYER_COUNT);
     AudioUnload();
 

@@ -101,6 +101,8 @@ inline float AuraDamage(const Stats& stats) { return stats.maxHealth * KNIGHT_AU
 inline float EffectiveHealth(const Stats& stats) { return stats.maxHealth / (1.0f - stats.armor); }
 
 // Passive badge next to the health bar, with its description when the mouse hovers it
+void PassiveIconsLoad();
+void PassiveIconsUnload();
 void DrawPassive(const Character& character, int stacks); // stacks: Resonance of the wizard or Rage of the swordsman, shown beside it
 
 // Every stat, in a narrow column on the right of the screen

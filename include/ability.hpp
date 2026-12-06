@@ -41,6 +41,8 @@ bool AbilityHoldsAttack(const Abilities& abilities);
 void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, Player& player, float dt);
 void AbilitiesDraw(const Abilities& abilities, const Player& player);
 void AbilitiesDrawHud(const Abilities& abilities, const Stats& stats);
+void AbilityIconsLoad();
+void AbilityIconsUnload();
 
 // Fills run.choices with distinct abilities that this hero can learn
 void RollAbilities(Run& run, Hero hero);

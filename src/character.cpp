@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <iterator>
 
 // Row and frame count of each animation, in the order of PlayerAnimState:
 // idle, walk, run, jump start, jump air, fall, wall slide, wall jump, grab, climb,
@@ -80,30 +81,25 @@ const char* PassiveDescription(const Character& character)
     return "";
 }
 
-static void DrawPassiveIcon(Passive passive, Vector2 center, float size)
+// In the order of Passive. RPG Ability Icons Collection by frosty_rabbid, CC0, 24x24 pixels
+static const char* PASSIVE_ICON_PATHS[] = { "bloodthirst", "explosive-arrows", "arcane-mastery", "bastion" };
+static_assert(std::size(PASSIVE_ICON_PATHS) == (size_t)Passive::BASTION + 1, "one icon per passive");
+static Texture2D passiveIcons[std::size(PASSIVE_ICON_PATHS)] = {};
+
+void PassiveIconsLoad()
 {
-    switch (passive) {
-        case Passive::BLOODTHIRST: // blood drop
-            DrawCircleV({ center.x, center.y + size * 0.1f }, size * 0.23f, RED);
-            DrawTriangle({ center.x, center.y - size * 0.34f }, { center.x - size * 0.22f, center.y + size * 0.04f }, { center.x + size * 0.22f, center.y + size * 0.04f }, RED);
-            break;
-        case Passive::ARCANE_MASTERY: // star burst
-            DrawPoly(center, 4, size * 0.42f, 0.0f, VIOLET);
-            DrawPoly(center, 4, size * 0.42f, 45.0f, VIOLET);
-            DrawCircleV(center, size * 0.16f, WHITE);
-            break;
-        case Passive::EXPLOSIVE_ARROWS: // arrow into a blast
-            DrawCircleV({ center.x + size * 0.18f, center.y - size * 0.18f }, size * 0.22f, ORANGE);
-            DrawCircleV({ center.x + size * 0.18f, center.y - size * 0.18f }, size * 0.11f, YELLOW);
-            DrawLineEx({ center.x - size * 0.36f, center.y + size * 0.36f }, { center.x + size * 0.1f, center.y - size * 0.1f }, size * 0.07f, BEIGE);
-            DrawTriangle({ center.x + size * 0.16f, center.y - size * 0.16f }, { center.x - size * 0.06f, center.y - size * 0.1f }, { center.x + size * 0.1f, center.y + size * 0.06f }, LIGHTGRAY);
-            break;
-        case Passive::BASTION: // a shield inside its aura
-            DrawRing(center, size * 0.36f, size * 0.44f, 0.0f, 360.0f, 32, ORANGE);
-            DrawRectangleV({ center.x - size * 0.17f, center.y - size * 0.2f }, { size * 0.34f, size * 0.2f }, LIGHTGRAY);
-            DrawTriangle({ center.x - size * 0.17f, center.y - size * 0.01f }, { center.x, center.y + size * 0.26f }, { center.x + size * 0.17f, center.y - size * 0.01f }, LIGHTGRAY);
-            break;
-    }
+    for (size_t i = 0; i < std::size(PASSIVE_ICON_PATHS); i++) passiveIcons[i] = LoadTexture(TextFormat("assets/icons/%s.png", PASSIVE_ICON_PATHS[i]));
+}
+
+void PassiveIconsUnload()
+{
+    for (Texture2D& icon : passiveIcons) UnloadTexture(icon);
+}
+
+// Twice the icon's size, its top left corner at corner: whole pixels keep the pixel art sharp
+static void DrawPassiveIcon(Passive passive, Vector2 corner)
+{
+    DrawTextureEx(passiveIcons[(int)passive], corner, 0.0f, 2.0f, WHITE);
 }
 
 static const Color RAGE_COLOR = { 230, 60, 60, 255 };
@@ -114,9 +110,8 @@ void DrawPassive(const Character& character, int stacks)
 {
     const Rectangle badge = { 330.0f, 20.0f, 48.0f, 48.0f };
 
-    DrawRectangleRec(badge, Fade(BLACK, 0.6f));
+    DrawPassiveIcon(character.passive, { badge.x, badge.y }); // 48 pixels, as the badge
     DrawRectangleLinesEx(badge, 2.0f, GOLD);
-    DrawPassiveIcon(character.passive, { badge.x + 24.0f, badge.y + 24.0f }, 44.0f);
     if (character.passive == Passive::ARCANE_MASTERY && stacks > 0) { // the Resonance earned so far
         DrawText(TextFormat("+%g%%", ARCANE_RESONANCE_DAMAGE * 100.0f * stacks), (int)(badge.x + badge.width + 8.0f), (int)(badge.y + 14.0f), 20, VIOLET);
     }
@@ -206,7 +201,7 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float 
         Rectangle dest = { card.x + (width - sheet.frameWidth * scale) / 2.0f, card.y + 210.0f - (sheet.hitbox.y + sheet.hitbox.height) * scale, sheet.frameWidth * scale, sheet.frameHeight * scale };
         DrawTexturePro(textures[i], src, dest, { 0.0f, 0.0f }, 0.0f, WHITE);
 
-        DrawPassiveIcon(character.passive, { card.x + 36.0f, card.y + 250.0f }, 40.0f);
+        DrawPassiveIcon(character.passive, { card.x + 12.0f, card.y + 226.0f });
         DrawText(character.passiveName, (int)card.x + 66, (int)card.y + 240, 22, GOLD);
 
         DrawRectangle((int)card.x + 12, (int)card.y + 276, (int)width - 24, 1, Fade(WHITE, 0.4f));

@@ -73,6 +73,8 @@ The wizard (`assets/sprite-sheets/wizard.png`) is [Wizard Pack](https://luizmelo
 
 The ability effects (`assets/vfx/`: `tornado.png`, `quickdraw-slash.png`, `sword-combo.png`, `stun-stars.png`, `speed-lines.png`, `arcane-beam.png`, `meteor-strike.png`, `frost-nova.png`, `arrow-flight.png`, `roar-wave.png`, `shield-bubble.png`, `ground-slam.png`, `spear-thrust.png`, `arcane-bolt.png`, `small-explosion.png`, `time-stop.png`, `mana-shield.png`) come from [PVFX Foundry](https://nerijs.itch.io/pvfx-foundry) by Pixel VFX Studio (nerijs), licensed CC0. They are the pack's `lit/grid` sprite sheets, unchanged. The author marks the pack as AI assisted.
 
+The ability and passive icons (`assets/icons/`) come from [RPG Ability Icons Collection](https://frosty-rabbid.itch.io/rpg-ability-icons) by frosty_rabbid (Wildan R), licensed CC0. Eighteen of the pack's 24x24 single icons are used, unchanged, renamed after the ability or passive they show.
+
 The knight (`assets/sprite-sheets/knight.png`) is [Hero Knight](https://luizmelo.itch.io/hero-knight) by LuizMelo, licensed CC0. Its eight animation strips were assembled into one sheet: idle, run, jump, fall, attack 1, attack 2, hit and death.
 
 The archer and her arrow (`assets/sprite-sheets/archer.png`, `arrow.png`) are [Huntress 2](https://luizmelo.itch.io/huntress-2) by LuizMelo, licensed CC0. Its seven animation strips were assembled into one sheet: idle, run, jump, fall, attack, hit and death.

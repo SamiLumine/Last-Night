@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 45 est fusionné dans `main` (pull request #27, 6 décembre 2026). L'étape 46 (pénétration d'armure de l'archère) est validée en jeu et poussée sur la branche `archer-pierce` (6 décembre 2026). Prochaines étapes :
-1. Pull request de `archer-pierce` vers `main`.
+Tout le travail jusqu'à l'étape 46 est fusionné dans `main` (pull request #28, 6 décembre 2026). L'étape 47 (icônes des compétences et des passifs en pixel art) est validée en jeu et poussée sur la branche `icon-art` (6 décembre 2026). Prochaines étapes :
+1. Pull request de `icon-art` vers `main`.
 2. Soin du Knight : à rejuger en jouant. Pas de nerf pour l'instant (aura environ 1,05 PV/s, Taunt 1,0, régén 0,8, niveaux 0,4 ; runs bimodales).
 3. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026) : l'équilibrage, y compris les points « À rejouer » et « À juger en jouant », est reporté à la fin.
 4. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
@@ -72,6 +72,7 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [x] 4 compétences : Dash, Whirlwind, Flurry, Shockwave (une ligne de tableau chacune dans `src/ability.cpp`)
 - [x] Ressenti et puissance validés en jouant (en simulation, elles ajoutent 6 à 13 % de survie)
 - [x] Icônes de compétences dessinées en code, comme celles des améliorations
+- [x] Icônes des compétences et des passifs remplacées par des images en pixel art (étape 47) : [RPG Ability Icons Collection](https://frosty-rabbid.itch.io/rpg-ability-icons) de frosty_rabbid (CC0, 100 icônes 24×24, 18 utilisées). Restent dessinées en code : la case du sprint et les icônes des améliorations. **À juger en jouant** : le choix de chaque icône
 - [x] Une réserve de compétences par héros (champ `heroes`), trois formes de zone (autour, rayon, ciblée) et le ralentissement
 - [x] Sorts du mage essayés en jouant et validés le 3 décembre 2026 (le simulateur ne les départage pas : son robot ne lance ses sorts qu'au hasard)
 - [x] Sorts du samouraï (étape 39, à la demande) : Wind Slash (tornade, nouvelle forme projectile), Phantom Dance (clone, nouvelle forme), Iaido (dégainé avec ruée). Ils remplacent Dash, Whirlwind, Flurry et Shockwave. Effets animés de [PVFX Foundry](https://nerijs.itch.io/pvfx-foundry) (CC0, 353 effets, étiqueté « AI Assisted » par son auteur). Simulation : 496 / 654 / 900 s (avant 399 / 671 / 900). **À juger en jouant**
