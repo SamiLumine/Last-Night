@@ -295,7 +295,7 @@ float DrawRunRecap(const RunTally& tally, float survived, float y, float time)
     add(1, "Damage taken", tally.taken, RED);
     if (tally.absorbed >= 1.0f) add(1, "Absorbed", tally.absorbed, VIOLET);
     if (tally.avoided > 0) add(1, "Hits avoided", (float)tally.avoided, LIGHTGRAY);
-    static const char* SOURCES[] = { "Healed: regeneration", "Healed: life steal", "Healed: aura", "Healed: Taunt", "Healed: level ups" };
+    static const char* SOURCES[] = { "Healed: regeneration", "Healed: life steal", "Healed: aura", "Healed: Taunt", "Healed: level ups", "Healed: mana spent" };
     static_assert(std::size(SOURCES) == (size_t)HealSource::COUNT, "one label per heal source");
     for (int i = 0; i < (int)HealSource::COUNT; i++)
         if (tally.healed[i] >= 1.0f) add(1, SOURCES[i], tally.healed[i], GREEN);

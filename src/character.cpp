@@ -47,22 +47,22 @@ const Character CHARACTERS[CHARACTER_COUNT] = {
       { SWORDSMAN_MAX_HEALTH, SWORDSMAN_MAX_HEALTH, SWORDSMAN_SPEED, SWORDSMAN_DODGE, SWORDSMAN_DAMAGE, SWORDSMAN_ATTACK_INTERVAL, PICKUP_RADIUS, SWORDSMAN_REGEN, 1.0f,
         PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, SWORDSMAN_CRIT_CHANCE, CRIT_DAMAGE, SWORDSMAN_ARMOR, SWORDSMAN_INVULN_TIME,
         SWORDSMAN_DODGE_MAX, SWORDSMAN_CRIT_CHANCE_MAX, SWORDSMAN_CRIT_DAMAGE_MAX },
-      { SWORDSMAN_GROWTH_HEALTH, SWORDSMAN_GROWTH_ARMOR, SWORDSMAN_GROWTH_DAMAGE, SWORDSMAN_GROWTH_CRIT, SWORDSMAN_GROWTH_DODGE }, false },
+      { SWORDSMAN_GROWTH_HEALTH, SWORDSMAN_GROWTH_ARMOR, SWORDSMAN_GROWTH_DAMAGE, SWORDSMAN_GROWTH_CRIT, SWORDSMAN_GROWTH_DODGE }, false, MELEE_REACH },
     { Hero::WIZARD, "Wizard", "Caster", AttackClass::RANGED, Passive::ARCANE_MASTERY, "Arcane Mastery", &WIZARD_SHEET,
       { WIZARD_MAX_HEALTH, WIZARD_MAX_HEALTH, WIZARD_SPEED, WIZARD_DODGE, WIZARD_DAMAGE, WIZARD_ATTACK_INTERVAL, PICKUP_RADIUS, WIZARD_REGEN, 1.0f,
         PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, WIZARD_CRIT_CHANCE, CRIT_DAMAGE, WIZARD_ARMOR, WIZARD_INVULN_TIME,
         WIZARD_DODGE_MAX, WIZARD_CRIT_CHANCE_MAX, WIZARD_CRIT_DAMAGE_MAX },
-      { WIZARD_GROWTH_HEALTH, WIZARD_GROWTH_ARMOR, WIZARD_GROWTH_DAMAGE, WIZARD_GROWTH_CRIT, WIZARD_GROWTH_DODGE }, true },
+      { WIZARD_GROWTH_HEALTH, WIZARD_GROWTH_ARMOR, WIZARD_GROWTH_DAMAGE, WIZARD_GROWTH_CRIT, WIZARD_GROWTH_DODGE }, true, 0.0f },
     { Hero::ARCHER, "Archer", "Ranged", AttackClass::RANGED, Passive::EXPLOSIVE_ARROWS, "Explosive Arrows", &ARCHER_SHEET,
       { ARCHER_MAX_HEALTH, ARCHER_MAX_HEALTH, ARCHER_SPEED, ARCHER_DODGE, ARCHER_DAMAGE, ARCHER_ATTACK_INTERVAL, PICKUP_RADIUS, ARCHER_REGEN, 1.0f,
         PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, ARCHER_CRIT_CHANCE, ARCHER_CRIT_DAMAGE, ARCHER_ARMOR, ARCHER_INVULN_TIME,
         ARCHER_DODGE_MAX, ARCHER_CRIT_CHANCE_MAX, ARCHER_CRIT_DAMAGE_MAX },
-      { ARCHER_GROWTH_HEALTH, ARCHER_GROWTH_ARMOR, ARCHER_GROWTH_DAMAGE, ARCHER_GROWTH_CRIT, ARCHER_GROWTH_DODGE }, true },
+      { ARCHER_GROWTH_HEALTH, ARCHER_GROWTH_ARMOR, ARCHER_GROWTH_DAMAGE, ARCHER_GROWTH_CRIT, ARCHER_GROWTH_DODGE }, true, 0.0f },
     { Hero::KNIGHT, "Knight", "Tank", AttackClass::MELEE, Passive::BASTION, "Bastion", &KNIGHT_SHEET,
       { KNIGHT_MAX_HEALTH, KNIGHT_MAX_HEALTH, KNIGHT_SPEED, KNIGHT_DODGE, KNIGHT_DAMAGE, KNIGHT_ATTACK_INTERVAL, PICKUP_RADIUS, KNIGHT_REGEN, 1.0f,
         PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, KNIGHT_CRIT_CHANCE, CRIT_DAMAGE, KNIGHT_ARMOR, KNIGHT_INVULN_TIME,
         KNIGHT_DODGE_MAX, KNIGHT_CRIT_CHANCE_MAX, KNIGHT_CRIT_DAMAGE_MAX },
-      { KNIGHT_GROWTH_HEALTH, KNIGHT_GROWTH_ARMOR, KNIGHT_GROWTH_DAMAGE, KNIGHT_GROWTH_CRIT, KNIGHT_GROWTH_DODGE }, true },
+      { KNIGHT_GROWTH_HEALTH, KNIGHT_GROWTH_ARMOR, KNIGHT_GROWTH_DAMAGE, KNIGHT_GROWTH_CRIT, KNIGHT_GROWTH_DODGE }, true, KNIGHT_MELEE_REACH },
 };
 
 const char* PassiveDescription(const Character& character)
@@ -77,8 +77,8 @@ const char* PassiveDescription(const Character& character)
             return TextFormat("Critical arrows explode for %.0f%% damage nearby and cut spell cooldowns by %.1f s. Hits ignore %.1f%% of armor per level, up to %.0f%%.",
                               EXPLOSIVE_ARROW_DAMAGE * 100.0f, ARCHER_CRIT_COOLDOWN, ARCHER_PIERCE_PER_LEVEL * 100.0f, ARCHER_PIERCE_MAX * 100.0f);
         case Passive::ARCANE_MASTERY:
-            return TextFormat("Spells x%.0f, bolts give %.1f mana. Each foe a spell hits: shield %g x level. Per %.0f mana: +%g%% damage, that spell crits.",
-                              ARCANE_MASTERY_SPELLS, ARCANE_MASTERY_MANA, ARCANE_WARD_PER_HIT, ARCANE_RESONANCE_MANA, ARCANE_RESONANCE_DAMAGE * 100.0f);
+            return TextFormat("Spells x%.0f, bolts give %.1f mana. Each mana spent heals %.1f%% max health. Each foe a spell hits: shield %g x level. Per %.0f mana: +%g%% damage, that spell crits.",
+                              ARCANE_MASTERY_SPELLS, ARCANE_MASTERY_MANA, WIZARD_MANA_HEAL * 100.0f, ARCANE_WARD_PER_HIT, ARCANE_RESONANCE_MANA, ARCANE_RESONANCE_DAMAGE * 100.0f);
         case Passive::BASTION:
             return TextFormat("+%.0f%% armor per level. A burning aura that heals per enemy in it, grows with max health.", KNIGHT_GROWTH_ARMOR * 100.0f);
     }
@@ -104,10 +104,10 @@ void PassiveDetails(const Character& character, char* out, size_t size)
                      ARCHER_PIERCE_MAX / ARCHER_PIERCE_PER_LEVEL, ARCHER_CRIT_DAMAGE * 100.0f, ARCHER_GROWTH_DODGE * 100.0f);
             return;
         case Passive::ARCANE_MASTERY:
-            snprintf(out, size, "His spells deal x%.0f damage, and each bolt that hits gives back %.1f mana. "
+            snprintf(out, size, "His spells deal x%.0f damage, and each bolt that hits gives back %.1f mana. Each point of mana spent on a spell heals him %.1f%% of his max health. "
                                 "Arcane Ward: each foe touched by the first hit of a spell adds a shield of %g x his level, up to %.0f%% of his max health; it fades %.0f s after the last. "
                                 "Resonance: every %.0f mana spent on spells adds +%.1f%% to all his damage for the run, and the spell that earns it crits on every hit. He starts with Arcane Ray.",
-                     ARCANE_MASTERY_SPELLS, ARCANE_MASTERY_MANA, ARCANE_WARD_PER_HIT, ARCANE_WARD_MAX * 100.0f, ARCANE_WARD_TIME,
+                     ARCANE_MASTERY_SPELLS, ARCANE_MASTERY_MANA, WIZARD_MANA_HEAL * 100.0f, ARCANE_WARD_PER_HIT, ARCANE_WARD_MAX * 100.0f, ARCANE_WARD_TIME,
                      ARCANE_RESONANCE_MANA, ARCANE_RESONANCE_DAMAGE * 100.0f);
             return;
         case Passive::BASTION:

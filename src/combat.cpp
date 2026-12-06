@@ -148,11 +148,12 @@ static void ExplodeArrow(Combat& combat, EnemyPool& enemies, Player& player, con
 // Hits every enemy on the side of the nearest one. Returns false when nobody is in reach.
 static bool SwingAtNearest(Combat& combat, EnemyPool& enemies, Player& player, Vector2 center)
 {
+    const float reach = player.getCharacter().meleeReach;
     const float height = MELEE_TOP + MELEE_BOTTOM;
-    const float width = MELEE_REACH + MELEE_BACK;
+    const float width = reach + MELEE_BACK;
     const Rectangle areas[2] = {
-        { center.x - MELEE_BACK,  center.y - MELEE_TOP, width, height }, // right
-        { center.x - MELEE_REACH, center.y - MELEE_TOP, width, height }, // left
+        { center.x - MELEE_BACK, center.y - MELEE_TOP, width, height }, // right
+        { center.x - reach,      center.y - MELEE_TOP, width, height }, // left
     };
 
     int side = -1;

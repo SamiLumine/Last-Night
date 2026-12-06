@@ -83,6 +83,7 @@ struct Character {
     Stats              base;
     Growth             growth;
     bool               canRegen; // false: no health regeneration at all, Vitality included
+    float              meleeReach; // pixels in front of his center that his automatic swing reaches, melee only
 };
 
 constexpr int CHARACTER_COUNT = 4;
