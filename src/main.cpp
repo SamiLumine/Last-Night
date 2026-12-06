@@ -259,6 +259,9 @@ int main()
     ChangeDirectory(GetApplicationDirectory());
 
     InitWindow(1280, 720, GAME_TITLE);
+    Image icon = LoadImage("assets/icon.png"); // the red moon, also in the title bar and taskbar
+    SetWindowIcon(icon);
+    UnloadImage(icon);
     SetTargetFPS(60);
     InitAudioDevice();
     AudioLoad();

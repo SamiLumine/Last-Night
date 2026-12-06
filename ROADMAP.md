@@ -1,11 +1,11 @@
 # Feuille de route
 
-État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
+État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `game.md`, le guide du joueur.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 59 (rééquilibrage des classes) est fusionné dans `main` (pull request #40, 6 décembre 2026). L'auteur juge le jeu complet pour une première version (6 décembre 2026). L'étape 60 (**écran Credits** depuis l'écran titre, signature « Made by SamiLumine & Claude », passifs qui tiennent sur les cartes de héros) est validée en jeu et poussée sur la branche `polish` (6 décembre 2026). Prochaines étapes, dans l'ordre :
-1. Pull request de `polish` vers `main`, puis sa fusion par l'auteur.
-2. Revoir les seuils des succès avec le nouvel équilibrage (`GAMEPLAY.md`, section Succès).
+Tout le travail jusqu'à l'étape 60 (écran Credits, signature de l'écran titre) est fusionné dans `main` (pull request #41, 6 décembre 2026). L'auteur juge le jeu complet pour une première version (6 décembre 2026). Validées en jeu et poussées sur la branche `game-identity` (6 décembre 2026) : l'étape 61 (exécutable **`LastNight.exe`**, **logo lune rouge** en icône de l'exécutable et de la fenêtre), validée par l'auteur, et l'étape 62 (**refonte des documents** : readme de présentation avec captures, `GAMEPLAY.md` devenu `game.md`, guide du joueur en anglais, `TECHNIQUE.md` réécrit en journal de construction chronologique ; **release v1.0** préparée). Prochaines étapes, dans l'ordre :
+1. Pull request de `game-identity` vers `main`, puis sa fusion par l'auteur, puis publication de la release GitHub v1.0 (`LastNight-v1.0-windows-x64.zip`, à reconstruire depuis `main` : exe, `raylib.dll`, `glfw3.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`, `assets/`, sans `records.txt` ni `achievements.txt`).
+2. Revoir les seuils des succès avec le nouvel équilibrage (`game.md`, section Achievements ; taux mesurés dans l'annexe de `TECHNIQUE.md`).
 3. ~~Succès~~ : fait à l'étape 58.
 4. ~~Rééquilibrage des classes~~ : fait à l'étape 59 (épéiste, mage, archère, chevalier), avec les points 6, 7 et 8. Reste à juger en jouant, surtout les parties sans fin des héros de mêlée quand ils restent dans la foule.
 5. Codex, pistes non faites : montrer en partie le niveau des sorts appris, ajouter les stats de départ et la croissance (déjà sur les cartes de sélection).
@@ -15,7 +15,7 @@ Tout le travail jusqu'à l'étape 59 (rééquilibrage des classes) est fusionné
 9. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026), levée le 6 décembre 2026 : l'équilibrage vient juste après les succès, y compris les points « À rejouer » et « À juger en jouant ».
 10. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
 
-Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `GAMEPLAY.md` et cette feuille se mettent à jour avec le code.
+Façon de travailler : une branche par fonctionnalité, une étape à la fois, essayée en jouant avant la suivante. `game.md` et cette feuille se mettent à jour avec le code.
 
 ## Fait
 - [x] Run, chronomètre, PV, chauves-souris, XP, niveaux
@@ -117,7 +117,7 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [x] Mobs au sol séparés (étape 22) : ils se poussent le long du sol, 80 % de la somme des rayons au minimum. Les volants se superposent toujours, comme voulu. Simulation : mage 4:51 / 4:25 / 4:02 (4:35 / 4:20 / 4:01 sans), épéiste 5:44 / 10:21 / 15:00+ (5:42 / 11:36 / 15:00+ sans), à 15 min de limite
 - [x] Sons (étape 27, à la demande) : treize effets du pack CC0 [512 Sound Effects (8-bit style)](https://opengameart.org/content/512-sound-effects-8-bit-style) de Juhani Junkala, choisis sur leur nom et leur durée (courts pour les sons fréquents), sans les avoir écoutés. **À écouter en jouant** : choix et volumes, surtout la flèche (un « single shot » d'arme à feu rétro) et le sort (un son de portail de 0,9 s). Le reste du pack (512 sons) peut fournir des remplaçants. Sons validés en jouant
 - [x] Musique (étape 27, à la demande) : « Level 1 » de [5 Chiptunes (Action)](https://opengameart.org/content/5-chiptunes-action), même auteur, CC0, réencodée en QOA (2,6 Mo au lieu de 13). Les quatre autres morceaux du pack (dont un écran titre de 11 s et une fin) pourront servir à des menus
-- [x] Écran titre (étape 31) : le jeu s'appelle **Last Night** (choix de l'auteur, 4 décembre 2026). Nom sur le décor qui défile, `Entrée` pour commencer, `Échap` pour quitter ; « Title Screen » boucle sur le titre et le choix du héros, « Ending » joue une fois après la mort. L'exécutable garde le nom `MyGame.exe`. Restent dans le pack : « Level 2 » et « Level 3 »
+- [x] Écran titre (étape 31) : le jeu s'appelle **Last Night** (choix de l'auteur, 4 décembre 2026). Nom sur le décor qui défile, `Entrée` pour commencer, `Échap` pour quitter ; « Title Screen » boucle sur le titre et le choix du héros, « Ending » joue une fois après la mort. L'exécutable s'appelle `LastNight.exe` depuis l'étape 61 (`MyGame.exe` avant). Restent dans le pack : « Level 2 » et « Level 3 »
 - [x] Musiques de niveau (étape 32) : « Level 2 » à l'arrivée du premier boss (5:00), « Level 3 » au deuxième (10:00) et jusqu'à la fin. Fondu enchaîné de 2 s, ajouté à la demande après un premier essai sans fondu. Tout le pack est maintenant utilisé (9,8 Mo de musique)
 - [x] Décor de cimetière de nuit (étape 28, à la demande : la plaine de jour ne collait ni aux chauves-souris et squelettes ni à la musique). [GothicVania Cemetery](https://opengameart.org/content/gothicvania-cemetery-pack) d'ansimuz : ciel, montagnes et cimetière du pack, plus une bande d'herbe découpée dans sa planche de tuiles, calée sur le sol du jeu. **À juger en jouant** : lisibilité des ennemis bruns (chauve-souris, gobelin) sur le fond sombre
 - [x] Pause et coupure du son (étape 29) : `Échap` met en pause (reprendre, `R` recommencer, `C` changer de héros, `Q` quitter) au lieu de fermer la fenêtre, et quitte depuis le choix du héros ; `M` coupe ou remet tout le son. Touches aux positions AZERTY, comme `A Z E`

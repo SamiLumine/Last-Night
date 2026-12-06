@@ -1,0 +1,2 @@
+// The executable icon shown by Windows: the red moon of the cemetery sky
+IDI_ICON1 ICON "icon.ico"

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(MyGame CXX)
+project(LastNight CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -10,6 +10,12 @@ file(GLOB_RECURSE SOURCES "src/*.cpp")
 add_executable(${PROJECT_NAME} ${SOURCES})
 
 target_include_directories(${PROJECT_NAME} PRIVATE include)
+
+# The red moon as the executable icon
+if(WIN32)
+    enable_language(RC)
+    target_sources(${PROJECT_NAME} PRIVATE res/icon.rc)
+endif()
 
 # vcpkg / Linux / Windows (install propre)
 find_package(raylib CONFIG REQUIRED)
