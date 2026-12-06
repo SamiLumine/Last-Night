@@ -64,8 +64,9 @@ const char* PassiveDescription(const Character& character)
 {
     switch (character.passive) {
         case Passive::BLOODTHIRST:
-            return TextFormat("Hits heal %.2f%% of their damage. Each kill: +1 Rage, up to %d. Full Rage: +%.0f%% damage, +%.0f%% attack speed, +%.0f%% speed.%s",
+            return TextFormat("Hits heal %.2f%% of damage. Each kill +1 Rage; at %d: +%.0f%% damage, +%.0f%% attack speed, +%.0f%% speed, dodge cap %.0f%%.%s",
                               LIFE_STEAL * 100.0f, RAGE_MAX, RAGE_DAMAGE * RAGE_MAX * 100.0f, RAGE_ATTACK_SPEED * RAGE_MAX * 100.0f, RAGE_SPEED * RAGE_MAX * 100.0f,
+                              (DODGE_MAX - RAGE_DODGE_CAP * RAGE_MAX) * 100.0f,
                               character.canRegen ? "" : " No regen.");
         case Passive::EXPLOSIVE_ARROWS:
             return TextFormat("Critical arrows explode: %.0f%% damage to enemies nearby.", EXPLOSIVE_ARROW_DAMAGE * 100.0f);
@@ -215,7 +216,8 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float 
         const Stats& base = character.base;
         DrawText(TextFormat("Health %.0f   Damage %.0f", base.maxHealth, base.attackDamage), (int)card.x + 16, (int)card.y + 372, 16, LIGHTGRAY);
         DrawText(TextFormat("Speed %.0f   Armor %.0f%%", base.speed, base.armor * 100.0f), (int)card.x + 16, (int)card.y + 390, 16, LIGHTGRAY);
-        DrawText(TextFormat("Dodge %.0f%%   Crit %.0f%%", base.dodge * 100.0f, base.critChance * 100.0f), (int)card.x + 16, (int)card.y + 408, 16, LIGHTGRAY);
+        const char* regen = character.canRegen && base.regen > 0.0f ? TextFormat("   Regen %g/s", base.regen) : "";
+        DrawText(TextFormat("Dodge %.0f%%   Crit %.0f%%%s", base.dodge * 100.0f, base.critChance * 100.0f, regen), (int)card.x + 16, (int)card.y + 408, 16, LIGHTGRAY);
 
         // Growth per level: only the stats that grow
         const Growth& growth = character.growth;
@@ -263,7 +265,8 @@ void DrawStatsPanel(const Character& character, const Stats& stats, int stacks)
     line("Crit chance", TextFormat("%.0f%%", stats.critChance * 100.0f));
     line("Crit damage", TextFormat("%.0f%%", stats.critDamage * 100.0f));
     line("Move speed", TextFormat("%.0f", stats.speed * (1.0f + RAGE_SPEED * rage)));
-    line("Dodge", TextFormat("%.0f%%", stats.dodge * 100.0f));
+    const float dodgeCap = DODGE_MAX - RAGE_DODGE_CAP * rage;
+    line("Dodge", stats.dodge > dodgeCap ? TextFormat("%.0f%% (max)", dodgeCap * 100.0f) : TextFormat("%.0f%%", stats.dodge * 100.0f));
     line("Armor", TextFormat("%.0f%%", stats.armor * 100.0f));
     line("Invulnerability", TextFormat("%.2f s", stats.invulnTime));
     line("Max health", TextFormat("%.0f", stats.maxHealth));

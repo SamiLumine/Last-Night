@@ -43,6 +43,7 @@ constexpr int   RAGE_MAX          = 1000;    // stacks: about 10 minutes of kill
 constexpr float RAGE_DAMAGE       = 0.00025f; // damage per stack, spells included: +25% at the cap. More fed the life steal: endless runs
 constexpr float RAGE_ATTACK_SPEED = 0.00015f; // attack speed per stack: +15% at the cap
 constexpr float RAGE_SPEED        = 0.0001f;  // move speed per stack: +10% at the cap
+constexpr float RAGE_DODGE_CAP    = 0.0002f;  // the counterpart: the dodge cap falls per stack, from DODGE_MAX to 60% at the cap
 // Archer: quick and deadly with its arrows, but fragile
 constexpr float ARCHER_MAX_HEALTH        = 70.0f;
 constexpr float ARCHER_SPEED             = 330.0f;
@@ -335,6 +336,7 @@ constexpr float UPGRADE_ATTACK_FACTOR = 0.91f; // attack interval multiplier
 constexpr float UPGRADE_SPEED         = 15.0f;
 constexpr float UPGRADE_DODGE         = 0.2f; // chance to ignore a hit
 constexpr float DODGE_MAX             = 0.8f;
+static_assert(DODGE_MAX - RAGE_DODGE_CAP * RAGE_MAX >= 0.0f, "the Rage cannot push the dodge cap below zero");
 constexpr float UPGRADE_ARMOR         = 0.1f; // share of the damage blocked
 constexpr float ARMOR_MAX             = 0.5f;
 constexpr float UPGRADE_MAX_HEALTH    = 25.0f;

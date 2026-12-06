@@ -58,7 +58,7 @@ void Player::TakeDamage(float amount) {
     }
 
     Stats s = getStats();
-    if (GetRandomValue(0, 999) < (int)(s.dodge * 1000.0f)) { tally.avoided++; return; }
+    if (GetRandomValue(0, 999) < (int)(std::min(s.dodge, DodgeCap()) * 1000.0f)) { tally.avoided++; return; }
 
     float damage = amount * (1.0f - s.armor);
     float absorbed = std::min(barrier, damage);

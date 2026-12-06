@@ -96,6 +96,7 @@ public:
     // The passive's stacks shown beside its badge: Rage or Resonance
     inline int getPassiveStacks() const { return character.passive == Passive::BLOODTHIRST ? rage : getResonance(); }
     float AttackInterval() const; // seconds between two attacks, with the Rage
+    inline float DodgeCap() const { return DODGE_MAX - RAGE_DODGE_CAP * rage; } // lowered by the Rage
     inline int getResonance() const { return (int)(tally.manaSpent / ARCANE_RESONANCE_MANA); } // stacks earned so far
     void RestoreMana(float amount);
     inline bool isFacingLeft() const { return facingLeft; }
