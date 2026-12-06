@@ -3,8 +3,8 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 41 est fusionné dans `main` (pull request #24, 6 décembre 2026). Les étapes 42 (interface animée) et 43 (récap de fin de partie, Time Stop et Arcane Ward du mage) sont validées en jeu et poussées sur la branche `ui-polish` (6 décembre 2026). Prochaines étapes :
-1. Pull request de `ui-polish` vers `main`.
+Tout le travail jusqu'à l'étape 43 est fusionné dans `main` (pull request #25, 6 décembre 2026). L'étape 44 (Bloodthirst et Rage de l'épéiste avec sa jauge, esquive de l'archère par niveau) est validée en jeu et poussée sur la branche `bloodthirst` (6 décembre 2026). Prochaines étapes :
+1. Pull request de `bloodthirst` vers `main`.
 2. Soin du Knight : à rejuger en jouant. Pas de nerf pour l'instant (aura environ 1,05 PV/s, Taunt 1,0, régén 0,8, niveaux 0,4 ; runs bimodales). Bonus de l'épéiste par kill : à proposer (environ 1 000 kills à 10 min).
 3. **Priorité aux fonctionnalités et aux refontes** (décision du 5 décembre 2026) : l'équilibrage, y compris les points « À rejouer » et « À juger en jouant », est reporté à la fin.
 4. Rejouer les trois héros sur la durée, jusqu'à 20 à 30 min, pour juger la réduction des dégâts finaux et le boss (section B).
@@ -79,6 +79,7 @@ Façon de travailler : une branche par fonctionnalité, une étape à la fois, e
 - [x] Mage trop faible face à l'archère, sorts de zone lancés sur une chauve-souris isolée, chevalier qui ne tient plus (retour de jeu, étape 41). Mage : **Résonance**, +0,5 % de dégâts par 100 mana dépensés, sort critique à chaque palier ; sorts ×2 au lieu de ×3. Visée : rayons et zones là où ils touchent le plus d'ennemis, une flèche tenue choisit le côté. Chevalier : aura qui soigne par ennemi, Taunt selon la robustesse et soin par ennemi attiré, Rampart renvoie les spores. Simulation, survie médiane (robot bon / moyen / faible) : mage 563 / 416 / 357 s → 663 / 622 / 573 s, chevalier 301 / 211 / 168 s → 467 / 509 / 191 s (aura 0,08 %/s par ennemi, soin de la Taunt plafonné à 10 ennemis ; c'est ce soin qui fait durer 15 à 36 % des parties jusqu'à 900 s, comme le samouraï), archère 519 / 442 / 369 s → 584 / 481 / 443 s (visée), samouraï 496 / 654 / 900 s → 503 / 734 / 900 s. **À juger en jouant**
 - [x] Interface plus vivante (étape 42, à la demande) : menus en fondu, titres qui apparaissent avec un rebond, cartes qui montent l'une après l'autre, rayons dorés derrière les récompenses, nom du choix qui monte sous le chronomètre, anneaux dorés au niveau, vie perdue qui reste en clair, XP qui se remplit en douceur, fondus au noir. Affichage seulement. **À juger en jouant**
 - [x] Récap de fin de partie et compteur de kills ; mage : Time Stop à la place du Dash, bouclier Arcane Ward (0,01 × niveau par ennemi touché au premier coup d'un sort, plafond 10 % des PV, régén 2 → 0,5 PV/s ; médianes 776 / 611 / 818 s), affiché dans la barre de PV ; régénération coupée à 0 PV (étape 43)
+- [x] Épéiste : passif Bloodthirst, vol de vie 0,85 % et Rage (une charge par kill, jusqu'à 1 000 : +25 % de dégâts, +15 % de vitesse d'attaque, +10 % de vitesse, jauge à côté du badge) ; archère : +0,5 point d'esquive par niveau (étape 44)
 - [ ] D'autres compétences, sur le long terme : soin, invocation demanderont encore du code
 - [ ] Vérifier les 60 FPS avec les compétences au plafond d'ennemis
 

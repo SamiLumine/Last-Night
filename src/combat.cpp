@@ -31,7 +31,7 @@ static bool FireAtNearest(Combat& combat, const EnemyPool& enemies, Player& play
     bool arrow = player.getCharacter().hero == Hero::ARCHER;
     *slot = { origin, Vector2Scale(direction, PROJECTILE_SPEED), PROJECTILE_LIFETIME, true, arrow };
     PlaySfx(arrow ? Sfx::ARROW : Sfx::ORB);
-    player.PlayAction(PlayerAnimState::ATTACK1, direction.x < 0.0f, std::min(arrow ? ARCHER_SHOT_TIME : WIZARD_CAST_TIME, player.getStats().attackInterval));
+    player.PlayAction(PlayerAnimState::ATTACK1, direction.x < 0.0f, std::min(arrow ? ARCHER_SHOT_TIME : WIZARD_CAST_TIME, player.AttackInterval()));
     return true;
 }
 
@@ -96,6 +96,7 @@ bool DamageEnemy(Combat& combat, Player& player, Enemy& enemy, float damage, boo
     bool crit = critical || GetRandomValue(0, 999) < (int)(stats.critChance * 1000.0f);
     if (crit) damage *= stats.critDamage;
     if (player.getCharacter().passive == Passive::ARCANE_MASTERY) damage *= 1.0f + ARCANE_RESONANCE_DAMAGE * player.getResonance();
+    damage *= 1.0f + RAGE_DAMAGE * player.getRage(); // the swordsman's Bloodthirst, 0 for the others
     damage *= (1.0f - enemy.armor) * (1.0f - enemy.reduction); // before the life steal: it heals what really lands
 
     player.OnHit(damage); // the whole damage counts, overkill included
@@ -165,7 +166,7 @@ static bool SwingAtNearest(Combat& combat, EnemyPool& enemies, Player& player, V
     }
 
     PlaySfx(Sfx::SWORD);
-    player.PlayAction(PlayerAnimState::ATTACK1, side == 1, std::min(MELEE_ANIM_TIME, stats.attackInterval));
+    player.PlayAction(PlayerAnimState::ATTACK1, side == 1, std::min(MELEE_ANIM_TIME, player.AttackInterval()));
     return true;
 }
 
@@ -202,7 +203,7 @@ void CombatUpdate(Combat& combat, EnemyPool& enemies, Player& player, const Worl
             ? SwingAtNearest(combat, enemies, player, center)
             : FireAtNearest(combat, enemies, player, center);
 
-        if (attacked) combat.attackTimer += stats.attackInterval;
+        if (attacked) combat.attackTimer += player.AttackInterval();
         else combat.attackTimer = 0.0f;
     }
 

@@ -60,6 +60,7 @@ private:
     float           shownHeal = 0.0f;   // healed since the green number appeared
     float           healAge = 0.0f;     // seconds since the last heal of that number
     RunTally        tally;
+    int             rage = 0;           // Bloodthirst: one stack per kill, up to RAGE_MAX
     PlayerState     state;      // logic state
     PlayerAnimState animState;  // rendering state
 
@@ -91,6 +92,10 @@ public:
     inline void AddBarrier(float amount, float cap, float time) { barrier = std::max(barrier, std::min(cap, barrier + amount)); barrierFull = cap; barrierTimer = time; }
     inline bool hasBarrier() const { return barrier > 0.0f; }
     inline float getBarrier() const { return barrier; }
+    inline int getRage() const { return rage; }
+    // The passive's stacks shown beside its badge: Rage or Resonance
+    inline int getPassiveStacks() const { return character.passive == Passive::BLOODTHIRST ? rage : getResonance(); }
+    float AttackInterval() const; // seconds between two attacks, with the Rage
     inline int getResonance() const { return (int)(tally.manaSpent / ARCANE_RESONANCE_MANA); } // stacks earned so far
     void RestoreMana(float amount);
     inline bool isFacingLeft() const { return facingLeft; }

@@ -38,6 +38,7 @@ void Player::Reset(const Character& c, Texture2D tex, Vector2 pos) {
     barrierTimer = 0.0f;
     shownHeal = 0.0f;
     tally = {};
+    rage = 0;
     healAge = HEAL_NUMBER_TIME;
     state = PlayerState::IDLE;
     SetAnimState(PlayerAnimState::IDLE);
@@ -88,7 +89,7 @@ void Player::HealShown(float amount, HealSource source) {
 
 void Player::OnHit(float dealt) {
     switch (character.passive) {
-        case Passive::LIFE_STEAL:
+        case Passive::BLOODTHIRST:
             HealShown(dealt * LIFE_STEAL, HealSource::LIFE_STEAL);
             break;
         case Passive::EXPLOSIVE_ARROWS:
@@ -102,6 +103,7 @@ void Player::CountHit(float damage, float landed, bool kill) {
     tally.dealt += landed;
     tally.biggestHit = std::max(tally.biggestHit, damage);
     tally.kills += kill;
+    if (kill && character.passive == Passive::BLOODTHIRST) rage = std::min(RAGE_MAX, rage + 1);
 }
 
 void Player::PlayAction(PlayerAnimState anim, bool left, float duration) {
@@ -151,6 +153,7 @@ void Player::LevelUp(Stats upgraded) {
     upgraded.armor = std::min(ARMOR_MAX, upgraded.armor + growth.armor);
     upgraded.attackDamage += growth.attackDamage;
     upgraded.critChance = std::min(CRIT_CHANCE_MAX, upgraded.critChance + growth.critChance);
+    upgraded.dodge = std::min(DODGE_MAX, upgraded.dodge + growth.dodge);
     tally.healed[(int)HealSource::LEVEL] += std::max(0.0f, upgraded.currentHealth - getStats().currentHealth); // growth and Vitality
     setStats(upgraded);
 }
@@ -181,6 +184,10 @@ void Player::Update(const World& world, float dt) {
     UpdateState();
     UpdateAnimation(dt);
     UpdateMovement(world, dt);
+}
+
+float Player::AttackInterval() const {
+    return std::max(ATTACK_INTERVAL_MIN, getStats().attackInterval / (1.0f + RAGE_ATTACK_SPEED * rage));
 }
 
 float Player::SprintCooldownTotal() const {
@@ -369,7 +376,7 @@ void Player::UpdateState() {
 void Player::UpdateMovement(const World& world, float dt) {
     Vector2 vel = getVelocity();
     // Both arrows cancel out. A dead body only falls.
-    float speed = getStats().speed * (sprintTimer > 0.0f ? SPRINT_SPEED : 1.0f);
+    float speed = getStats().speed * (1.0f + RAGE_SPEED * rage) * (sprintTimer > 0.0f ? SPRINT_SPEED : 1.0f);
     vel.x = isAlive() ? (float)(IsKeyDown(KEY_RIGHT) - IsKeyDown(KEY_LEFT)) * speed : 0.0f;
 
     if (dashTimer > 0.0f && isAlive()) vel.x = dashSpeed;

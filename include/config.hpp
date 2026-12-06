@@ -35,8 +35,14 @@ constexpr float SWORDSMAN_GROWTH_HEALTH  = 3.0f;
 constexpr float SWORDSMAN_GROWTH_ARMOR   = 0.005f;
 constexpr float SWORDSMAN_GROWTH_DAMAGE  = 1.0f;
 constexpr float SWORDSMAN_GROWTH_CRIT    = 0.0f;
-constexpr float LIFE_STEAL        = 0.0125f; // share of every damage dealt healed back, spells included. Passive of the swordsman.
+constexpr float SWORDSMAN_GROWTH_DODGE   = 0.0f;
+constexpr float LIFE_STEAL        = 0.0085f; // share of every damage dealt healed back, spells included. Passive of the swordsman.
                                              // No cap: the final damage reduction of late enemies stops it from making runs endless
+// Rage, the other half of the swordsman's Bloodthirst: each kill adds a stack, kept for the run
+constexpr int   RAGE_MAX          = 1000;    // stacks: about 10 minutes of kills in simulation
+constexpr float RAGE_DAMAGE       = 0.00025f; // damage per stack, spells included: +25% at the cap. More fed the life steal: endless runs
+constexpr float RAGE_ATTACK_SPEED = 0.00015f; // attack speed per stack: +15% at the cap
+constexpr float RAGE_SPEED        = 0.0001f;  // move speed per stack: +10% at the cap
 // Archer: quick and deadly with its arrows, but fragile
 constexpr float ARCHER_MAX_HEALTH        = 70.0f;
 constexpr float ARCHER_SPEED             = 330.0f;
@@ -53,6 +59,7 @@ constexpr float ARCHER_GROWTH_HEALTH     = 1.0f;
 constexpr float ARCHER_GROWTH_ARMOR      = 0.0f;
 constexpr float ARCHER_GROWTH_DAMAGE     = 2.0f;
 constexpr float ARCHER_GROWTH_CRIT       = 0.003f;
+constexpr float ARCHER_GROWTH_DODGE      = 0.005f; // she dodges more as she grows, capped by DODGE_MAX
 constexpr float ARCHER_SHOT_TIME         = 0.3f;  // seconds, the draw and release animation
 constexpr float EXPLOSIVE_ARROW_DAMAGE   = 1.0f;  // ratio of the attack damage, passive of the archer
 constexpr float EXPLOSIVE_ARROW_RADIUS   = 110.0f;
@@ -72,6 +79,7 @@ constexpr float WIZARD_GROWTH_HEALTH     = 1.0f;
 constexpr float WIZARD_GROWTH_ARMOR      = 0.0f;
 constexpr float WIZARD_GROWTH_DAMAGE     = 2.0f;
 constexpr float WIZARD_GROWTH_CRIT       = 0.003f;
+constexpr float WIZARD_GROWTH_DODGE      = 0.0f;
 constexpr float WIZARD_CAST_TIME       = 0.3f;  // seconds, the cast animation of a bolt
 constexpr float ARCANE_MASTERY_SPELLS  = 2.0f;  // spell damage multiplier, passive of the wizard
 constexpr float ARCANE_MASTERY_MANA    = 1.5f;  // mana given back by each bolt that hits
@@ -95,6 +103,7 @@ constexpr float KNIGHT_GROWTH_HEALTH     = 4.0f;
 constexpr float KNIGHT_GROWTH_ARMOR      = 0.01f;
 constexpr float KNIGHT_GROWTH_DAMAGE     = 1.0f;
 constexpr float KNIGHT_GROWTH_CRIT       = 0.0f;
+constexpr float KNIGHT_GROWTH_DODGE      = 0.0f;
 // Bastion aura: hits every enemy that touches it, each AURA_TICK seconds. Size and damage grow with the max health.
 constexpr float KNIGHT_AURA_TICK              = 0.5f;
 constexpr float KNIGHT_AURA_RADIUS            = 80.0f;  // pixels, plus...
