@@ -20,4 +20,5 @@ void RollItems(Run& run);
 // A magnet and a bomb act at once, a shield stays for the run
 void ApplyItem(Item item, Combat& combat, EnemyPool& enemies, Player& player);
 
-void DrawItemMenu(const Run& run, const Player& player);
+void DrawItemMenu(const Run& run, const Player& player, float time); // time: since it opened
+const char* ItemName(Item item);

@@ -20,6 +20,8 @@ enum class Vfx {
     THRUST,        // Pommel Strike, stretched along its line
     ARCANE_BOLT,   // the wizard's orb, pointing right
     EXPLOSION,     // Explosive Arrows
+    TIME_STOP,     // Time Stop, a clock around the wizard
+    MANA_SHIELD,   // the wizard's Arcane Ward, a dome on the ground, loops
     COUNT
 };
 

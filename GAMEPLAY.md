@@ -38,7 +38,7 @@ Dernière mise à jour : étape 28 (le cimetière de nuit).
 | Choix de compétence | Jeu figé, 3 propositions, aux niveaux 10, 20, 30... | Touche `1`, `2` ou `3` |
 | Remplacement | Jeu figé, quand les 3 emplacements sont pris | `1` `2` `3` remplace, `4` revient au choix |
 | Coffre | Jeu figé, 3 objets ; passe avant les niveaux en attente | Touche `1`, `2` ou `3` |
-| Game over | Jeu figé, temps et record affichés | `R` : même personnage ; `C` : sélection |
+| Game over | Jeu figé, temps, record et récapitulatif de la partie affichés | `R` : même personnage ; `C` : sélection |
 
 Si le joueur meurt et gagne un niveau dans la même image, c'est le game over qui l'emporte.
 
@@ -72,7 +72,7 @@ L'attaque de base est automatique, il n'y a pas de touche.
 | Personnage | Classe | Passif |
 |---|---|---|
 | Épéiste (Swordsman) | Mêlée | **Vol de vie** : chaque coup, compétences comprises, rend 1,25 % des dégâts infligés (`LIFE_STEAL`), sans plafond. Les dégâts comptent en entier, même au-delà des PV restants de l'ennemi : un sort ou un coup d'épée qui touche un groupe soigne pour chaque ennemi touché. **Armure** de départ : 20 % (`SWORDSMAN_ARMOR`). **Contreparties : invulnérabilité deux fois plus courte** après un coup (0,25 s) et **aucune régénération de vie**, même avec Vitality (`canRegen` dans `CHARACTERS`) : ses soins ne viennent que du vol de vie |
-| Mage (Wizard) | Lanceur de sorts | **Arcane Mastery** : ses sorts font **×2 dégâts** (`ARCANE_MASTERY_SPELLS`, ×3 avant l'étape 41), et chaque orbe de son attaque automatique qui touche rend **1,5 mana** (`ARCANE_MASTERY_MANA`). **Résonance** : tous les 100 mana dépensés en sorts (`ARCANE_RESONANCE_MANA`), il gagne **+0,5 % de dégâts**, orbes et sorts, jusqu'à la fin de la partie (`ARCANE_RESONANCE_DAMAGE`, affiché à côté du badge) ; le sort qui franchit le palier est **surchargé** : tous ses coups sont critiques. Il commence avec **Arcane Ray** (niveau 1, touche `A`) ; ses autres sorts arrivent au niveau 10, comme pour tous les héros |
+| Mage (Wizard) | Lanceur de sorts | **Arcane Mastery** : ses sorts font **×2 dégâts** (`ARCANE_MASTERY_SPELLS`, ×3 avant l'étape 41), et chaque orbe de son attaque automatique qui touche rend **1,5 mana** (`ARCANE_MASTERY_MANA`). **Résonance** : tous les 100 mana dépensés en sorts (`ARCANE_RESONANCE_MANA`), il gagne **+0,5 % de dégâts**, orbes et sorts, jusqu'à la fin de la partie (`ARCANE_RESONANCE_DAMAGE`, affiché à côté du badge) ; le sort qui franchit le palier est **surchargé** : tous ses coups sont critiques. **Arcane Ward** (étape 43) : chaque ennemi touché par le premier coup d'un sort lui donne un **bouclier** de 0,01 × son niveau (`ARCANE_WARD_PER_HIT`), jusqu'à 10 % de ses PV max (`ARCANE_WARD_MAX`) ; il absorbe les dégâts avant les PV, s'efface 5 s après le dernier sort qui l'a nourri (`ARCANE_WARD_TIME`) et se voit comme un dôme violet, plus opaque quand il est plein. Il ne renvoie pas les spores, contrairement à Rampart. En échange, sa régénération de départ tombe à 0,5 PV/s (`WIZARD_REGEN`, 2 avant). Il commence avec **Arcane Ray** (niveau 1, touche `A`) ; ses autres sorts arrivent au niveau 10, comme pour tous les héros |
 | Archère (Archer) | Distance | **Explosive Arrows** : une flèche critique explose et inflige 100 % des dégâts aux ennemis à moins de 110 px de sa cible (`EXPLOSIVE_ARROW_DAMAGE`, `EXPLOSIVE_ARROW_RADIUS`). Une explosion ne déclenche pas d'autre explosion. **Dégâts critiques de départ : 200 %** au lieu de 150 % (`ARCHER_CRIT_DAMAGE`) |
 | Chevalier (Knight) | Tank (mêlée) | **Bastion** : +1 point d'armure à chaque niveau (`KNIGHT_GROWTH_ARMOR`, dans la limite de 50 %), et une **aura** qui frappe toutes les 0,5 s chaque ennemi qui la touche (`KNIGHT_AURA_TICK`). Elle grandit avec les **PV max** : rayon de 80 px + 0,5 px par PV (`KNIGHT_AURA_RADIUS`, `KNIGHT_AURA_RADIUS_PER_HEALTH`), 350 px au plus (`KNIGHT_AURA_RADIUS_MAX`) ; dégâts de 5 % des PV max par coup (`KNIGHT_AURA_DAMAGE_PER_HEALTH`). Au départ : 160 px, 8 dégâts par coup (16 par seconde). Ses coups passent par l'armure des monstres, peuvent être critiques et continuent pendant les compétences. Un cercle orangé la montre autour de lui. Elle **soigne** : 0,08 % des PV max par seconde pour chaque ennemi dedans, 10 ennemis comptés au plus (`KNIGHT_AURA_HEAL`, `KNIGHT_AURA_HEAL_ENEMIES`), soit 0,8 % des PV max par seconde au cœur d'une foule, même s'il n'a pas de régénération |
 
@@ -128,7 +128,7 @@ Communes à tous les héros :
 
 Une régénération de départ pour l'épéiste (0,5 PV/s) a été essayée : avec le vol de vie, jusqu'à 37 % des parties devenaient sans fin. Une vitesse plus basse (280) avait le même effet : le robot restait plus longtemps dans la foule.
 
-Les soins viennent de l'amélioration Vitality (sauf pour l'épéiste), du vol de vie de l'épéiste et de la régénération de départ du mage et de l'archère (2 PV/s, `WIZARD_REGEN`, `ARCHER_REGEN`). C'est la seule aide qui les a sortis de leur mur vers 4:30 en simulation : pour le mage, +33 % de PV, des sorts ×5 ou 10 % d'armure ne gagnaient que 10 à 40 s ; pour l'archère, 80 dégâts au lieu de 65 gagnaient 10 à 30 s, la régénération 95 à 130 s. Pour l'épéiste, le menu de niveau n'affiche pas la régénération de Vitality, et le panneau de stats affiche « none ».
+Les soins viennent de l'amélioration Vitality (sauf pour l'épéiste), du vol de vie de l'épéiste et de la régénération de départ de l'archère (2 PV/s, `ARCHER_REGEN`) et du mage (0,5 PV/s depuis l'étape 43, `WIZARD_REGEN` ; 2 avant, et son bouclier Arcane Ward le défend désormais). Le chevalier se soigne par son aura, sa Taunt et Vitality (mesuré à l'étape 43, robot moyen, par seconde de jeu : aura 1,05 PV, Taunt 1,0, régénération 0,8, montées de niveau 0,4). C'est la seule aide qui les a sortis de leur mur vers 4:30 en simulation : pour le mage, +33 % de PV, des sorts ×5 ou 10 % d'armure ne gagnaient que 10 à 40 s ; pour l'archère, 80 dégâts au lieu de 65 gagnaient 10 à 30 s, la régénération 95 à 130 s. Pour l'épéiste, le menu de niveau n'affiche pas la régénération de Vitality, et le panneau de stats affiche « none ».
 
 ### Moveset actuel
 
@@ -185,15 +185,15 @@ Chaque coup, attaque de base ou compétence, a une chance d'être **critique** :
 
 ### Animations des compétences
 
-Chaque héros joue ses compétences avec ses propres animations. L'épéiste et le chevalier alternent leurs deux attaques ; le chevalier court pendant la Charge. Les sorts de l'épéiste ont des **effets animés** du pack PVFX Foundry (CC0) : une tornade, une entaille de dégainé tirée le long de la ligne, et une danse de lames autour de son clone. Un ennemi étourdi porte des **étoiles** au-dessus de la tête. Le mage utilise son orbe, son geste de lancer et sa course (Dash). L'archère n'a qu'une animation de tir : elle la joue pour ses deux sorts, et court pendant le Dash.
+Chaque héros joue ses compétences avec ses propres animations. L'épéiste et le chevalier alternent leurs deux attaques ; le chevalier court pendant la Charge. Les sorts de l'épéiste ont des **effets animés** du pack PVFX Foundry (CC0) : une tornade, une entaille de dégainé tirée le long de la ligne, et une danse de lames autour de son clone. Un ennemi étourdi porte des **étoiles** au-dessus de la tête. Le mage utilise son orbe et son geste de lancer. L'archère n'a qu'une animation de tir : elle la joue pour ses deux sorts, et court pendant le Dash.
 
-Depuis l'étape 40, **chaque compétence a son effet animé**, pris dans le même pack : un rayon arcanique (Arcane Ray), trois météores tombés l'un après l'autre sur la zone (Fire Rain), des cristaux de glace qui sortent du sol (Frost Nova), une flèche qui file le long de la ligne (Piercing Arrow), des flèches qui tombent sur la zone (Arrow Rain), des traînées de vitesse derrière le héros (Dash, Charge), une onde de rugissement (Taunt), un choc au sol puis une bulle qui entoure le chevalier tant que la barrière tient (Rampart), un coup d'estoc (Pommel Strike). Un effet joue jusqu'au bout, même quand la compétence a fini de toucher ; les effets au sol se posent sur les pieds du héros ou sur la hauteur de la zone visée. Les attaques ont aussi leur effet : l'orbe du mage devient un trait arcanique, et l'explosion d'Explosive Arrows une petite explosion de feu, montrée 0,5 s (`EXPLOSION_TIME`, affichage seulement).
+Depuis l'étape 40, **chaque compétence a son effet animé**, pris dans le même pack : un rayon arcanique (Arcane Ray), trois météores tombés l'un après l'autre sur la zone (Fire Rain), des cristaux de glace qui sortent du sol (Frost Nova), une flèche qui file le long de la ligne (Piercing Arrow), des flèches qui tombent sur la zone (Arrow Rain), des traînées de vitesse derrière le héros (Dash, Charge), une onde de rugissement (Taunt), un choc au sol puis une bulle qui entoure le chevalier tant que la barrière tient (Rampart), un coup d'estoc (Pommel Strike), une horloge qui apparaît autour du mage puis se brise (Time Stop). Un effet joue jusqu'au bout, même quand la compétence a fini de toucher ; les effets au sol se posent sur les pieds du héros ou sur la hauteur de la zone visée. Les attaques ont aussi leur effet : l'orbe du mage devient un trait arcanique, et l'explosion d'Explosive Arrows une petite explosion de feu, montrée 0,5 s (`EXPLOSION_TIME`, affichage seulement).
 
 ## Compétences actives
 
 Coûtent du **mana** et ont un **temps de recharge**. 3 emplacements (`ABILITY_SLOTS`). L'attaque automatique est suspendue pendant leur durée, sauf pour la tornade et le clone de l'épéiste : le héros reprend ses attaques après les 0,3 s du lancer (`ABILITY_THROW_TIME`), pendant que son sort continue seul. Un seul sort à la fois : les autres attendent qu'il finisse.
 
-Chaque héros a **sa propre réserve** : seules ses compétences lui sont proposées. Le Dash est commun au mage et à l'archère ; le chevalier a sa Charge, l'épéiste l'Iaido, qui le fait aussi traverser.
+Chaque héros a **sa propre réserve** : seules ses compétences lui sont proposées. Le Dash n'appartient plus qu'à l'archère (le mage l'a échangé contre Time Stop à l'étape 43) ; le chevalier a sa Charge, l'épéiste l'Iaido, qui le fait aussi traverser.
 
 Le **mage commence avec Arcane Ray** au niveau 1 (`LearnStartingAbility`) : il est lanceur de sorts, et ses orbes seuls ne retiennent pas une foule. Les autres héros commencent sans compétence. En simulation, ce sort de départ ne change pas la survie du mage (5:04 / 4:28 / 4:02 au lieu de 5:13 / 4:26 / 4:00, dans le bruit ; Fire Rain ou Frost Nova pareil) : il sert le plaisir de jeu dès la première minute, pas l'équilibrage.
 
@@ -218,7 +218,7 @@ Un rayon ou une zone vise donc là où il touche **le plus d'ennemis**, à égal
 
 Mesuré en jeu (40 dégâts) : la tornade touche à 40, le clone s'arrête au premier ennemi en 0,08 à 0,14 s puis frappe à 24, l'Iaido frappe à 120 et fait traverser le héros de 307 à 23 px.
 
-Le Dash qu'avait l'épéiste (ruée d'environ 330 px, invulnérable, 80 % × 3 impacts) reste au mage et à l'archère.
+Le Dash qu'avait l'épéiste (ruée d'environ 330 px, invulnérable, 80 % × 3 impacts) reste à l'archère.
 
 **Chevalier** (quatre compétences de tank) :
 
@@ -231,15 +231,16 @@ Le Dash qu'avait l'épéiste (ruée d'environ 330 px, invulnérable, 80 % × 3 i
 
 La Taunt attire les ennemis dans l'aura du chevalier. Vérifié en jeu : un ennemi à 261 px se trouve à 29 px 0,6 s plus tard ; ses coups sont réduits de moitié (5,2) ; la barrière absorbe un coup entier de 4,1 ; un ennemi étourdi reste figé à −205 px pendant 2 s. Étape 41 : une Taunt qui attire 3 ennemis les frappe pour 60 et rend 7,2 PV ; des spores renvoyées par Rampart touchent les champignons pour 40.
 
-**Mage** (Dash, plus trois sorts) :
+**Mage** (quatre sorts) :
 
 | Compétence | Mana | Recharge | Zone | Dégâts | Effet |
 |---|---|---|---|---|---|
 | Arcane Ray | 30 | 6 s | Rayon de 700 px | 120 % × 3 impacts | Traverse tous les ennemis alignés |
 | Fire Rain | 40 | 9 s | Cercle de 150 px, ciblé | 90 % × 5 impacts | Pluie de feu de 1,5 s sur le groupe le plus dense |
 | Frost Nova | 30 | 10 s | Cercle de 280 px, autour | 60 % | Repousse et **ralentit** 3 s : vitesse × 0,4 (`ENEMY_SLOW_FACTOR`), ennemi teinté en bleu |
+| Time Stop | 35 | 14 s | Cercle de 320 px, autour | 30 % | Sort défensif : **fige** 2,5 s les ennemis touchés (`TIME_STOP_STUN`, comme l'étourdissement du Pommel Strike : × la part du recul subie, 1 s pour une élite) et **efface les tirs ennemis** dans le cercle |
 
-Avec Arcane Mastery, ces dégâts sont **doublés** : Arcane Ray 240 % × 3 impacts, Fire Rain 180 % × 5, Frost Nova 120 %, sur la base de 100 dégâts, plus la Résonance.
+Avec Arcane Mastery, ces dégâts sont **doublés** : Arcane Ray 240 % × 3 impacts, Fire Rain 180 % × 5, Frost Nova 120 %, Time Stop 60 %, sur la base de 100 dégâts, plus la Résonance.
 
 **Archère** (Dash, plus deux tirs) :
 
@@ -259,7 +260,7 @@ Tous les 10 niveaux (`ABILITY_LEVELS`), après l'amélioration habituelle, 3 com
 
 ### Modèle pour une nouvelle compétence
 
-Une ligne à ajouter au tableau `ABILITIES` de `src/ability.cpp` (forme, animation, couleur, mana, recharge, durée, intervalle, rayon, dégâts, recul, ralentissement, vitesse de la ruée, de la tornade ou du clone, invulnérabilité, effet : aucun, attirer et affaiblir, barrière ou étourdir, et effet animé : sa planche dans `src/vfx.cpp`), son icône dans `ICONS` **à la même position** et dans `DrawAbilityIcon`, puis une ligne ci-dessus.
+Une ligne à ajouter au tableau `ABILITIES` de `src/ability.cpp` (forme, animation, couleur, mana, recharge, durée, intervalle, rayon, dégâts, recul, ralentissement, vitesse de la ruée, de la tornade ou du clone, invulnérabilité, effet : aucun, attirer et affaiblir, barrière, étourdir ou arrêt du temps, et effet animé : sa planche dans `src/vfx.cpp`), son icône dans `ICONS` **à la même position** et dans `DrawAbilityIcon`, puis une ligne ci-dessus.
 
 ## Progression
 
@@ -545,12 +546,20 @@ Réglages : constantes `SPAWN_*` et `ENEMY_DESPAWN_DISTANCE`.
 ## Monde et affichage
 
 - Sol plat et infini, caméra centrée sur le joueur horizontalement. Décor : un **cimetière de nuit** sous une lune rose, en 4 couches de parallaxe : ciel et lune (5 % de la vitesse du joueur), montagnes (20 %), cimetière (50 %), et une bande d'herbe et de terre qui défile avec le sol (100 %). L'herbe est à la hauteur du sol du jeu. Voir `readme.md` pour l'auteur.
-- **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements : icône de la compétence (grise si le mana manque), niveau, recharge qui se vide. À leur gauche, toujours affiché : la case du sprint (`Shift`, flèche blanche, dorée pendant le sprint, grise et voilée pendant la recharge). **En haut au centre** : chronomètre (mm:ss, puis h:mm:ss après une heure).
+- **En haut à gauche** : barre de PV, badge du passif, barre d'XP, niveau, puis les icônes des améliorations choisies. **En bas au centre**, dès la première compétence : mana et 3 emplacements : icône de la compétence (grise si le mana manque), niveau, recharge qui se vide. À leur gauche, toujours affiché : la case du sprint (`Shift`, flèche blanche, dorée pendant le sprint, grise et voilée pendant la recharge). **En haut au centre** : chronomètre (mm:ss, puis h:mm:ss après une heure), suivi du **nombre d'ennemis tués**.
 - **Dégâts** : un nombre s'envole de chaque ennemi touché. Les coups rapprochés (0,4 s) sur un même ennemi s'additionnent et le nombre grossit. **Seul le critique a une couleur** (orange, avec « ! ») ; un coup qui tue est un peu plus gros. 48 nombres au maximum, les plus anciens cèdent leur place (`MAX_POPUPS`, `POPUP_*`). Avant l'étape 11, l'orange signalait 3 coups fusionnés et le doré un coup fatal, ce qui ressemblait à des critiques.
 - **Panneau de stats** : toutes les stats et la valeur du passif, en colonne à droite. Affiché pendant les choix (niveau, compétence, remplacement), sinon en maintenant `TAB`.
 - **Ennemi touché** : teinté en rouge pendant 0,12 s (`ENEMY_FLASH_TIME`).
 - Les rectangles vert, rouge et bleu sont des repères de débogage (sprite, hitbox, sol), masqués par défaut et affichés avec `F1`.
 - Le décor revient à sa position de départ à chaque nouvelle partie.
+- **Animations de l'interface** (étape 42, affichage seulement, réglages en tête de `src/ui.cpp`) :
+  - Menus (niveau, compétence, remplacement, coffre, choix du héros, pause) : le fond s'assombrit en fondu (0,25 s), le titre apparaît en grossissant avec un léger rebond (0,35 s), les cartes montent de 70 px l'une après l'autre (0,07 s d'écart), sous un éclat blanc qui s'efface. Des **rayons dorés** tournent derrière « LEVEL UP », « NEW ABILITY » et « CHEST ». Des menus enchaînés gardent le fond sombre.
+  - Après un choix, son nom monte sous le chronomètre et s'efface en 1,6 s : l'amélioration et son niveau en doré, la compétence en violet, l'objet en orange.
+  - À chaque niveau, deux **anneaux dorés** s'élargissent autour du héros, « Level » grossit en doré et la barre d'XP repart de zéro.
+  - **Barre de PV** : la vie perdue reste un instant en clair (0,4 s) puis se résorbe ; un **bouclier** (Arcane Ward du mage, barrière de Rampart du chevalier) s'ajoute en lavande à la suite de la vie, avec « +N » après les PV. Si vie et bouclier dépassent les PV max, la barre se resserre pour tout contenir ; le contour s'éclaire en vert après un soin d'au moins 0,5 % des PV max, et pulse en rouge sous 30 % des PV.
+  - **Barre d'XP** : elle se remplit en douceur, parcourue d'un reflet.
+  - **Récapitulatif de fin de partie** (étape 43), sous « Survived » et le record, ses lignes glissant l'une après l'autre : à gauche ennemis tués, tués par minute, dégâts infligés (sans ce qui dépasse les PV de l'ennemi), plus gros coup (tel qu'affiché), mana dépensé ; à droite dégâts encaissés, absorbés (barrière, bouclier), coups évités (esquive, objet Shield), puis les soins par source : régénération, vol de vie, aura, Taunt, montées de niveau (croissance et Vitality). Une ligne à zéro n'est pas affichée ; les grands nombres s'abrègent (123k, 1.2M).
+  - **Fondus au noir** au lancement du jeu et au début de chaque partie. Le titre du jeu et « GAME OVER » apparaissent avec le même rebond ; « Press Enter » pulse doucement au lieu de clignoter.
 
 ## Sons et musique
 
@@ -649,3 +658,5 @@ Rien de cette liste n'est dans le jeu.
 | 39 | Samouraï : l'épéiste remplace Dash, Whirlwind, Flurry et Shockwave par Wind Slash (tornade), Phantom Dance (clone) et Iaido (dégainé), avec des effets animés (PVFX Foundry, CC0) ; son attaque reprend pendant la tornade et le clone. Chevalier : Shield Bash devient Pommel Strike, nouvelles icônes (épée pour la Charge, garde pour le Pommel Strike), étoiles sur les étourdis. Les noms longs tiennent dans les cases du HUD |
 | 40 | Effets animés (PVFX Foundry, CC0) pour toutes les compétences du mage, de l'archère et du chevalier, l'orbe du mage, l'explosion d'Explosive Arrows et la barrière de Rampart. Un effet joue jusqu'à sa fin après la compétence. Aucun chiffre de jeu ne change |
 | 41 | Mage : Résonance (+0,5 % de dégâts par 100 mana dépensés, le sort qui franchit le palier est critique à chaque coup), sorts ×2 au lieu de ×3. Rayons et zones visent là où ils touchent le plus d'ennemis ; une flèche tenue choisit le côté. Chevalier : l'aura soigne par ennemi dedans, la Taunt frappe selon la robustesse et soigne par ennemi attiré, Rampart renvoie les spores. Simulation, survie médiane (robot bon / moyen / faible) : mage 663 / 622 / 573 s, archère 584 / 481 / 443 s, chevalier 467 / 509 / 191 s, samouraï 503 / 734 / 900 s |
+| 42 | Interface animée : fondus, titres qui apparaissent avec un rebond, cartes qui montent l'une après l'autre, rayons dorés derrière les récompenses, nom du choix qui monte sous le chronomètre, anneaux dorés à chaque niveau, vie perdue qui reste en clair, XP qui se remplit en douceur. Aucun chiffre de jeu ne change |
+| 43 | Compteur de kills sous le chronomètre et récapitulatif de fin de partie (dégâts, soins par source, etc.). Mage : Time Stop (fige et efface les tirs autour de lui) remplace le Dash ; Arcane Ward, un bouclier par ennemi touché × niveau (plafond 10 % des PV max) ; régénération 0,5 PV/s au lieu de 2. Le bouclier (Arcane Ward ou Rampart) s'affiche dans la barre de PV. Un héros à 0 PV ne régénère plus avant que sa mort soit constatée. Simulation, survie médiane (robot bon / moyen / faible) : mage 776 / 611 / 818 s ; vers 10 min, environ 1 000 kills pour le samouraï, 1 900 pour le mage |

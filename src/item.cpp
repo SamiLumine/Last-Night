@@ -1,4 +1,5 @@
 #include "../include/item.hpp"
+#include "../include/ui.hpp"
 #include "../include/audio.hpp"
 #include <algorithm>
 #include <cmath>
@@ -105,23 +106,29 @@ static const char* ItemText(Item item, const Player& player)
     return "";
 }
 
-void DrawItemMenu(const Run& run, const Player& player)
+void DrawItemMenu(const Run& run, const Player& player, float time)
 {
     const float width = 640.0f;
     const float height = 80.0f;
-    float x = (GetScreenWidth() - width) / 2.0f;
+    const float x = (GetScreenWidth() - width) / 2.0f;
 
-    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
-    DrawText("CHEST", (GetScreenWidth() - MeasureText("CHEST", 60)) / 2, 180, 60, GOLD);
+    DrawMenuTitle("CHEST", 180.0f, 60.0f, GOLD, time, true);
 
     for (int i = 0; i < UPGRADE_CHOICES; i++) {
         Item item = (Item)run.choices[i];
         Rectangle box = { x, 280.0f + i * (height + 20.0f), width, height };
+        if (!CardIntro(box, i, time)) continue;
 
         DrawRectangleRec(box, Fade(ITEMS[(int)item].color, 0.85f));
         DrawRectangleLinesEx(box, 2.0f, GOLD);
-        DrawItemIcon(item, { x + 44.0f, box.y + height / 2.0f }, height - 24.0f);
-        DrawText(TextFormat("[%d]  %s", i + 1, ITEMS[(int)item].name), (int)x + 90, (int)box.y + 10, 30, WHITE);
-        DrawText(ItemText(item, player), (int)x + 90, (int)box.y + 48, 20, LIGHTGRAY);
+        DrawItemIcon(item, { box.x + 44.0f, box.y + height / 2.0f }, height - 24.0f);
+        DrawText(TextFormat("[%d]  %s", i + 1, ITEMS[(int)item].name), (int)box.x + 90, (int)box.y + 10, 30, WHITE);
+        DrawText(ItemText(item, player), (int)box.x + 90, (int)box.y + 48, 20, LIGHTGRAY);
+        DrawCardShine(box, i, time);
     }
+}
+
+const char* ItemName(Item item)
+{
+    return ITEMS[(int)item].name;
 }

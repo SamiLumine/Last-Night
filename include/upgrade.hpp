@@ -14,4 +14,5 @@ Stats ApplyUpgrade(int upgrade, Stats stats);
 void DrawTakenUpgrades(const Run& run);
 
 // canRegen: false hides the health regeneration, which the hero never gets
-void DrawUpgradeMenu(const Run& run, const Stats& stats, const Stats& base, bool canRegen);
+void DrawUpgradeMenu(const Run& run, const Stats& stats, const Stats& base, bool canRegen, float time); // time: since it opened
+const char* UpgradeLabel(int upgrade);

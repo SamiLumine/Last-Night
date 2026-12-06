@@ -1,4 +1,5 @@
 #include "../include/ability.hpp"
+#include "../include/ui.hpp"
 #include "../include/audio.hpp"
 #include "../include/vfx.hpp"
 #include <algorithm>
@@ -19,7 +20,8 @@ enum class AbilityEffect {
     NONE,
     TAUNT,   // pulls toward the knight, the enemies hit deal less damage for a while
     BARRIER, // the cast raises a barrier that absorbs damage
-    STUN     // the enemies hit are frozen for a while
+    STUN,     // the enemies hit are frozen for a while
+    TIME_STOP // longer than a stun, and the enemy shots in reach vanish
 };
 
 // An ability hits its area once, or repeatedly while it lasts
@@ -57,13 +59,15 @@ enum class AbilityIcon {
     CHARGE,
     TAUNT,
     RAMPART,
-    POMMEL_STRIKE
+    POMMEL_STRIKE,
+    TIME_STOP
 };
 
 static const AbilityIcon ICONS[] = { AbilityIcon::DASH, AbilityIcon::WIND_SLASH, AbilityIcon::PHANTOM_DANCE, AbilityIcon::IAIDO,
                                      AbilityIcon::BEAM, AbilityIcon::FIRE_RAIN, AbilityIcon::FROST_NOVA,
                                      AbilityIcon::PIERCING_ARROW, AbilityIcon::ARROW_RAIN,
-                                     AbilityIcon::CHARGE, AbilityIcon::TAUNT, AbilityIcon::RAMPART, AbilityIcon::POMMEL_STRIKE };
+                                     AbilityIcon::CHARGE, AbilityIcon::TAUNT, AbilityIcon::RAMPART, AbilityIcon::POMMEL_STRIKE,
+                                     AbilityIcon::TIME_STOP };
 
 static constexpr unsigned SWORDSMAN = HeroBit(Hero::SWORDSMAN);
 static constexpr unsigned WIZARD = HeroBit(Hero::WIZARD);
@@ -74,7 +78,7 @@ static constexpr unsigned KNIGHT = HeroBit(Hero::KNIGHT);
 static constexpr AbilityEffect NONE = AbilityEffect::NONE;
 static constexpr Vfx NO_VFX = Vfx::NONE;
 static constexpr Ability ABILITIES[] = {
-    { "Dash",        "Rush forward, untouchable",         WIZARD | ARCHER,    AbilityShape::AROUND, PlayerAnimState::DASH,    SKYBLUE,                 20.0f, 4.0f,  0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  0.0f, 1100.0f, true,  NONE, Vfx::SPEED_LINES },
+    { "Dash",        "Rush forward, untouchable",         ARCHER,             AbilityShape::AROUND, PlayerAnimState::DASH,    SKYBLUE,                 20.0f, 4.0f,  0.30f, 0.10f, 100.0f, 0.8f, 300.0f,  0.0f, 1100.0f, true,  NONE, Vfx::SPEED_LINES },
     { "Wind Slash",  "A tornado through the crowd",       SWORDSMAN,          AbilityShape::PROJECTILE, PlayerAnimState::ATTACK2, Color{ 170, 220, 235, 255 }, 30.0f, 6.0f, 1.20f, 0.20f, 70.0f, 1.0f, 250.0f, 0.0f, 450.0f, false, NONE, Vfx::TORNADO },
     { "Phantom Dance", "A ghost blade dances on a foe",   SWORDSMAN,          AbilityShape::CLONE,  PlayerAnimState::ATTACK3, Color{ 140, 150, 255, 255 }, 40.0f, 9.0f,  1.60f, 0.15f, 130.0f, 0.6f, 100.0f,  0.0f, 1400.0f, false, NONE, Vfx::BLADE_DANCE },
     { "Iaido",       "One draw, one cut through the line", SWORDSMAN,         AbilityShape::BEAM,   PlayerAnimState::ATTACK1, Color{ 235, 235, 255, 255 }, 30.0f, 7.0f,  0.30f, 1.00f, 450.0f, 3.0f, 200.0f,  0.0f, 1000.0f, true,  NONE, Vfx::QUICKDRAW },
@@ -87,6 +91,7 @@ static constexpr Ability ABILITIES[] = {
     { "Taunt",       "Pulls, weakens, heals per foe",     KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK2, Color{ 230, 70, 60, 255 },   30.0f, 12.0f, 0.40f, 1.00f, 420.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TAUNT, Vfx::ROAR },
     { "Rampart",     "A barrier that absorbs damage",     KNIGHT,             AbilityShape::AROUND, PlayerAnimState::ATTACK3, Color{ 255, 210, 90, 255 },  30.0f, 14.0f, 0.30f, 1.00f, 150.0f, 0.5f, 500.0f,  0.0f, 0.0f,    false, AbilityEffect::BARRIER, Vfx::GROUND_SLAM },
     { "Pommel Strike", "Stuns every enemy in front",      KNIGHT,             AbilityShape::BEAM,   PlayerAnimState::ATTACK2, Color{ 180, 195, 215, 255 }, 25.0f, 7.0f,  0.30f, 1.00f, 260.0f, 2.5f, 400.0f,  0.0f, 0.0f,    false, AbilityEffect::STUN, Vfx::THRUST },
+    { "Time Stop",   "Freezes foes and shots around",     WIZARD,             AbilityShape::AROUND, PlayerAnimState::ATTACK1, Color{ 245, 215, 120, 255 }, 35.0f, 14.0f, 0.40f, 1.00f, 320.0f, 0.3f, 0.0f,    0.0f, 0.0f,    false, AbilityEffect::TIME_STOP, Vfx::TIME_STOP },
 };
 static const int ABILITY_COUNT = (int)std::size(ABILITIES);
 static const int ARCANE_RAY = 4;
@@ -191,6 +196,12 @@ static void DrawAbilityIcon(int ability, Vector2 center, float size, bool enable
             DrawCircleV(at(0.36f, 0.85f), size * 0.10f, color);                  // pommel
             DrawPoly(at(0.80f, 0.25f), 5, size * 0.11f, 0.0f, enabled ? YELLOW : DARKGRAY);
             DrawPoly(at(0.78f, 0.62f), 5, size * 0.09f, 36.0f, enabled ? YELLOW : DARKGRAY);
+            break;
+        case AbilityIcon::TIME_STOP: // a clock face, its hands stopped
+            DrawRing(at(0.50f, 0.50f), size * 0.36f, size * 0.44f, 0.0f, 360.0f, 32, color);
+            for (int i = 0; i < 4; i++) DrawCircleV(at(0.50f + 0.28f * cosf(i * PI / 2.0f), 0.50f + 0.28f * sinf(i * PI / 2.0f)), size * 0.04f, color);
+            DrawLineEx(at(0.50f, 0.50f), at(0.50f, 0.24f), size * 0.07f, color);
+            DrawLineEx(at(0.50f, 0.50f), at(0.68f, 0.58f), size * 0.07f, color);
             break;
         case AbilityIcon::FROST_NOVA:
             for (int i = 0; i < 3; i++) {
@@ -354,7 +365,7 @@ void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, P
         float base = ability.effect == AbilityEffect::TAUNT ? EffectiveHealth(stats) : stats.attackDamage; // the taunt hits as hard as the knight holds
         float damage = base * ability.damage * (1.0f + ABILITY_LEVEL_BONUS * (abilities.castingLevel - 1));
         if (player.getCharacter().passive == Passive::ARCANE_MASTERY) damage *= ARCANE_MASTERY_SPELLS;
-        int pulled = 0;
+        int pulled = 0, hit = 0;
 
         for (Enemy& enemy : enemies.enemies) {
             if (!enemy.active || !InArea(abilities, ability, playerCenter, enemy.position, enemy.radius)) continue;
@@ -367,9 +378,18 @@ void AbilitiesUpdate(Abilities& abilities, Combat& combat, EnemyPool& enemies, P
                 pulled++;
             }
             if (ability.effect == AbilityEffect::STUN) enemy.stun = std::max(enemy.stun, POMMEL_STRIKE_STUN * enemy.stagger);
+            if (ability.effect == AbilityEffect::TIME_STOP) enemy.stun = std::max(enemy.stun, TIME_STOP_STUN * enemy.stagger);
             DamageEnemy(combat, player, enemy, damage, abilities.overloaded);
+            hit++;
         }
-        player.HealShown(std::min(pulled, TAUNT_HEAL_ENEMIES) * TAUNT_HEAL * stats.maxHealth);
+        player.HealShown(std::min(pulled, TAUNT_HEAL_ENEMIES) * TAUNT_HEAL * stats.maxHealth, HealSource::TAUNT);
+        if (ability.effect == AbilityEffect::TIME_STOP) {
+            for (EnemyShot& shot : enemies.shots)
+                if (shot.active && InArea(abilities, ability, playerCenter, shot.position, ENEMY_SHOT_RADIUS)) shot.active = false;
+        }
+        // Arcane Ward: the more a spell hits on its first tick, the thicker. Each tick would refill it endlessly.
+        if (player.getCharacter().passive == Passive::ARCANE_MASTERY && hit > 0 && elapsed <= 0.0f)
+            player.AddBarrier(hit * ARCANE_WARD_PER_HIT * player.getLevel(), ARCANE_WARD_MAX * stats.maxHealth, ARCANE_WARD_TIME);
     }
 
     if (hits) abilities.tickTimer -= dt;
@@ -590,48 +610,53 @@ bool LearnAbility(Abilities& abilities, int ability)
     return false;
 }
 
-static Rectangle DrawMenuBox(int i, int ability)
+// The card of choice i, once its intro has started
+static bool MenuBox(int i, int ability, float time, Rectangle& box)
 {
-    Rectangle box = { (GetScreenWidth() - 640.0f) / 2.0f, 280.0f + i * 100.0f, 640.0f, 80.0f };
+    box = { (GetScreenWidth() - 640.0f) / 2.0f, 280.0f + i * 100.0f, 640.0f, 80.0f };
+    if (!CardIntro(box, i, time)) return false;
 
     DrawRectangleRec(box, Fade(DARKPURPLE, 0.85f));
     DrawRectangleLinesEx(box, 2.0f, WHITE);
     DrawAbilityIcon(ability, { box.x + 44.0f, box.y + 40.0f }, 52.0f, true);
-    return box;
+    return true;
 }
 
-static void DrawMenuTitle(const char* title)
+void DrawAbilityMenu(const Run& run, const Abilities& abilities, float time)
 {
-    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
-    DrawText(title, (GetScreenWidth() - MeasureText(title, 50)) / 2, 190, 50, GOLD);
-}
-
-void DrawAbilityMenu(const Run& run, const Abilities& abilities)
-{
-    DrawMenuTitle("NEW ABILITY");
+    DrawMenuTitle("NEW ABILITY", 190.0f, 50.0f, GOLD, time, true);
 
     for (int i = 0; i < UPGRADE_CHOICES; i++) {
         const Ability& ability = ABILITIES[run.choices[i]];
         const AbilitySlot* owned = FindAbility(abilities, run.choices[i]);
-        Rectangle box = DrawMenuBox(i, run.choices[i]);
+        Rectangle box;
+        if (!MenuBox(i, run.choices[i], time, box)) continue;
 
         const char* title = owned ? TextFormat("[%d]  %s  level %d -> %d", i + 1, ability.name, owned->level, owned->level + 1) : TextFormat("[%d]  %s  (new)", i + 1, ability.name);
         DrawText(title, (int)box.x + 90, (int)box.y + 10, 30, WHITE);
         DrawText(TextFormat("%s - %.0f mana, %.0f s", ability.description, ability.manaCost, ability.cooldown), (int)box.x + 90, (int)box.y + 48, 20, LIGHTGRAY);
+        DrawCardShine(box, i, time);
     }
 }
 
-void DrawReplaceMenu(const Run& run, const Abilities& abilities)
+void DrawReplaceMenu(const Run& run, const Abilities& abilities, float time)
 {
-    DrawMenuTitle(TextFormat("Replace with %s?", ABILITIES[run.pendingAbility].name));
+    DrawMenuTitle(TextFormat("Replace with %s?", ABILITIES[run.pendingAbility].name), 190.0f, 50.0f, GOLD, time, false);
 
     for (int i = 0; i < ABILITY_SLOTS; i++) {
         const Ability& ability = ABILITIES[abilities.slots[i].ability];
-        Rectangle box = DrawMenuBox(i, abilities.slots[i].ability);
+        Rectangle box;
+        if (!MenuBox(i, abilities.slots[i].ability, time, box)) continue;
 
         DrawText(TextFormat("[%d]  %s  level %d", i + 1, ability.name, abilities.slots[i].level), (int)box.x + 90, (int)box.y + 10, 30, WHITE);
         DrawText(ability.description, (int)box.x + 90, (int)box.y + 48, 20, LIGHTGRAY);
+        DrawCardShine(box, i, time);
     }
 
     DrawText("[4]  Go back", (GetScreenWidth() - MeasureText("[4]  Go back", 30)) / 2, 590, 30, WHITE);
+}
+
+const char* AbilityName(int ability)
+{
+    return ABILITIES[ability].name;
 }

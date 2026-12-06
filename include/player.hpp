@@ -20,6 +20,20 @@ enum class PlayerState {
     DEAD
 };
 
+enum class HealSource { REGEN, LIFE_STEAL, AURA, TAUNT, LEVEL, COUNT };
+
+// What happened over a run, shown on the game over screen
+struct RunTally {
+    int   kills = 0;
+    float dealt = 0.0f;      // damage that really landed, overkill excluded
+    float biggestHit = 0.0f; // as its number showed, overkill included
+    float taken = 0.0f;      // health lost
+    float absorbed = 0.0f;   // by a barrier or a spell shield
+    int   avoided = 0;       // hits dodged or blocked by the Shield item
+    float healed[(int)HealSource::COUNT] = {};
+    float manaSpent = 0.0f;  // also feeds the Resonance of the wizard
+};
+
 class Player : public Entity {
 private:
     float           xp;
@@ -42,9 +56,10 @@ private:
     float           shieldTimer = 0.0f; // seconds before the shield blocks again
     float           barrier = 0.0f;      // damage absorbed before the health, Rampart
     float           barrierTimer = 0.0f; // seconds before the barrier fades
+    float           barrierFull = 0.0f;  // the barrier's size at its fullest, for its drawing
     float           shownHeal = 0.0f;   // healed since the green number appeared
     float           healAge = 0.0f;     // seconds since the last heal of that number
-    float           manaSpent = 0.0f;   // over the run, for the Resonance of the wizard
+    RunTally        tally;
     PlayerState     state;      // logic state
     PlayerAnimState animState;  // rendering state
 
@@ -57,9 +72,12 @@ public:
     // Starts a new run with this character, its sprite sheet and its base stats
     void Reset(const Character& c, Texture2D tex, Vector2 pos);
     void TakeDamage(float amount);
-    float Heal(float amount); // returns the health really gained, under the maximum
+    float Heal(float amount, HealSource source); // returns the health really gained, under the maximum
     void OnHit(float dealt); // damage really dealt to an enemy, triggers the passive
-    void HealShown(float amount); // a heal shown as a green number over the hero
+    void HealShown(float amount, HealSource source); // a heal shown as a green number over the hero
+    // damage: as shown, landed: without the overkill
+    void CountHit(float damage, float landed, bool kill);
+    inline const RunTally& getTally() const { return tally; }
 
     // Plays an attack or ability animation toward the given side
     void PlayAction(PlayerAnimState anim, bool left, float duration);
@@ -68,9 +86,12 @@ public:
     void SpendMana(float amount);
     inline void AddShield() { shields++; }
     inline int getShields() const { return shields; }
-    inline void RaiseBarrier(float amount, float time) { barrier = std::max(barrier, amount); barrierTimer = time; }
+    inline void RaiseBarrier(float amount, float time) { barrier = std::max(barrier, amount); barrierFull = amount; barrierTimer = time; }
+    // Adds up to the cap, the timer starts again: the wizard's Arcane Ward
+    inline void AddBarrier(float amount, float cap, float time) { barrier = std::max(barrier, std::min(cap, barrier + amount)); barrierFull = cap; barrierTimer = time; }
     inline bool hasBarrier() const { return barrier > 0.0f; }
-    inline int getResonance() const { return (int)(manaSpent / ARCANE_RESONANCE_MANA); } // stacks earned so far
+    inline float getBarrier() const { return barrier; }
+    inline int getResonance() const { return (int)(tally.manaSpent / ARCANE_RESONANCE_MANA); } // stacks earned so far
     void RestoreMana(float amount);
     inline bool isFacingLeft() const { return facingLeft; }
     inline AttackClass getAttackClass() const { return character.attackClass; }
