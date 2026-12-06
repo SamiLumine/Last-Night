@@ -10,12 +10,16 @@ float EaseOutCubic(float t); // 0 to 1, fast then slow
 float EaseOutBack(float t);  // 0 to 1, overshoots a little before settling
 
 void DrawBackdrop(float time); // dims the game behind a menu, fading in
-// Centered on the screen at y. rays: golden rays turning behind it, for a reward.
 void DrawShadowedText(const char* text, int x, int y, int size, Color color); // readable over pictures
+// Centered on the screen at y. rays: golden rays turning behind it, for a reward.
 void DrawMenuTitle(const char* text, float y, float size, Color color, float time, bool rays);
 // Moves card index of a menu along its intro. False while it has not appeared yet.
 bool CardIntro(Rectangle& box, int index, float time);
 void DrawCardShine(Rectangle box, int index, float time); // a white flash fading as the card lands, drawn over it
+
+// Pixel art icons of assets/icons/, 24x24 pixels. Only whole scales keep their pixels sharp.
+Texture2D LoadIcon(const char* name);
+void DrawPixelIcon(const Texture2D& icon, Vector2 center, int scale, Color tint);
 
 // A short line rising and fading under the clock, after a choice. Ages with each draw.
 void ShowToast(const char* text, Color color);

@@ -33,6 +33,7 @@ void Player::Reset(const Character& c, Texture2D tex, Vector2 pos) {
     facingLeft = false;
     invulnTimer = 0.0f;
     shields = 0;
+    whetstones = 0;
     shieldTimer = 0.0f;
     barrier = 0.0f;
     barrierTimer = 0.0f;

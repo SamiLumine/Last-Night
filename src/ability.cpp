@@ -77,7 +77,7 @@ static_assert(ABILITIES[ARCANE_RAY].heroes == WIZARD && ABILITIES[ARCANE_RAY].sh
 static const char* ICON_PATHS[] = { "dash", "wind-slash", "phantom-dance", "iaido", "arcane-ray", "fire-rain", "frost-nova",
                                     "piercing-arrow", "arrow-rain", "charge", "taunt", "rampart", "pommel-strike", "time-stop" };
 static_assert(std::size(ICON_PATHS) == std::size(ABILITIES), "one icon per ability");
-static Texture2D icons[ABILITY_COUNT] = {}; // empty until AbilityIconsLoad, as in the simulator
+static Texture2D abilityIcons[ABILITY_COUNT] = {}; // empty until AbilityIconsLoad, as in the simulator
 
 static constexpr int CountAbilities(unsigned hero)
 {
@@ -94,19 +94,18 @@ static const char* SLOT_LABELS[ABILITY_SLOTS] = { "A", "Z", "E" };
 
 void AbilityIconsLoad()
 {
-    for (int i = 0; i < ABILITY_COUNT; i++) icons[i] = LoadTexture(TextFormat("assets/icons/%s.png", ICON_PATHS[i]));
+    for (int i = 0; i < ABILITY_COUNT; i++) abilityIcons[i] = LoadIcon(ICON_PATHS[i]);
 }
 
 void AbilityIconsUnload()
 {
-    for (Texture2D& icon : icons) UnloadTexture(icon);
+    for (Texture2D& icon : abilityIcons) UnloadTexture(icon);
 }
 
 // scale: whole pixels per icon pixel, to keep the pixel art sharp. Greyed out when it cannot be cast
 static void DrawAbilityIcon(int ability, Vector2 center, int scale, bool enabled)
 {
-    const Texture2D& icon = icons[ability];
-    DrawTextureEx(icon, { floorf(center.x - icon.width * scale / 2.0f), floorf(center.y - icon.height * scale / 2.0f) }, 0.0f, (float)scale, enabled ? WHITE : GRAY);
+    DrawPixelIcon(abilityIcons[ability], center, scale, enabled ? WHITE : GRAY);
 }
 
 static Vector2 Center(const Player& player)

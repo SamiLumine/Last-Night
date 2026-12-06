@@ -7,9 +7,11 @@
 
 // Found in the chests that elites and bosses leave
 enum class Item {
-    MAGNET, // collects every crystal on the ground
-    BOMB,   // hits every enemy on screen
-    SHIELD, // kept for the run: blocks a hit now and then
+    BOMB,      // hits every enemy on screen
+    SHIELD,    // kept for the run, as the ones below: blocks a hit now and then
+    ELIXIR,    // more max health, healed at once
+    WHETSTONE, // more damage to elites and bosses
+    HOURGLASS, // shorter ability cooldowns
     COUNT
 };
 constexpr int ITEM_COUNT = (int)Item::COUNT;
@@ -17,8 +19,10 @@ constexpr int ITEM_COUNT = (int)Item::COUNT;
 // Fills run.choices with distinct items
 void RollItems(Run& run);
 
-// A magnet and a bomb act at once, a shield stays for the run
+// A bomb acts at once, the other items last for the run
 void ApplyItem(Item item, Combat& combat, EnemyPool& enemies, Player& player);
 
+void ItemIconsLoad();
+void ItemIconsUnload();
 void DrawItemMenu(const Run& run, const Player& player, float time); // time: since it opened
 const char* ItemName(Item item);

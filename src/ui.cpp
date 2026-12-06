@@ -47,6 +47,16 @@ void DrawBackdrop(float time)
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f * EaseOutCubic(time / FADE_TIME)));
 }
 
+Texture2D LoadIcon(const char* name)
+{
+    return LoadTexture(TextFormat("assets/icons/%s.png", name));
+}
+
+void DrawPixelIcon(const Texture2D& icon, Vector2 center, int scale, Color tint)
+{
+    DrawTextureEx(icon, { floorf(center.x - icon.width * scale / 2.0f), floorf(center.y - icon.height * scale / 2.0f) }, 0.0f, (float)scale, tint);
+}
+
 void DrawShadowedText(const char* text, int x, int y, int size, Color color)
 {
     DrawText(text, x + size / 15 + 1, y + size / 15 + 1, size, Fade(BLACK, 0.7f * color.a / 255.0f));

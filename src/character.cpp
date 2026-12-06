@@ -88,7 +88,7 @@ static Texture2D passiveIcons[std::size(PASSIVE_ICON_PATHS)] = {};
 
 void PassiveIconsLoad()
 {
-    for (size_t i = 0; i < std::size(PASSIVE_ICON_PATHS); i++) passiveIcons[i] = LoadTexture(TextFormat("assets/icons/%s.png", PASSIVE_ICON_PATHS[i]));
+    for (size_t i = 0; i < std::size(PASSIVE_ICON_PATHS); i++) passiveIcons[i] = LoadIcon(PASSIVE_ICON_PATHS[i]);
 }
 
 void PassiveIconsUnload()
