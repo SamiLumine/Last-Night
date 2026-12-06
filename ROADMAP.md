@@ -3,10 +3,10 @@
 État du travail et décisions prises. À lire en premier en reprenant le projet, et à tenir à jour. Ce qui est **dans** le jeu est décrit dans `GAMEPLAY.md`.
 
 ## Reprendre ici
-Tout le travail jusqu'à l'étape 54 est fusionné dans `main` (pull request #36, 6 décembre 2026). L'étape 55 (mobilité : le Dash de l'archère la fait planer, le mage gagne Invisibility) est validée en jeu et poussée sur la branche `mobility` (6 décembre 2026) ; sa pull request #37 est ouverte, pas encore fusionnée. L'étape 56 (nouveaux sorts : Crimson Moon et Counter Stance pour l'épéiste, Earthbreaker pour le chevalier, cinq sorts par héros) et l'étape 57 (Wings : le Dash de l'archère devient un vol vertical à 240 px avec des ailes, chaque tir en vol touche 3 ennemis) sont validées en jeu et poussées sur la branche `new-spells`, partie de `mobility` (6 décembre 2026). **Prochaine session : les succès** (décidé par l'auteur le 6 décembre 2026, point 3), puis le rééquilibrage des classes (point 4), qui lève le report de l'équilibrage (point 9). Prochaines étapes, dans l'ordre :
-1. Fusion de la pull request #37 (`mobility` vers `main`).
-2. Pull request de `new-spells` vers `main`, après la fusion de #37.
-3. **Succès** (prochaine session, demandés le 6 décembre 2026) : une nouvelle fonctionnalité, avec sa **sauvegarde** sur disque (aujourd'hui seul le meilleur temps est gardé) et une **icône** par succès. La liste des succès et leur affichage sont à proposer à l'auteur avant de coder.
+Tout le travail jusqu'à l'étape 57 est fusionné dans `main` (pull requests #37 et #38, 6 décembre 2026). L'étape 58 (**succès** : quarante succès difficiles, seuils réglés au simulateur, avec icônes, bannière en partie, écran Achievements de deux pages depuis le titre et la pause, sauvegarde dans `achievements.txt`) est validée en jeu et poussée sur la branche `achievements` (6 décembre 2026). Ensuite, le rééquilibrage des classes (point 4), qui lève le report de l'équilibrage (point 9). Prochaines étapes, dans l'ordre :
+1. Pull request de `achievements` vers `main`.
+2. Fusion de cette pull request par l'auteur.
+3. ~~Succès~~ : fait à l'étape 58 (liste et affichage validés par l'auteur le 6 décembre 2026).
 4. **Rééquilibrage des classes** (après les succès) : épéiste, mage, archère et chevalier, avec le simulateur (`.claude/tools/sim`) et les points « À rejouer » ; les points 6 (mage), 7 (soin du Knight) et 10 en font partie.
 5. Codex, pistes non faites : montrer en partie le niveau des sorts appris, ajouter les stats de départ et la croissance (déjà sur les cartes de sélection).
 6. **Buff du mage** (décidé le 6 décembre 2026, à faire avec le rééquilibrage) : lui donner un moyen de se régénérer. Sa régénération de départ est tombée à 0,5 PV/s à l'étape 43, en échange d'Arcane Ward. Pistes à proposer : soin lié au mana dépensé, à la Résonance ou aux ennemis touchés par ses sorts.
@@ -123,7 +123,8 @@ Réglé avec un simulateur (vrai code du jeu, robot de trois niveaux, centaines 
 - [x] Pause et coupure du son (étape 29) : `Échap` met en pause (reprendre, `R` recommencer, `C` changer de héros, `Q` quitter) au lieu de fermer la fenêtre, et quitte depuis le choix du héros ; `M` coupe ou remet tout le son. Touches aux positions AZERTY, comme `A Z E`
 - [x] Meilleur temps par héros (étape 30) : enregistré à la mort dans `records.txt` à côté de l'exécutable, affiché sur l'écran de choix et au game over. Une run abandonnée ne compte pas
 - [x] Volume réglable en pause, `←` `→` par pas de 10 % (étape 45)
-- [ ] Sauvegarde d'autre chose que le meilleur temps (volume compris)
+- [x] Succès (étape 58, demandés le 6 décembre 2026, puis doublés et durcis à la demande) : quarante succès avec icônes, gardés dans `achievements.txt` avec des compteurs cumulés ; bannière en partie, écran Achievements depuis le titre et la pause
+- [ ] Sauvegarde du volume
 - [x] Coffres et objets (étape 36, à la demande) : chaque élite et chaque boss laisse un coffre ; le toucher fige le jeu et propose 3 objets. Aimant (tous les cristaux), Bombe (10 × les dégâts à tout l'écran), Bouclier (bloque un coup toutes les 20 s, divisées par le nombre de boucliers). Choix des objets et du menu par l'auteur. **À juger en jouant** : visibilité du coffre, intérêt de chaque objet
 - [x] D'autres objets (étape 48, à la demande : « remplacer l'aimant par autre chose de plus utile ») : l'Aimant part ; Élixir (+15 % de PV max, soignés), Pierre à aiguiser (+20 % de dégâts contre élites et boss, cumulable), Sablier (recharges ×0,85). Le menu tire 3 objets parmi 5. **À juger en jouant** : l'intérêt de chaque objet
 - [ ] Une icône des objets gardés (Bouclier, Pierre à aiguiser) dans le HUD

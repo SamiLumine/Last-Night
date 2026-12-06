@@ -13,7 +13,8 @@ enum class RunPhase {
     CHEST,    // paused, waiting for an item choice
     GAME_OVER,
     PAUSED,   // Esc during the run
-    CODEX     // every hero's passive and spells, opened from the title or the pause
+    CODEX,    // every hero's passive and spells, opened from the title or the pause
+    ACHIEVEMENTS // unlocked and locked achievements, opened from the title or the pause
 };
 
 struct Run {

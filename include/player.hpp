@@ -32,6 +32,10 @@ struct RunTally {
     int   avoided = 0;       // hits dodged or blocked by the Shield item
     float healed[(int)HealSource::COUNT] = {};
     float manaSpent = 0.0f;  // also feeds the Resonance of the wizard
+    int   elites = 0;        // kills by rank and kind, for the achievements
+    int   bosses = 0;
+    int   summoners = 0;
+    int   flightKills = 0;   // while the archer flies with Wings
 };
 
 class Player : public Entity {
@@ -89,6 +93,7 @@ public:
     void HealShown(float amount, HealSource source); // a heal shown as a green number over the hero
     // damage: as shown, landed: without the overkill
     void CountHit(float damage, float landed, bool kill);
+    void CountKill(bool elite, bool boss, bool summoner); // once per foe killed
     inline const RunTally& getTally() const { return tally; }
 
     // Plays an attack or ability animation toward the given side

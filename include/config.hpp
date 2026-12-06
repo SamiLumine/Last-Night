@@ -402,3 +402,34 @@ constexpr float UPGRADE_PICKUP_RADIUS = 50.0f;
 constexpr float UPGRADE_XP_GAIN       = 0.3f;
 
 static_assert(XP_BASE > 0 && XP_GROWTH >= 0, "a level must cost XP");
+
+// Achievements: what each one asks. Set with the simulator (step 58): each one is out of reach of most runs.
+constexpr int   ACH_VETERAN_TIME    = 600;   // seconds survived with a given hero
+constexpr int   ACH_MASTER_TIME     = 900;   // seconds survived with a given hero
+constexpr int   ACH_LAST_NIGHT_TIME = 1200;  // seconds survived with any hero
+constexpr int   ACH_RUN_KILLS       = 2000;  // in one run
+constexpr int   ACH_MASSACRE_KILLS  = 4000;  // in one run
+constexpr int   ACH_TOTAL_KILLS     = 25000; // over every run
+constexpr int   ACH_ALL_KILLS       = 100000; // over every run
+constexpr int   ACH_WARLORDS        = 2;     // Goblin Warlords in one run
+constexpr int   ACH_RUN_SUMMONERS   = 25;    // Evil Wizards in one run
+constexpr int   ACH_SUMMONERS       = 1000;  // Evil Wizards, over every run
+constexpr int   ACH_ELITES          = 100;   // over every run
+constexpr int   ACH_RUN_ELITES      = 8;     // in one run
+constexpr int   ACH_RESONANCE       = 50;    // stacks of the wizard's Resonance
+constexpr int   ACH_FLIGHT_KILLS    = 1000;  // while the archer flies, over every run
+constexpr int   ACH_LEVEL           = 50;
+constexpr int   ACH_HIGH_LEVEL      = 100;
+constexpr int   ACH_SPELL_LEVEL     = 5;     // one spell
+constexpr int   ACH_ARCHMAGE_LEVEL  = 8;     // one spell
+constexpr int   ACH_ARSENAL_LEVEL   = 3;     // every slot at once
+constexpr int   ACH_CHESTS          = 50;    // opened, over every run
+constexpr int   ACH_KEPT_ITEMS      = 3;     // Shields, or Whetstones, held at once
+constexpr int   ACH_BIG_HIT         = 10000; // damage of one hit
+constexpr int   ACH_UNTOUCHED_TIME  = 240;   // seconds from the start without losing health
+constexpr int   ACH_PURIST_TIME     = 300;   // seconds from the start without casting a spell
+constexpr int   ACH_ASCETIC_TIME    = 600;   // seconds from the start without opening a chest
+constexpr float ACH_CLOSE_CALL      = 0.1f;  // share of the maximum health to fall under, before healing back to full
+constexpr int   ACH_RUNS            = 100;   // finished, over every run
+constexpr int   ACH_PLAY_MINUTES    = 600;   // survived, over every run
+constexpr float ACH_BANNER_TIME     = 3.0f;  // seconds an unlock stays on screen

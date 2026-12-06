@@ -1,4 +1,5 @@
 #include "raylib.h"
+#include "../include/achievement.hpp"
 #include "../include/ability.hpp"
 #include "../include/audio.hpp"
 #include "../include/background.hpp"
@@ -70,29 +71,28 @@ static void DrawTitle(float time, int selected)
     DrawTextCentered("How long will you last?", 310, 30, Fade(LIGHTGRAY, EaseOutCubic(time - 0.3f)));
 
     const float width = 320.0f, x = (GetScreenWidth() - width) / 2.0f;
-    DrawMenuButton({ x, 420.0f, width, 60.0f }, "Play", nullptr, selected == 0, 0, time - 0.4f); // after the title
-    DrawMenuButton({ x, 494.0f, width, 60.0f }, "Codex", nullptr, selected == 1, 1, time - 0.4f);
-    DrawMenuButton({ x, 568.0f, width, 60.0f }, "Quit", "Esc", selected == 2, 2, time - 0.4f);
+    const char* labels[] = { "Play", "Codex", "Achievements", "Quit" };
+    for (int i = 0; i < 4; i++) DrawMenuButton({ x, 400.0f + i * 68.0f, width, 58.0f }, labels[i], i == 3 ? "Esc" : nullptr, selected == i, i, time - 0.4f); // after the title
     DrawText("Up / Down: choose    Enter: confirm", 20, GetScreenHeight() - 40, 20, GRAY);
 }
 
-static const char* MENU_LABELS[] = { "Resume", "Codex", "Restart", "Change hero", "Quit" }; // the order of the buttons in main
-static const char* MENU_KEYS[]   = { "Esc", nullptr, "R", "C", "Q" };
+static const char* MENU_LABELS[] = { "Resume", "Codex", "Achievements", "Restart", "Change hero", "Quit" }; // the order of the buttons in main
+static const char* MENU_KEYS[]   = { "Esc", nullptr, nullptr, "R", "C", "Q" };
 static const int MENU_COUNT = (int)std::size(MENU_LABELS);
-static const int GAME_OVER_FIRST = 2; // the game over keeps the last three
+static const int GAME_OVER_FIRST = 3; // the game over keeps the last three
 
 // Buttons and volume on the left, the run so far on the right
 static void DrawPauseMenu(const Player& player, const Run& run, const Abilities& abilities, const Texture2D& heroTexture, int volume, bool muted, int selected, float time)
 {
     DrawMenuTitle("PAUSE", 72.0f, 72.0f, WHITE, time, false); // under the clock
-    const Rectangle left = { 110.0f, 172.0f, 400.0f, 440.0f };
-    const Rectangle right = { 540.0f, 172.0f, 630.0f, 440.0f };
+    const Rectangle left = { 110.0f, 172.0f, 400.0f, 470.0f };
+    const Rectangle right = { 540.0f, 172.0f, 630.0f, 470.0f };
     DrawPanel(left, time);
     DrawPanel(right, time);
 
-    for (int i = 0; i < MENU_COUNT; i++) DrawMenuButton({ left.x + 24.0f, left.y + 24.0f + i * 64.0f, left.width - 48.0f, 54.0f }, MENU_LABELS[i], MENU_KEYS[i], selected == i, i, time);
+    for (int i = 0; i < MENU_COUNT; i++) DrawMenuButton({ left.x + 24.0f, left.y + 20.0f + i * 58.0f, left.width - 48.0f, 50.0f }, MENU_LABELS[i], MENU_KEYS[i], selected == i, i, time);
 
-    const int vx = (int)left.x + 24, vy = (int)left.y + 350;
+    const int vx = (int)left.x + 24, vy = (int)left.y + 372;
     DrawText("Volume", vx, vy, 22, LIGHTGRAY);
     const char* level = muted ? "Muted" : TextFormat("%d%%", volume * 10);
     DrawText(level, (int)(left.x + left.width) - 24 - MeasureText(level, 22), vy, 22, muted ? RED : WHITE);
@@ -238,9 +238,12 @@ int main()
     UpgradeIconsLoad();
     ItemIconsLoad();
     Texture2D sprintIcon = LoadIcon("sprint");
+    AchievementIconsLoad();
 
     float best[CHARACTER_COUNT];
     LoadRecords(best);
+    Achievements achievements;
+    AchievementsLoad(achievements);
 
     int chosen = 0;
     Player player(CHARACTERS[chosen], PLAYER_START, {0.0f, 0.0f}, characterTextures[chosen], CHARACTERS[chosen].base);
@@ -259,7 +262,7 @@ int main()
 
     int volume = 10;    // master volume in tenths, set with the arrows in the pause menu
     int menuIndex = 0;  // the highlighted button or hero card of the current screen
-    RunPhase codexReturn = RunPhase::TITLE; // the screen the codex was opened from
+    RunPhase codexReturn = RunPhase::TITLE; // the screen the codex or the achievements were opened from
     bool muted = false; // M keeps the volume for when the sound comes back
 
     MusicStart(Track::TITLE);
@@ -282,11 +285,11 @@ int main()
         }
         SetMasterVolume(muted ? 0.0f : volume / 10.0f);
 
-        // The buttons, taken with Enter; each keeps its own key too. Title: Play, Codex, Quit. Pause: MENU_LABELS. Game over: the last three.
+        // The buttons, taken with Enter; each keeps its own key too. Title: Play, Codex, Achievements, Quit. Pause: MENU_LABELS. Game over: the last three.
         int button = -1;
-        if (screen == RunPhase::TITLE) button = MenuNavigate(menuIndex, 3, false);
+        if (screen == RunPhase::TITLE) button = MenuNavigate(menuIndex, 4, false);
         if (paused) button = MenuNavigate(menuIndex, MENU_COUNT, false);
-        if (deathShown) button = MenuNavigate(menuIndex, 3, true) + GAME_OVER_FIRST; // as in the pause menu, without Resume and Codex
+        if (deathShown) button = MenuNavigate(menuIndex, 3, true) + GAME_OVER_FIRST; // as in the pause menu, without Resume, Codex and Achievements
         if (deathShown && button == GAME_OVER_FIRST - 1) button = -1;
         if (screen == RunPhase::CODEX) {
             MenuNavigate(menuIndex, CHARACTER_COUNT, true);
@@ -294,12 +297,13 @@ int main()
                 if (IsKeyPressed(KEY_ONE + i)) menuIndex = i;
             }
         }
+        if (screen == RunPhase::ACHIEVEMENTS) MenuNavigate(menuIndex, ACHIEVEMENT_PAGES, true); // menuIndex: the page shown
 
         if (IsKeyPressed(KEY_ESCAPE)) {
             if (screen == RunPhase::PLAYING) { run.phase = RunPhase::PAUSED; MusicPause(true); }
             else if (paused) { run.phase = RunPhase::PLAYING; MusicPause(false); }
             else if (screen == RunPhase::SELECT) run.phase = RunPhase::TITLE;
-            else if (screen == RunPhase::CODEX) run.phase = codexReturn;
+            else if (screen == RunPhase::CODEX || screen == RunPhase::ACHIEVEMENTS) run.phase = codexReturn;
             else if (screen == RunPhase::TITLE) quit = true;
         }
         else if (screen == RunPhase::TITLE && button == 0) {
@@ -311,16 +315,21 @@ int main()
             codexReturn = screen;
             run.phase = RunPhase::CODEX;
         }
-        else if ((screen == RunPhase::TITLE && button == 2) || ((paused || deathShown) && (button == 4 || IsKeyPressed(KEY_A)))) quit = true; // Q on an AZERTY keyboard
+        else if ((screen == RunPhase::TITLE || paused) && button == 2) {
+            PlaySfx(Sfx::SELECT);
+            codexReturn = screen;
+            run.phase = RunPhase::ACHIEVEMENTS;
+        }
+        else if ((screen == RunPhase::TITLE && button == 3) || ((paused || deathShown) && (button == 5 || IsKeyPressed(KEY_A)))) quit = true; // Q on an AZERTY keyboard
         else if (paused && button == 0) { run.phase = RunPhase::PLAYING; MusicPause(false); }
 
-        if ((deathShown || paused) && (button == 3 || IsKeyPressed(KEY_C))) {
+        if ((deathShown || paused) && (button == 4 || IsKeyPressed(KEY_C))) {
             run.phase = RunPhase::SELECT;
             MusicStart(Track::TITLE);
         }
 
         int start = -1; // character of the run to start
-        if ((deathShown || paused) && (button == 2 || IsKeyPressed(KEY_R))) start = chosen;
+        if ((deathShown || paused) && (button == 3 || IsKeyPressed(KEY_R))) start = chosen;
         if (screen == RunPhase::SELECT) {
             for (int i = 0; i < CHARACTER_COUNT; i++) {
                 if (IsKeyPressed(KEY_ONE + i)) start = i;
@@ -332,6 +341,8 @@ int main()
         if (start >= 0) {
             PlaySfx(Sfx::SELECT);
             MusicStart(Track::LEVEL1);
+            AchievementsEndRun(achievements, player); // the run left, if any, before its tally is cleared
+            AchievementsStartRun(achievements);
             chosen = start;
             run = Run{};
             run.phase = RunPhase::PLAYING;
@@ -397,6 +408,7 @@ int main()
                 PlaySfx(Sfx::SELECT);
                 ShowToast(ItemName((Item)run.choices[i]), ORANGE);
                 ApplyItem((Item)run.choices[i], combat, enemies, player);
+                achievements.runChests++;
                 Resume(run, player, abilities, combat);
                 break;
             }
@@ -425,6 +437,8 @@ int main()
                     run.record = true;
                     SaveRecords(best);
                 }
+                AchievementsUpdate(achievements, run, player, abilities); // what the last frame reached
+                AchievementsEndRun(achievements, player);
             }
             else if (combat.chestsFound > 0 || player.CanLevelUp()) {
                 Resume(run, player, abilities, combat);
@@ -438,13 +452,16 @@ int main()
             player.AnimateDeath(world, dt);
         }
 
+        AchievementsUpdate(achievements, run, player, abilities);
+
         if (run.phase != shownPhase) {
             if (shownPhase == RunPhase::PLAYING) overlayTime = 0.0f;
-            const bool fromCodex = shownPhase == RunPhase::CODEX;
+            const int back = shownPhase == RunPhase::CODEX ? 1 : shownPhase == RunPhase::ACHIEVEMENTS ? 2 : 0; // the button that opened it
             shownPhase = run.phase;
             phaseTime = 0.0f;
             if (run.phase == RunPhase::SELECT || run.phase == RunPhase::CODEX) menuIndex = chosen; // the hero of the last run stays highlighted
-            else menuIndex = fromCodex ? 1 : 0; // back on the Codex button
+            else if (run.phase == RunPhase::ACHIEVEMENTS) menuIndex = 0; // the first page
+            else menuIndex = back; // back on the button that opened the screen
         }
         const float frameTime = GetFrameTime(); // the menus animate while the game is frozen
         phaseTime += frameTime;
@@ -458,7 +475,7 @@ int main()
         BackgroundDraw(layers, LAYER_COUNT);
 
         if (run.phase == RunPhase::TITLE) DrawTitle(phaseTime, menuIndex);
-        else if (!(run.phase == RunPhase::CODEX && codexReturn == RunPhase::TITLE)) { // no run behind a codex opened from the title
+        else if (!((run.phase == RunPhase::CODEX || run.phase == RunPhase::ACHIEVEMENTS) && codexReturn == RunPhase::TITLE)) { // no run behind a screen opened from the title
             // Follow the player horizontally
             float halfWidth = GetScreenWidth() / 2.0f;
             Rectangle playerHitbox = player.getHitbox();
@@ -484,7 +501,7 @@ int main()
             FormatTime(clock, sizeof clock, run.time);
             if (combat.flash > 0.0f) DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(WHITE, 0.6f * combat.flash / BOMB_FLASH_TIME));
 
-            if (run.phase != RunPhase::SELECT && run.phase != RunPhase::CODEX) { // no run yet: the HUD would show the previous hero; the codex covers the screen
+            if (run.phase != RunPhase::SELECT && run.phase != RunPhase::CODEX && run.phase != RunPhase::ACHIEVEMENTS) { // no run yet: the HUD would show the previous hero; the codex and the achievements cover the screen
                 DrawHealthBar(hud, player.getStats(), player.getBarrier());
                 DrawXpBar(hud, player);
                 DrawPassive(player.getCharacter(), player.getPassiveStacks());
@@ -535,11 +552,16 @@ int main()
             DrawBackdrop(codexReturn == RunPhase::TITLE ? phaseTime : overlayTime);
             DrawCodex(menuIndex, characterTextures, phaseTime);
         }
+        else if (run.phase == RunPhase::ACHIEVEMENTS) {
+            DrawBackdrop(codexReturn == RunPhase::TITLE ? phaseTime : overlayTime);
+            DrawAchievements(achievements, player, menuIndex, phaseTime);
+        }
         else if (muted) {
             DrawText("Muted (M)", GetScreenWidth() - MeasureText("Muted (M)", 20) - 20, 20, 20, LIGHTGRAY);
         }
         if (run.phase == RunPhase::SELECT) DrawText("Esc: back", 20, GetScreenHeight() - 40, 20, LIGHTGRAY);
         DrawToasts(frameTime);
+        DrawAchievementBanner(achievements, frameTime);
 
         // Fades from black: the game at launch, each run at its start
         const float FADE_IN = 0.5f;
@@ -549,6 +571,8 @@ int main()
         EndDrawing();
     }
 
+    AchievementsEndRun(achievements, player); // a run left by closing the game still counts
+    AchievementIconsUnload();
     for (Texture2D texture : characterTextures) UnloadTexture(texture);
     for (Texture2D texture : enemyTextures) UnloadTexture(texture);
     UnloadTexture(arrowTexture);

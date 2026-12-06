@@ -16,6 +16,7 @@ void DrawMenuTitle(const char* text, float y, float size, Color color, float tim
 // Moves card index of a menu along its intro. False while it has not appeared yet.
 bool CardIntro(Rectangle& box, int index, float time);
 void DrawCardShine(Rectangle box, int index, float time); // a white flash fading as the card lands, drawn over it
+void DrawPadlock(Vector2 center); // what is still locked: an empty ability slot, an achievement
 
 // Pixel art icons of assets/icons/, 24x24 pixels. Only whole scales keep their pixels sharp.
 Texture2D LoadIcon(const char* name);
