@@ -11,7 +11,7 @@ enum class AttackClass {
 
 // Unique to each character
 enum class Passive {
-    LIFE_STEAL,       // every hit heals
+    BLOODTHIRST,      // every hit heals, every kill adds Rage
     EXPLOSIVE_ARROWS, // critical arrows explode
     ARCANE_MASTERY,   // spells hit harder, bolts give mana back
     BASTION           // armor with each level, an aura that hurts the enemies around
@@ -59,6 +59,7 @@ struct Growth {
     float armor;
     float attackDamage;
     float critChance;
+    float dodge;
 };
 
 // Who a hero is, for what only some heroes can have (abilities)
@@ -100,10 +101,10 @@ inline float AuraDamage(const Stats& stats) { return stats.maxHealth * KNIGHT_AU
 inline float EffectiveHealth(const Stats& stats) { return stats.maxHealth / (1.0f - stats.armor); }
 
 // Passive badge next to the health bar, with its description when the mouse hovers it
-void DrawPassive(const Character& character, int stacks); // stacks: Resonance of the wizard, shown beside it
+void DrawPassive(const Character& character, int stacks); // stacks: Resonance of the wizard or Rage of the swordsman, shown beside it
 
 // Every stat, in a narrow column on the right of the screen
-void DrawStatsPanel(const Character& character, const Stats& stats);
+void DrawStatsPanel(const Character& character, const Stats& stats, int stacks); // stacks: as DrawPassive
 
 // Character choice at launch. textures: one per character, in the order of CHARACTERS.
 void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float best[CHARACTER_COUNT], float time); // best: seconds, 0 = none; time: since it opened

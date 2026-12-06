@@ -347,7 +347,7 @@ int main()
             if (run.phase != RunPhase::SELECT) { // no run yet: the HUD would show the previous hero
                 DrawHealthBar(hud, player.getStats(), player.getBarrier());
                 DrawXpBar(hud, player);
-                DrawPassive(player.getCharacter(), player.getResonance());
+                DrawPassive(player.getCharacter(), player.getPassiveStacks());
                 DrawTakenUpgrades(run);
                 AbilitiesDrawHud(abilities, player.getStats());
                 DrawSprintHud(player);
@@ -367,7 +367,7 @@ int main()
 
             // Stats help choosing: always shown during a choice, else while TAB is held
             bool choosing = run.phase == RunPhase::LEVEL_UP || run.phase == RunPhase::ABILITY || run.phase == RunPhase::REPLACE;
-            if (choosing || (run.phase == RunPhase::PLAYING && IsKeyDown(KEY_TAB))) DrawStatsPanel(player.getCharacter(), player.getStats());
+            if (choosing || (run.phase == RunPhase::PLAYING && IsKeyDown(KEY_TAB))) DrawStatsPanel(player.getCharacter(), player.getStats(), player.getPassiveStacks());
 
             if (run.phase == RunPhase::GAME_OVER) {
                 // The screen darkens while the hero falls, the text comes once the body lies still

@@ -42,29 +42,31 @@ static const SpriteSheet KNIGHT_SHEET = {
 // maxHealth, currentHealth, speed, dodge, attackDamage, attackInterval, pickupRadius, regen, xpGain,
 // maxMana, currentMana, manaRegen, abilityCooldown, critChance, critDamage, armor, invulnTime
 const Character CHARACTERS[CHARACTER_COUNT] = {
-    { Hero::SWORDSMAN, "Swordsman", "Melee", AttackClass::MELEE, Passive::LIFE_STEAL, "Life Steal", &SWORDSMAN_SHEET,
+    { Hero::SWORDSMAN, "Swordsman", "Melee", AttackClass::MELEE, Passive::BLOODTHIRST, "Bloodthirst", &SWORDSMAN_SHEET,
       { SWORDSMAN_MAX_HEALTH, SWORDSMAN_MAX_HEALTH, SWORDSMAN_SPEED, SWORDSMAN_DODGE, SWORDSMAN_DAMAGE, SWORDSMAN_ATTACK_INTERVAL, PICKUP_RADIUS, SWORDSMAN_REGEN, 1.0f,
         PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, SWORDSMAN_CRIT_CHANCE, CRIT_DAMAGE, SWORDSMAN_ARMOR, SWORDSMAN_INVULN_TIME },
-      { SWORDSMAN_GROWTH_HEALTH, SWORDSMAN_GROWTH_ARMOR, SWORDSMAN_GROWTH_DAMAGE, SWORDSMAN_GROWTH_CRIT }, false },
+      { SWORDSMAN_GROWTH_HEALTH, SWORDSMAN_GROWTH_ARMOR, SWORDSMAN_GROWTH_DAMAGE, SWORDSMAN_GROWTH_CRIT, SWORDSMAN_GROWTH_DODGE }, false },
     { Hero::WIZARD, "Wizard", "Caster", AttackClass::RANGED, Passive::ARCANE_MASTERY, "Arcane Mastery", &WIZARD_SHEET,
       { WIZARD_MAX_HEALTH, WIZARD_MAX_HEALTH, WIZARD_SPEED, WIZARD_DODGE, WIZARD_DAMAGE, WIZARD_ATTACK_INTERVAL, PICKUP_RADIUS, WIZARD_REGEN, 1.0f,
         PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, WIZARD_CRIT_CHANCE, CRIT_DAMAGE, WIZARD_ARMOR, WIZARD_INVULN_TIME },
-      { WIZARD_GROWTH_HEALTH, WIZARD_GROWTH_ARMOR, WIZARD_GROWTH_DAMAGE, WIZARD_GROWTH_CRIT }, true },
+      { WIZARD_GROWTH_HEALTH, WIZARD_GROWTH_ARMOR, WIZARD_GROWTH_DAMAGE, WIZARD_GROWTH_CRIT, WIZARD_GROWTH_DODGE }, true },
     { Hero::ARCHER, "Archer", "Ranged", AttackClass::RANGED, Passive::EXPLOSIVE_ARROWS, "Explosive Arrows", &ARCHER_SHEET,
       { ARCHER_MAX_HEALTH, ARCHER_MAX_HEALTH, ARCHER_SPEED, ARCHER_DODGE, ARCHER_DAMAGE, ARCHER_ATTACK_INTERVAL, PICKUP_RADIUS, ARCHER_REGEN, 1.0f,
         PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, ARCHER_CRIT_CHANCE, ARCHER_CRIT_DAMAGE, ARCHER_ARMOR, ARCHER_INVULN_TIME },
-      { ARCHER_GROWTH_HEALTH, ARCHER_GROWTH_ARMOR, ARCHER_GROWTH_DAMAGE, ARCHER_GROWTH_CRIT }, true },
+      { ARCHER_GROWTH_HEALTH, ARCHER_GROWTH_ARMOR, ARCHER_GROWTH_DAMAGE, ARCHER_GROWTH_CRIT, ARCHER_GROWTH_DODGE }, true },
     { Hero::KNIGHT, "Knight", "Tank", AttackClass::MELEE, Passive::BASTION, "Bastion", &KNIGHT_SHEET,
       { KNIGHT_MAX_HEALTH, KNIGHT_MAX_HEALTH, KNIGHT_SPEED, KNIGHT_DODGE, KNIGHT_DAMAGE, KNIGHT_ATTACK_INTERVAL, PICKUP_RADIUS, KNIGHT_REGEN, 1.0f,
         PLAYER_MAX_MANA, PLAYER_MAX_MANA, PLAYER_MANA_REGEN, 1.0f, KNIGHT_CRIT_CHANCE, CRIT_DAMAGE, KNIGHT_ARMOR, KNIGHT_INVULN_TIME },
-      { KNIGHT_GROWTH_HEALTH, KNIGHT_GROWTH_ARMOR, KNIGHT_GROWTH_DAMAGE, KNIGHT_GROWTH_CRIT }, true },
+      { KNIGHT_GROWTH_HEALTH, KNIGHT_GROWTH_ARMOR, KNIGHT_GROWTH_DAMAGE, KNIGHT_GROWTH_CRIT, KNIGHT_GROWTH_DODGE }, true },
 };
 
 const char* PassiveDescription(const Character& character)
 {
     switch (character.passive) {
-        case Passive::LIFE_STEAL:
-            return TextFormat("Hits and spells heal %.2f%% of their damage.%s", LIFE_STEAL * 100.0f, character.canRegen ? "" : " No natural regen.");
+        case Passive::BLOODTHIRST:
+            return TextFormat("Hits heal %.2f%% of their damage. Each kill: +1 Rage, up to %d. Full Rage: +%.0f%% damage, +%.0f%% attack speed, +%.0f%% speed.%s",
+                              LIFE_STEAL * 100.0f, RAGE_MAX, RAGE_DAMAGE * RAGE_MAX * 100.0f, RAGE_ATTACK_SPEED * RAGE_MAX * 100.0f, RAGE_SPEED * RAGE_MAX * 100.0f,
+                              character.canRegen ? "" : " No regen.");
         case Passive::EXPLOSIVE_ARROWS:
             return TextFormat("Critical arrows explode: %.0f%% damage to enemies nearby.", EXPLOSIVE_ARROW_DAMAGE * 100.0f);
         case Passive::ARCANE_MASTERY:
@@ -79,7 +81,7 @@ const char* PassiveDescription(const Character& character)
 static void DrawPassiveIcon(Passive passive, Vector2 center, float size)
 {
     switch (passive) {
-        case Passive::LIFE_STEAL: // blood drop
+        case Passive::BLOODTHIRST: // blood drop
             DrawCircleV({ center.x, center.y + size * 0.1f }, size * 0.23f, RED);
             DrawTriangle({ center.x, center.y - size * 0.34f }, { center.x - size * 0.22f, center.y + size * 0.04f }, { center.x + size * 0.22f, center.y + size * 0.04f }, RED);
             break;
@@ -102,6 +104,7 @@ static void DrawPassiveIcon(Passive passive, Vector2 center, float size)
     }
 }
 
+static const Color RAGE_COLOR = { 230, 60, 60, 255 };
 static const float TOOLTIP_WIDTH = 560.0f; // text of the passive's tooltip, pixels
 static int DrawWrapped(const char* text, float x, float y, float width, int fontSize, int lineHeight, Color color, bool draw = true);
 
@@ -114,6 +117,14 @@ void DrawPassive(const Character& character, int stacks)
     DrawPassiveIcon(character.passive, { badge.x + 24.0f, badge.y + 24.0f }, 44.0f);
     if (character.passive == Passive::ARCANE_MASTERY && stacks > 0) { // the Resonance earned so far
         DrawText(TextFormat("+%g%%", ARCANE_RESONANCE_DAMAGE * 100.0f * stacks), (int)(badge.x + badge.width + 8.0f), (int)(badge.y + 14.0f), 20, VIOLET);
+    }
+    if (character.passive == Passive::BLOODTHIRST) { // the Rage gauge, gold once full; the count is in the stats panel
+        const bool full = stacks >= RAGE_MAX;
+        const Rectangle gauge = { badge.x + badge.width + 8.0f, badge.y + 26.0f, 130.0f, 12.0f };
+        DrawText("RAGE", (int)gauge.x, (int)badge.y + 4, 16, full ? GOLD : RAGE_COLOR);
+        DrawRectangleRec(gauge, Fade(BLACK, 0.6f));
+        DrawRectangleRec({ gauge.x, gauge.y, gauge.width * stacks / RAGE_MAX, gauge.height }, full ? GOLD : RAGE_COLOR);
+        DrawRectangleLinesEx(gauge, 2.0f, WHITE);
     }
 
     if (!CheckCollisionPointRec(GetMousePosition(), badge)) return;
@@ -216,6 +227,7 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float 
         add(growth.armor * 100.0f, "  +%.1f%% armor");
         add(growth.attackDamage, "  +%.0f damage");
         add(growth.critChance * 100.0f, "  +%.1f%% crit");
+        add(growth.dodge * 100.0f, "  +%.1f%% dodge");
         DrawWrapped(perLevel, card.x + 16, card.y + 432, width - 32, 16, 18, GOLD);
         DrawCardShine(card, i, time);
     }
@@ -224,9 +236,9 @@ void DrawCharacterSelect(const Texture2D textures[CHARACTER_COUNT], const float 
     DrawText(keys, (GetScreenWidth() - MeasureText(keys, 24)) / 2, 636, 24, LIGHTGRAY);
 }
 
-void DrawStatsPanel(const Character& character, const Stats& stats)
+void DrawStatsPanel(const Character& character, const Stats& stats, int stacks)
 {
-    const int count = 15;
+    const int count = character.passive == Passive::BLOODTHIRST ? 16 : 15; // the rows below, passive included
     const float width = 230.0f;
     const float x = GetScreenWidth() - width - 20.0f;
     const float y = 100.0f;
@@ -244,11 +256,13 @@ void DrawStatsPanel(const Character& character, const Stats& stats)
         row++;
     };
 
-    line("Damage", TextFormat("%.0f", stats.attackDamage));
-    line("Attacks/s", TextFormat("%.2f", 1.0f / stats.attackInterval));
+    // The Rage of the swordsman is folded into the stats it raises
+    const int rage = character.passive == Passive::BLOODTHIRST ? stacks : 0;
+    line("Damage", TextFormat("%.0f", stats.attackDamage * (1.0f + RAGE_DAMAGE * rage)));
+    line("Attacks/s", TextFormat("%.2f", 1.0f / std::max(ATTACK_INTERVAL_MIN, stats.attackInterval / (1.0f + RAGE_ATTACK_SPEED * rage))));
     line("Crit chance", TextFormat("%.0f%%", stats.critChance * 100.0f));
     line("Crit damage", TextFormat("%.0f%%", stats.critDamage * 100.0f));
-    line("Move speed", TextFormat("%.0f", stats.speed));
+    line("Move speed", TextFormat("%.0f", stats.speed * (1.0f + RAGE_SPEED * rage)));
     line("Dodge", TextFormat("%.0f%%", stats.dodge * 100.0f));
     line("Armor", TextFormat("%.0f%%", stats.armor * 100.0f));
     line("Invulnerability", TextFormat("%.2f s", stats.invulnTime));
@@ -260,7 +274,10 @@ void DrawStatsPanel(const Character& character, const Stats& stats)
     line("Ability speed", TextFormat("%.0f%%", 100.0f / stats.abilityCooldown));
 
     switch (character.passive) {
-        case Passive::LIFE_STEAL:   line("Life steal", TextFormat("%.2f%%", LIFE_STEAL * 100.0f)); break;
+        case Passive::BLOODTHIRST:
+            line("Life steal", TextFormat("%.2f%%", LIFE_STEAL * 100.0f));
+            line("Rage", TextFormat("%d / %d", stacks, RAGE_MAX));
+            break;
         case Passive::EXPLOSIVE_ARROWS: line("Blast damage", TextFormat("%.0f", stats.attackDamage * EXPLOSIVE_ARROW_DAMAGE)); break;
         case Passive::ARCANE_MASTERY:   line("Spell damage", TextFormat("x%.0f", ARCANE_MASTERY_SPELLS)); break;
         case Passive::BASTION:          line("Aura", TextFormat("%.0f/s, %.0f px", AuraDamage(stats) / KNIGHT_AURA_TICK, AuraRadius(stats))); break;
