@@ -89,6 +89,8 @@ constexpr int CHARACTER_COUNT = 4;
 extern const Character CHARACTERS[CHARACTER_COUNT];
 
 const char* PassiveDescription(const Character& character);
+// The whole passive with its numbers, for the codex
+void PassiveDetails(const Character& character, char* out, size_t size);
 
 // Bastion, passive of the knight: the aura grows with the max health
 inline float AuraRadius(const Stats& stats)

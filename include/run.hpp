@@ -12,7 +12,8 @@ enum class RunPhase {
     REPLACE,  // paused, waiting for the slot to replace
     CHEST,    // paused, waiting for an item choice
     GAME_OVER,
-    PAUSED    // Esc during the run
+    PAUSED,   // Esc during the run
+    CODEX     // every hero's passive and spells, opened from the title or the pause
 };
 
 struct Run {

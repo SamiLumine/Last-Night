@@ -85,6 +85,42 @@ const char* PassiveDescription(const Character& character)
     return "";
 }
 
+void PassiveDetails(const Character& character, char* out, size_t size)
+{
+    switch (character.passive) {
+        case Passive::BLOODTHIRST:
+            snprintf(out, size, "Life steal: every hit, spells included, heals %.2f%% of the damage dealt. Rage: each kill adds a stack kept for the run, up to %d. "
+                                "Each stack gives +%.3f%% damage, +%.3f%% attack speed and +%.2f%% move speed: +%.0f%%, +%.0f%% and +%.0f%% when full. "
+                                "In exchange, each stack lowers his dodge cap, from %.0f%% to %.0f%%. Only %.2f s of invulnerability after a hit, and no health regen.",
+                     LIFE_STEAL * 100.0f, RAGE_MAX, RAGE_DAMAGE * 100.0f, RAGE_ATTACK_SPEED * 100.0f, RAGE_SPEED * 100.0f,
+                     RAGE_DAMAGE * RAGE_MAX * 100.0f, RAGE_ATTACK_SPEED * RAGE_MAX * 100.0f, RAGE_SPEED * RAGE_MAX * 100.0f,
+                     SWORDSMAN_DODGE_MAX * 100.0f, (SWORDSMAN_DODGE_MAX - RAGE_DODGE_CAP * RAGE_MAX) * 100.0f, SWORDSMAN_INVULN_TIME);
+            return;
+        case Passive::EXPLOSIVE_ARROWS:
+            snprintf(out, size, "A critical arrow explodes: %.0f%% damage to the foes within %.0f px of its target, and her spell cooldowns lose %.1f s. "
+                                "Her hits, spells included, ignore %.1f%% of enemy armor per level, up to %.0f%% at level %.0f. "
+                                "Critical hits deal %.0f%% from the start, and she dodges %.1f%% more each level.",
+                     EXPLOSIVE_ARROW_DAMAGE * 100.0f, EXPLOSIVE_ARROW_RADIUS, ARCHER_CRIT_COOLDOWN, ARCHER_PIERCE_PER_LEVEL * 100.0f, ARCHER_PIERCE_MAX * 100.0f,
+                     ARCHER_PIERCE_MAX / ARCHER_PIERCE_PER_LEVEL, ARCHER_CRIT_DAMAGE * 100.0f, ARCHER_GROWTH_DODGE * 100.0f);
+            return;
+        case Passive::ARCANE_MASTERY:
+            snprintf(out, size, "His spells deal x%.0f damage, and each bolt that hits gives back %.1f mana. "
+                                "Arcane Ward: each foe touched by the first hit of a spell adds a shield of %g x his level, up to %.0f%% of his max health; it fades %.0f s after the last. "
+                                "Resonance: every %.0f mana spent on spells adds +%.1f%% to all his damage for the run, and the spell that earns it crits on every hit. He starts with Arcane Ray.",
+                     ARCANE_MASTERY_SPELLS, ARCANE_MASTERY_MANA, ARCANE_WARD_PER_HIT, ARCANE_WARD_MAX * 100.0f, ARCANE_WARD_TIME,
+                     ARCANE_RESONANCE_MANA, ARCANE_RESONANCE_DAMAGE * 100.0f);
+            return;
+        case Passive::BASTION:
+            snprintf(out, size, "+%.0f%% armor per level, up to %.0f%%. A burning aura hits every foe in it each %.1f s for %.0f%% of his max health; "
+                                "its radius is %.0f px plus %.1f px per point of max health, up to %.0f px. "
+                                "It heals him %.2f%% of his max health per second for each foe inside, %d counted at most.",
+                     KNIGHT_GROWTH_ARMOR * 100.0f, ARMOR_MAX * 100.0f, KNIGHT_AURA_TICK, KNIGHT_AURA_DAMAGE_PER_HEALTH * 100.0f,
+                     KNIGHT_AURA_RADIUS, KNIGHT_AURA_RADIUS_PER_HEALTH, KNIGHT_AURA_RADIUS_MAX, KNIGHT_AURA_HEAL * 100.0f, KNIGHT_AURA_HEAL_ENEMIES);
+            return;
+    }
+    if (size > 0) out[0] = '\0';
+}
+
 // In the order of Passive. RPG Ability Icons Collection by frosty_rabbid, CC0, 24x24 pixels
 static const char* PASSIVE_ICON_PATHS[] = { "bloodthirst", "explosive-arrows", "arcane-mastery", "bastion" };
 static_assert(std::size(PASSIVE_ICON_PATHS) == (size_t)Passive::BASTION + 1, "one icon per passive");
@@ -108,7 +144,6 @@ void DrawPassiveIcon(Passive passive, Vector2 corner)
 
 static const Color RAGE_COLOR = { 230, 60, 60, 255 };
 static const float TOOLTIP_WIDTH = 560.0f; // text of the passive's tooltip, pixels
-static int DrawWrapped(const char* text, float x, float y, float width, int fontSize, int lineHeight, Color color, bool draw = true);
 
 void DrawPassive(const Character& character, int stacks)
 {
@@ -141,33 +176,6 @@ void DrawPassive(const Character& character, int stacks)
     DrawRectangleLinesEx(box, 2.0f, GOLD);
     DrawText(title, (int)box.x + 10, (int)box.y + 6, 20, GOLD);
     DrawWrapped(text, box.x + 10, box.y + 32, textWidth, 20, 24, WHITE);
-}
-
-// Splits the text at spaces into lines that fit the width. Returns the number of lines; draw false only counts them.
-static int DrawWrapped(const char* text, float x, float y, float width, int fontSize, int lineHeight, Color color, bool draw)
-{
-    char line[256] = "";
-    int lines = 0;
-    const char* word = text;
-    while (*word != '\0') {
-        const char* end = word;
-        while (*end != '\0' && *end != ' ') end++;
-
-        char candidate[256];
-        snprintf(candidate, sizeof candidate, "%s%s%.*s", line, line[0] != '\0' ? " " : "", (int)(end - word), word);
-        if (line[0] != '\0' && MeasureText(candidate, fontSize) > width) {
-            if (draw) DrawText(line, (int)x, (int)y + lines * lineHeight, fontSize, color);
-            lines++;
-            snprintf(line, sizeof line, "%.*s", (int)(end - word), word);
-        }
-        else {
-            snprintf(line, sizeof line, "%s", candidate);
-        }
-        word = *end == ' ' ? end + 1 : end;
-    }
-    if (line[0] == '\0') return lines;
-    if (draw) DrawText(line, (int)x, (int)y + lines * lineHeight, fontSize, color);
-    return lines + 1;
 }
 
 void DrawCharacterIdle(const Character& character, const Texture2D& texture, Vector2 feet, float scale)
